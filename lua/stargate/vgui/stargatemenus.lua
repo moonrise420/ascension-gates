@@ -2010,7 +2010,7 @@ local sg1 = {
     additive = additive
 }
 
-surface.CreateFont("stargate_address_glyphs_sg1", sg1)
+sg1.extended = true surface.CreateFont("stargate_address_glyphs_sg1", sg1)
 
 -- AGP: concept DHD / Earth point of origin: "AGP Glyphs Concept" = the SG-1 glyphs with Earth's point of
 -- origin at '#' (as CAP's concept font); AGP Glyphs SG1 has only the Abydos one there
@@ -2022,9 +2022,9 @@ local sgc = {
     additive = additive
 }
 
-surface.CreateFont("stargate_address_glyphs_concept", sgc)
+sgc.extended = true surface.CreateFont("stargate_address_glyphs_concept", sgc)
 
-local sgu = {
+local sgu = { extended = true,
     font = "AGP Glyphs Universe",
     size = 38,
     weight = 100,
@@ -2034,7 +2034,7 @@ local sgu = {
 
 surface.CreateFont("stargate_address_glyphs_u", sgu)
 
-local sga = {
+local sga = { extended = true,
     font = "AGP Glyphs Atlantis",
     size = 15,
     weight = 100,

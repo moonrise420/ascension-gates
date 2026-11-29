@@ -1334,7 +1334,7 @@ if CLIENT then
         additive = false
     }
 
-    surface.CreateFont("zpmheader", font)
+    font.extended = true surface.CreateFont("zpmheader", font)
 
     function ENT:Draw()
         if (self.Entity:GetNetworkedBool("DrawText")) then

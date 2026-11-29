@@ -505,7 +505,7 @@ for(I=0,6)
 {
 EGP:egpLine(336+I,vec2(178+I*8,362),vec2(178+I*8,412))
 }
-# AGP 2026-11-08: glyph font with Earth's point of origin at # (CAP's concept font)
+# AGP: glyph font with Earth's point of origin at # (CAP's concept font)
 for(I=0,8){
 EGP:egpText(367+I,"#",vec2(473,115+45*I))
 EGP:egpAlign(367+I,1,1)

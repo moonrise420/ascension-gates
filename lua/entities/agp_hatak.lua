@@ -204,8 +204,8 @@ if SERVER then
 	util.AddNetworkString("AGP_HatakRingGo")
 	util.AddNetworkString("AGP_HatakJumpMenu")
 	util.AddNetworkString("AGP_HatakJumpGo")
-	-- AGP: the ship's messages in each player's own language (lua/data/language/*/stargate_agp.lua, keys agp_hkm_*):
-	-- the server sends the key, the English text and the values; a value that is itself a key
+	-- AGP: the ship's messages in each player's own language (lua/data/language/*/stargate_agp.lua, keys
+	-- agp_hkm_*): the server sends the key, the English text and the values; a value that is itself a key
 	-- ("agp_hkm_p_weapons", or "key<31>value" for one with its own value) is translated on the player's side too.
 	-- The ship log keeps the English line as well (the server and the tests read it).
 	util.AddNetworkString("AGP_HatakSay")
@@ -990,6 +990,7 @@ if SERVER then
 
 	-- Wire: Fly 1 = engines on (hover), Forward/Up/Turn -1..1, Boost 1 = faster; a pilot in the seat overrides Wire
 	function ENT:TriggerInput(k, v)
+		v = AGP.WireClean(v)   -- (NaN Forward/Up/Turn was full speed, see agp_ship_hyperdrive.lua)
 		self.WireCtl[k] = v
 		if (k == "Jump" and v > 0 and isvector(self.WireCtl["Jump Target"])) then self:Jump(self.WireCtl["Jump Target"]) end
 		if (k == "Shield" and self.SetShield) then self:SetShield(v > 0) end
@@ -2521,12 +2522,58 @@ if SERVER then
 		dmg:SetAttacker(IsValid(owner) and owner or (IsValid(beam) and beam or game.GetWorld())); dmg:SetInflictor(IsValid(beam) and beam or game.GetWorld())
 		ship:TakeDamageInfo(dmg)
 	end
+	-- AGP: shots are kept in a list as they are made; the shield used to search a sphere of 3600 around every Ha'tak
+	-- with its shield up on every tick (with several ships out that lagged). Small craft (gliders,
+	-- Al'kesh, F-302, Jumper...) are listed once a second: they cannot fly into a raised shield (a player flew an
+	-- Al'kesh straight through it). One that was inside when the shield came up may leave, as in the series.
+	local shots, craft, nextCraft = {}, {}, 0
+	hook.Add("OnEntityCreated", "AGP.HatakShieldShots", function(e)
+		timer.Simple(0, function() if (IsValid(e) and projectile(e)) then shots[e] = true end end)
+	end)
+	local function isCraft(e)
+		local c = e:GetClass()
+		return c:sub(1, 11) == "sg_vehicle_" or c:sub(1, 13) == "puddle_jumper"
+	end
+	local function keepOut(ship, S, o)
+		local l = ship:WorldToLocal(o:WorldSpaceCenter()) - Vector(0, 0, S[4])
+		local pad = o:BoundingRadius() * 0.4
+		local k = Vector(l.x / (S[1] + pad), l.y / (S[2] + pad), l.z / (S[3] + pad)):Length()
+		local seen = ship.AGPShieldInside
+		if (seen[o] == nil) then seen[o] = k < 1 end   -- inside when the shield came up: may leave
+		if (k >= 1) then seen[o] = false return end
+		if (seen[o] or k < 0.01) then return end
+		local centre = ship:LocalToWorld(Vector(0, 0, S[4]))
+		local out = ship:LocalToWorld(Vector(0, 0, S[4]) + l / k)
+		local n = (out - centre):GetNormalized()
+		o:SetPos(o:GetPos() + (out - o:WorldSpaceCenter()) + n * 4)
+		local ph = o:GetPhysicsObject()
+		if (IsValid(ph)) then local v = ph:GetVelocity(); ph:SetVelocity(v - n * math.min(0, v:Dot(n))) end
+		if (istable(o.Accel)) then o.Accel.FWD, o.Accel.UP, o.Accel.RIGHT = 0, 0, 0 end
+		if ((o.AGPShieldBump or 0) < CurTime()) then
+			o.AGPShieldBump = CurTime() + 0.4
+			local fx = EffectData(); fx:SetOrigin(out); fx:SetNormal(n); util.Effect("cball_bounce", fx, true, true)
+			net.Start("AGP_HatakShieldHit"); net.WriteEntity(ship); net.WriteVector(out); net.SendPVS(out)
+		end
+	end
 	hook.Add("Tick", "AGP.HatakShieldBlock", function()
+		local now = CurTime()
+		if (now >= nextCraft) then
+			nextCraft = now + 1
+			craft = {}
+			for _, e in ents.Iterator() do if (IsValid(e) and isCraft(e)) then craft[#craft + 1] = e end end
+		end
 		for _, ship in ipairs(ents.FindByClass("agp_hatak")) do
-			if (ship:ShieldUp()) then
+			local up = ship:ShieldUp()
+			if (up and not ship.AGPShieldWasUp) then ship.AGPShieldInside = {} end
+			ship.AGPShieldWasUp = up
+			if (up) then
 				local S = ship.ShieldShape
-				for _, e in ipairs(ents.FindInSphere(ship:GetPos(), S[1] + 300)) do
-					if (IsValid(e) and not e.AGPShieldDone and projectile(e) and e:GetOwner() ~= ship and e.Owner ~= ship) then
+				for _, o in ipairs(craft) do
+					if (IsValid(o) and o ~= ship and o:GetParent() ~= ship) then keepOut(ship, S, o) end
+				end
+				for e in pairs(shots) do
+					if (not IsValid(e)) then shots[e] = nil
+					elseif (not e.AGPShieldDone and e:GetOwner() ~= ship and e.Owner ~= ship) then
 						local l = ship:WorldToLocal(e:GetPos()) - Vector(0, 0, S[4])
 						local inside = (l.x / S[1]) ^ 2 + (l.y / S[2]) ^ 2 + (l.z / S[3]) ^ 2 < 1
 						if (e.AGPShieldSeen == nil) then e.AGPShieldSeen = inside and ship or false end   -- born inside: our own shot
@@ -3006,10 +3053,10 @@ if CLIENT then
 	local GOLD, GOLD2, DARK = Color(230, 182, 74), Color(140, 100, 36), Color(10, 8, 4, 245)
 	local KIND = { player = Color(235, 75, 55), npc = Color(240, 210, 70), ship = Color(95, 165, 255), crew = Color(90, 220, 120) }
 	local GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#"
-	surface.CreateFont("AGPHatakGlyph", { font = "AGP Glyphs SG1", size = 16, weight = 400, antialias = true })
-	surface.CreateFont("AGPHatakTitle", { font = "Roboto", size = 26, weight = 800 })
-	surface.CreateFont("AGPHatakText", { font = "Roboto", size = 15, weight = 600 })
-	surface.CreateFont("AGPHatakSmall", { font = "Roboto", size = 13, weight = 500 })
+	surface.CreateFont("AGPHatakGlyph", { extended = true, font = "AGP Glyphs SG1", size = 16, weight = 400, antialias = true })
+	surface.CreateFont("AGPHatakTitle", { extended = true, font = "Roboto", size = 26, weight = 800 })
+	surface.CreateFont("AGPHatakText", { extended = true, font = "Roboto", size = 15, weight = 600 })
+	surface.CreateFont("AGPHatakSmall", { extended = true, font = "Roboto", size = 13, weight = 500 })
 	local function dist(u, short) return AGP and AGP.Units and AGP.Units.Distance and AGP.Units.Distance(u, short) or (math.Round(u * 0.0254) .. (short and "" or " m")) end
 	local function unitName() return AGP and AGP.Units and AGP.Units.DistanceName and AGP.Units.DistanceName() or "m" end
 

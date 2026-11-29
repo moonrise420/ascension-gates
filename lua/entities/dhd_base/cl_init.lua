@@ -29,7 +29,7 @@ local font = {
 	antialias = true,
 	additive = true,
 }
-surface.CreateFont("DHD_font", font)
+font.extended = true surface.CreateFont("DHD_font", font)
 
 
 --################# Draw @aVoN

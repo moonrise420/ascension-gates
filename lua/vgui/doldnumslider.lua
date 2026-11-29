@@ -16,7 +16,7 @@ local font = {
     additive = false
 }
 
-surface.CreateFont("OldDefaultSmall", font)
+font.extended = true surface.CreateFont("OldDefaultSmall", font)
 local PANEL = {}
 
 --[[---------------------------------------------------------

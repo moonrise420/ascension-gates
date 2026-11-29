@@ -141,6 +141,19 @@ if SERVER then
 	function ENT:StopARG()
 		if(IsValid(self) and not self.ARGStopped) then
 			self.ARGStopped = true -- (the collision and the 1 s timer both call this: stop and remove once)
+			-- AGP: one last look where it stops. The finder looks every 0.1 s (80 units of flight), so a wave that hit the
+			-- ground short of a bug stopped without taking it, inside its own reach (100): shot down at bugs on the ground,
+			-- 15 of 27 waves stopped 91 short of the nearest bug and took nothing (repadapt, flatgrass 07:34). A tick later:
+			-- not inside the physics callback, where the blocks they fall into must not be made.
+			local at = self:GetPos()
+			timer.Simple(0, function()
+				if(not IsValid(self)) then return end
+				for _, ent in ipairs(ents.FindInSphere(at, 100)) do
+					if(IsValid(ent) and (ent.AGPReplicator or ent:GetClass() == "replicator_queen" or ent:GetClass() == "replicator_queen_hive" or ent:GetClass() == "replicator_worker" or ent:GetClass() == "replicator_segment")) then
+						self:DeleteReplicator(ent)
+					end
+				end
+			end)
 			timer.Remove("rep_finder"..self:EntIndex())
 			timer.Remove("arg_effect"..self:EntIndex())
 

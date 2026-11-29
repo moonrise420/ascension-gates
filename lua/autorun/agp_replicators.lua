@@ -17,11 +17,16 @@ R.BLOCKS_PER_BUG = 12
 R.MODEL_BLOCK = "models/agp_replicator/agp_replicator_block.mdl"
 R.MODEL_BUG = "models/agp_replicator/agp_replicator.mdl"
 R.MODEL_QUEEN = "models/agp_replicator/agp_replicator_queen.mdl"
+-- how far the swarm is heard: every Replicator sound plays this many sound levels above its own number. In Source the
+-- level sets how far a sound carries (its fall-off over distance), not how loud it is up close
+--
+R.SND_REACH = 12
+function R.SndLvl(l) return math.min((l or 75) + R.SND_REACH, 100) end
 
 local FL = FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED
 R.cv = {
 	on = CreateConVar("agp_rep_enabled", "1", FL, "Replicators: 1 = alive (walk, eat, build), 0 = frozen"),
-	bugs = CreateConVar("agp_rep_max_bugs", "50", FL, "Replicators: most bugs (default 50 - measured 2026-11-09 in a busy world: about 30 frames a second at 40-50 bugs going about, more while they attack; the lag guard stops the swarm growing earlier on a slower computer)"),
+	bugs = CreateConVar("agp_rep_max_bugs", "50", FL, "Replicators: most bugs (default 50 - measured in a busy world: about 30 frames a second at 40-50 bugs going about, more while they attack; the lag guard stops the swarm growing earlier on a slower computer)"),
 	blocks = CreateConVar("agp_rep_max_blocks", "2000", FL, "Replicators: most loose blocks on the server"),
 	queens = CreateConVar("agp_rep_max_queens", "10", FL, "Replicators: most queens on the server"),
 	survive = CreateConVar("agp_rep_survive", "1", FL, "Replicators: when a swarm is losing, survivors slip away, hide and start a new swarm (1) or not (0)"),
@@ -280,7 +285,7 @@ function R.Burst(ent, n, owner, rest, speed, setup)
 	if job.n > 0 then R.burstQ[#R.burstQ + 1] = job; R.Stat("block bursts queued") end
 	local now = CurTime()
 	if now > soundT then soundT, soundN = now + 0.3, 0 end
-	if soundN < 4 then soundN = soundN + 1; sound.Play("agp_replicator/rep_break.wav", c, 78, math.random(95, 110)) end
+	if soundN < 4 then soundN = soundN + 1; sound.Play("agp_replicator/rep_break.wav", c, R.SndLvl(78), math.random(95, 110)) end
 	return job.made
 end
 -- (a map cleanup - also the one between the self-test's suites - takes the waiting blocks with it: made after it, they
@@ -947,7 +952,18 @@ end
 
 -- assembly: every second the loose blocks are checked; 12 close together (resting long enough) crawl into one point
 -- and become a bug. Lonely blocks hop towards the nearest group (that is how scattered blocks find each other).
-local function assemble(group, owner)
+-- the electric arcs of a block to the one it is drawn to (agp_replicator_block.lua draws them). Each link carries the
+-- time it was made, and the arcs show only while it is fresh: the swarm timer renews it every second while the block
+-- glides. (with many blocks and the lag guard on, blocks killed by the anti-Replicator gun kept their arcs until they
+-- faded, also arcs between dead and living blocks - a link was set once and never taken back where the timer skipped
+-- the block: dead, held by the lag guard, or the whole swarm resting.)
+function R.Link(b, other)
+	b:SetNWEntity("RepLink", IsValid(other) and other or NULL)
+	b:SetNWFloat("RepLinkT", IsValid(other) and CurTime() or 0)
+end
+
+-- (opt: { class = what is built - a Queen built again where her parts fell, agp_replicator_queen.lua; after(ent) })
+local function assemble(group, owner, opt)
 	local c = Vector()
 	for _, b in ipairs(group) do c:Add(b:GetPos()) end
 	c:Div(#group)
@@ -974,7 +990,7 @@ local function assemble(group, owner)
 		if IsValid(ph) then ph:EnableMotion(false) end
 		b.RepFrom, b.RepFromAng = toL(b:GetPos()), angL(b:GetAngles())
 		b.RepTo = groundL + dirL(Vector(math.Rand(-6, 6), math.Rand(-9, 9), 4 + (i % 3) * 2))
-		b:SetNWEntity("RepLink", i > 1 and group[1] or group[2])   -- electric arcs while they are drawn together
+		R.Link(b, i > 1 and group[1] or group[2])   -- electric arcs while they are drawn together
 	end
 	local t0, dur = CurTime(), 1.6
 	local id = "AGPRepAssemble" .. group[1]:EntIndex()
@@ -1005,8 +1021,8 @@ local function assemble(group, owner)
 		if f < 1 then return end
 		timer.Remove(id)
 		for _, b in ipairs(group) do if IsValid(b) then b:Remove() end end
-		if R.Count("bugs") >= R.cv.bugs:GetInt() then return end
-		local bug = ents.Create("agp_replicator")
+		if not opt and R.Count("bugs") >= R.cv.bugs:GetInt() then return end
+		local bug = ents.Create(opt and opt.class or "agp_replicator")
 		if not IsValid(bug) then return end
 		local ground = toW(groundL)
 		bug:SetPos(ground + Vector(0, 0, 2))
@@ -1016,13 +1032,15 @@ local function assemble(group, owner)
 		bug.FreedT = group[1].RepFreedT   -- (it just broke apart to get free: not again for 15 s, agp_replicator.lua)
 		bug.RepFormerIdx = group[1].RepFormerIdx   -- (which bug it was before: a watch following that one follows this one)
 		bug:Spawn(); bug:Activate()
+		if opt and opt.after then opt.after(bug) end
 		if IsValid(owner) and bug.CPPISetOwner then bug:CPPISetOwner(owner) end
 
 		local fx = EffectData(); fx:SetOrigin(ground + Vector(0, 0, 6)); fx:SetMagnitude(2); fx:SetScale(1); fx:SetRadius(4)
 		util.Effect("Sparks", fx, true, true)
 	end)
-	sound.Play("agp_replicator/rep_assemble.wav", toW(groundL), 72, math.random(95, 108))
+	sound.Play("agp_replicator/rep_assemble.wav", toW(groundL), R.SndLvl(72), math.random(95, 108))
 end
+R.Assemble = assemble
 
 -- playing dead (blocks of a bug shot apart, agp_replicator.lua), or a stuck bug that waits to fall apart (ENT:BreakFree):
 -- is a player near (range, default 700) looking at this spot?
@@ -1190,10 +1208,10 @@ timer.Create("AGPRepSwarm", 1, 0, function()
 						filter = function(e) return not e.AGPReplicator and not e:IsPlayer() and not e:IsNPC() and not e.SpaceGridKeel end })
 					local on = gt.Hit and IsValid(gt.Entity) and not gt.Entity:IsWorld() and gt.Entity or nil
 					b.RepGlideOn, b.RepGlideL = on, on and on:WorldToLocal(c) or nil
-					b:SetNWEntity("RepLink", free[best])
+					R.Link(b, free[best])
 				else
 					b.RepGlideTo = nil
-					b:SetNWEntity("RepLink", NULL)
+					R.Link(b, nil)
 				end
 				-- a group (2 or more) with metal right next to it eats it: one more block at a time, until there are 12
 				if nearN[i] >= 2 and fed < 5 and R.RoomForBlocks(1) and not fedNear[i] then
@@ -1204,7 +1222,7 @@ timer.Create("AGPRepSwarm", 1, 0, function()
 							e.RepLeft = e.RepLeft - 1
 							local at = e:NearestPoint(pos[i])
 							local nb = R.SpawnBlock(at + Vector(0, 0, 6), (pos[i] - at):GetNormalized() * 60, b.RepOwner, 0.5)
-							if nb then nb.RepMind = b.RepMind; nb:SetNWEntity("RepLink", b) end
+							if nb then nb.RepMind = b.RepMind; R.Link(nb, b) end
 							local fx = EffectData(); fx:SetOrigin(at); fx:SetNormal(VectorRand()); fx:SetMagnitude(1); fx:SetScale(1); fx:SetRadius(2)
 							util.Effect("MetalSpark", fx, true, true)
 							if e.RepLeft <= 0 and not e.AGPShip and not R.IsShip(e) and not R.ShipCore(e) then R.AteMapItem(e); e:Remove() end

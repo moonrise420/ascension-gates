@@ -402,7 +402,7 @@ if CLIENT then
         additive = false
     }
 
-    surface.CreateFont("AppleCore", font)
+    font.extended = true surface.CreateFont("AppleCore", font)
 
     function ENT:Initialize()
         self.Emitter = ParticleEmitter(self.Entity:GetPos())

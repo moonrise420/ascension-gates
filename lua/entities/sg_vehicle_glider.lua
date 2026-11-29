@@ -336,8 +336,8 @@ if CLIENT then
     -- AGP: the pilot's HUD in Goa'uld gold: hull, speed, guns, flight mode and the keys
     local function L(k, d) return AGP and AGP.L and AGP.L(k, d) or d end
     local GOLD, GOLD2, DARK = Color(235, 190, 90), Color(160, 120, 50), Color(25, 16, 6, 215)
-    surface.CreateFont("AGPGliderBig", { font = "Trebuchet MS", size = 26, weight = 800 })
-    surface.CreateFont("AGPGliderSmall", { font = "Trebuchet MS", size = 17, weight = 600 })
+    surface.CreateFont("AGPGliderBig", { extended = true, font = "Trebuchet MS", size = 26, weight = 800 })
+    surface.CreateFont("AGPGliderSmall", { extended = true, font = "Trebuchet MS", size = 17, weight = 600 })
     hook.Add("HUDPaint", "AGP.GliderHUD", function()
         local g = LocalPlayer():GetNetworkedEntity("ScriptedVehicle", NULL)
         if (not IsValid(g) or g:GetClass() ~= "sg_vehicle_glider") then return end

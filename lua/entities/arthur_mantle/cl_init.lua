@@ -24,9 +24,9 @@ end
             additive = true
         }
 
-        surface.CreateFont("AncientsC", font)
+        font.extended = true surface.CreateFont("AncientsC", font)
 
-        local font = {
+        local font = { extended = true,
             font = "Roboto",
             size = ScreenScale(70),
             weight = 400,
@@ -36,7 +36,7 @@ end
 
         surface.CreateFont("MantleErr", font)
 
-        local font = {
+        local font = { extended = true,
             font = "AGP Glyphs Concept",
             size = 35,
             weight = 400,
@@ -46,7 +46,7 @@ end
 
         surface.CreateFont("GlyphsC", font)
 
-        local font = {
+        local font = { extended = true,
             font = "AGP Glyphs Concept",
             size = ScreenScale(35),
             weight = 400,
@@ -56,7 +56,7 @@ end
 
         surface.CreateFont("Glyphs", font)
 
-        local font = {
+        local font = { extended = true,
             font = "AGP Ancient",
             size = ScreenScale(35),
             weight = 400,

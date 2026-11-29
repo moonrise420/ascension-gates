@@ -46,11 +46,11 @@ local DIM = Color(160, 168, 182)
 local GOOD, WARN, BAD = Color(120, 220, 140), Color(255, 195, 80), Color(255, 85, 75)
 for _, th in pairs(HUD.Themes) do th.text, th.dim, th.good, th.warn, th.bad = TEXT, DIM, GOOD, WARN, BAD end
 
-surface.CreateFont("AGPHudTitle", { font = "Arial", size = 17, weight = 700, antialias = true })
-surface.CreateFont("AGPHudTag", { font = "Arial", size = 11, weight = 700, antialias = true })
-surface.CreateFont("AGPHudText", { font = "Arial", size = 14, weight = 600, antialias = true })
-surface.CreateFont("AGPHudSmall", { font = "Arial", size = 13, weight = 600, antialias = true })
-surface.CreateFont("AGPHudKey", { font = "Consolas", size = 13, weight = 700, antialias = true })
+surface.CreateFont("AGPHudTitle", { extended = true, font = "Arial", size = 17, weight = 700, antialias = true })
+surface.CreateFont("AGPHudTag", { extended = true, font = "Arial", size = 11, weight = 700, antialias = true })
+surface.CreateFont("AGPHudText", { extended = true, font = "Arial", size = 14, weight = 600, antialias = true })
+surface.CreateFont("AGPHudSmall", { extended = true, font = "Arial", size = 13, weight = 600, antialias = true })
+surface.CreateFont("AGPHudKey", { extended = true, font = "Consolas", size = 13, weight = 700, antialias = true })
 
 --########## Drawing: the Daedalus plate
 local function poly(pts, col)

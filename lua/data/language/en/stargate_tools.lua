@@ -129,6 +129,7 @@ stool_floorchevron_exs = Floor Chevron already exists on this Stargate!
 stool_goauld_iris_spawner = Goa'uld Iris Spawner
 stool_goauld_iris_create = Creates a Goa'uld Iris
 stool_goauld_iris_desc = Left click to spawn or update a Goa'uld Iris
+stool_goauld_iris_color = Iris color
 stool_goauld_iris_undone = Goa'uld Iris removed
 stool_goauld_iris_cleanup = Goa'uld Iris
 stool_goauld_iris_cleaned = Removed all Goa'uld Irises

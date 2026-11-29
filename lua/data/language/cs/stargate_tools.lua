@@ -124,6 +124,7 @@ stool_floorchevron_exs = Tato brána už podlahový chevron má!
 stool_goauld_iris_spawner = Spawner goa'uldské iris
 stool_goauld_iris_create = Vytvoří goa'uldskou iris
 stool_goauld_iris_desc = Levý klik pro vytvoření
+stool_goauld_iris_color = Barva goa'uldské iris
 stool_goauld_iris_undone = Goa'uldská iris smazána
 stool_goauld_iris_cleanup = Goa'uldské iris
 stool_goauld_iris_cleaned = Smazány všechny goa'uldské iris

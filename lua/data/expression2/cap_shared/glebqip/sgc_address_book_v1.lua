@@ -214,7 +214,7 @@ for(I=0,6){
 EGP:egpBoxOutline(62+I,vec2(2,119+I*31),vec2(426,30))}
 for(I=0,6){
 EGP:egpTriangle(125+I,vec2(424,121+I*31),vec2(417,125+I*31),vec2(424,129+I*31))}
-# AGP 2026-11-08: glyph font with Earth's point of origin at # (CAP's concept font)
+# AGP: glyph font with Earth's point of origin at # (CAP's concept font)
 for(I=0,6){EGP:egpText(139+I,AddressG[1+AdrPlus,string][I+1],vec2(265+I*25,140))
 EGP:egpAlign(139+I,1,1)
 EGP:egpFont(139+I,"AGP Glyphs Concept",15) EGP:egpColor(139+I,vec(255,255-255*AddressB[1+AdrPlus,number],255-255*AddressB[1+AdrPlus,number]))}

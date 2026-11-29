@@ -1,6 +1,6 @@
 -- The felt map's live prop layer. The felt map (sv_field.lua) is the map's own brushes, felt once and kept on disk: a
 -- prop felt into it would stay there when it is moved, unfrozen or eaten. So near props bugs walked with their legs -
--- slower, and at the edge of a pile of the owner's props a bug hung about 10 s (random round 87265). This layer is kept
+-- slower, and at the edge of a pile of a player's props a bug hung about 10 s (random round 87265). This layer is kept
 -- apart from it and lives only while the game runs: the
 -- players' frozen things (every 2 s where each one is and how it is turned) are felt round each one into their own
 -- blocks, with rays that hit only those props. The felt map reads the nearer

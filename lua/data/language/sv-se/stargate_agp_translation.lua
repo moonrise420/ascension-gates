@@ -1349,6 +1349,7 @@ stool_floorchevron_exs = Det finns redan en golvchevron på den här stjärnport
 stool_goauld_iris_spawner = Skapare för Goa'uld-iris
 stool_goauld_iris_create = Skapar en Goa'uld-iris
 stool_goauld_iris_desc = Vänsterklicka för att skapa eller uppdatera en Goa'uld-iris
+stool_goauld_iris_color = Irisens färg
 stool_goauld_iris_undone = Goa'uld-iris borttagen
 stool_goauld_iris_cleanup = Goa'uld-iris
 stool_goauld_iris_cleaned = Alla Goa'uld-iriser borttagna

@@ -57,7 +57,7 @@ if SERVER then
 		BASE.Initialize(self)
 		self.RepHome = self:GetPos()
 		self.NextBuild = CurTime() + 2
-		self:EmitSound("agp_replicator/rep_queen_born.wav", 85, 100, 0.9)
+		self:EmitSound("agp_replicator/rep_queen_born.wav", AGP.Rep.SndLvl(85), 100, 0.9)
 	end
 
 	function ENT:SpawnFunction(ply, tr) return R.SpawnSent(self, ply, tr) end
@@ -92,7 +92,7 @@ if SERVER then
 				self:BuildAboard(deck)
 				R.Stat("queen: built aboard a flying ship")
 			else
-				self:EmitSound("agp_replicator/rep_build.wav", 70, math.random(95, 110), 0.5)
+				self:EmitSound("agp_replicator/rep_build.wav", AGP.Rep.SndLvl(70), math.random(95, 110), 0.5)
 			end
 			return
 		end
@@ -100,7 +100,7 @@ if SERVER then
 		local out = -self:GetForward() * 120 + VectorRand() * 40 + Vector(0, 0, 80)
 		local b = R.SpawnBlock(back, out, self.RepOwner, 2)
 		if (b) then
-			self:EmitSound("agp_replicator/rep_build.wav", 70, math.random(95, 110), 0.7)
+			self:EmitSound("agp_replicator/rep_build.wav", AGP.Rep.SndLvl(70), math.random(95, 110), 0.7)
 			local fx = EffectData(); fx:SetOrigin(back); fx:SetNormal(-self:GetForward()); fx:SetMagnitude(1); fx:SetScale(1); fx:SetRadius(3)
 			util.Effect("Sparks", fx, true, true)
 		end
@@ -272,6 +272,50 @@ if SERVER then
 			if (not g.Hit or g.StartSolid or g.HitPos.z > z + 20) then return false end
 			z = g.HitPos.z
 		end
+		return true
+	end
+
+	-- stuck for good (on her belly on a round edge, all feet in the air - a freespace13 game - tipped over, or
+	-- getting nowhere): she falls apart like a bug does (ENT:BreakFree decides when; not while a player watches, at most
+	-- 20 s), her 36 blocks tumble on towards where she was going, and 3 s later she is built again where most of them
+	-- lie - herself, with her metal and her health. Too few left (the ARG killed them meanwhile): the rest are loose
+	-- blocks, as when she is shot apart.
+	function ENT:QueenBreak(now, to)
+		local keep = { owner = self.RepOwner, mind = self.Mind, stock = self.RepStock, hp = self:Health(), idx = self:EntIndex(), home = self.RepHome, n = self.RepBlocks }
+		local grp = {}
+		R.Stat("queen: fell apart to get free")
+		R.Burst(self, self.RepBlocks, self.RepOwner, 1.5, 90, function(b)
+			b.RepClaimed, b.RepMind, b.RepFreedT = true, keep.mind, now
+			grp[#grp + 1] = b
+			local ph = b:GetPhysicsObject()
+			if (IsValid(ph)) then ph:AddVelocity(to * 90) end
+		end)
+		self:Remove()
+		timer.Simple(math.Rand(2.8, 3.4), function()
+			local live = {}
+			for _, b in ipairs(grp) do if (IsValid(b) and not b.RepDead) then live[#live + 1] = b end end
+			local function release(list) for _, b in ipairs(list) do b.RepClaimed = nil; b.RepRest = CurTime() end end
+			local need = math.ceil(keep.n * 0.6)   -- (she is gone by now: what she was is in keep)
+			if (#live < need or not R.cv.on:GetBool()) then release(live) R.Stat("queen: too few parts left to be built again") return end
+			-- where most of them lie: the middle of the nearest three quarters, then all within 400 of it
+			local c = Vector()
+			for _, b in ipairs(live) do c:Add(b:GetPos()) end
+			c:Div(#live)
+			table.sort(live, function(x, y) return x:GetPos():DistToSqr(c) < y:GetPos():DistToSqr(c) end)
+			local m, k = Vector(), math.ceil(#live * 0.75)
+			for i = 1, k do m:Add(live[i]:GetPos()) end
+			m:Div(k)
+			local group, rest = {}, {}
+			for _, b in ipairs(live) do if (b:GetPos():DistToSqr(m) < 400 * 400) then group[#group + 1] = b else rest[#rest + 1] = b end end
+			if (#group < need) then release(live) R.Stat("queen: too few parts left to be built again") return end
+			release(rest)
+			R.Assemble(group, keep.owner, { class = "agp_replicator_queen", after = function(q)
+				q.Mind, q.RepStock, q.FreedT, q.RepFormerIdx = keep.mind, keep.stock or 0, CurTime(), keep.idx
+				q:SetHealth(math.max(1, math.min(keep.hp or q.RepHealth, q.RepHealth)))
+				R.Stat("queen: built again where her parts fell")
+				R.Dbg(q, "queen built again where her parts fell", math.Round(q:GetPos():Distance(keep.home or q:GetPos())), "from her nest")
+			end })
+		end)
 		return true
 	end
 

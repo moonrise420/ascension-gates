@@ -148,7 +148,7 @@ local font = {
     additive = false
 }
 
-surface.CreateFont("DaedalusFont", font)
+font.extended = true surface.CreateFont("DaedalusFont", font)
 
 function DaedalusHUD()
     local ply = LocalPlayer()

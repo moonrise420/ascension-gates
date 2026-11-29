@@ -221,7 +221,7 @@ hook.Add("CalcView", "JumperCalcView", JumperCalcView)
 
 -- AGP: key hints for the pilot (the HUD showed none, e.g. that R opens the dial menu of the nearest gate). The keys
 -- come from the keyboard layout, so rebound keys show up too. Hidden together with the HUD (H).
-surface.CreateFont("AGPJumperKeys", { font = "Trebuchet MS", size = 16, weight = 600 })
+surface.CreateFont("AGPJumperKeys", { extended = true, font = "Trebuchet MS", size = 16, weight = 600 })
 local KEYHINTS = {
     { "DHD", "agp_jumper_k_dhd", "dial gate" },
     { "FIRE", "agp_jumper_k_fire", "drones" },

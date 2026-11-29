@@ -54,6 +54,8 @@ if SERVER then
         if AGP.FirstTime(ply, key) then AGP.Say(ply, key, fallback, ...) end
     end
 else
+    -- player setting: AGP's "[AGP] ..." chat messages (hints and answers) on / off (Stargate tab, Config, Language and chat)
+    CreateClientConVar("agp_chat", "1", true, false, "Show Ascension Gates messages in chat (1) or not (0)", 0, 1)
     net.Receive("agp_say", function()
         local key, fallback = net.ReadString(), net.ReadString()
         local args = {}
@@ -68,7 +70,7 @@ else
             notification.AddLegacy(text, mode == 2 and NOTIFY_ERROR or mode == 4 and NOTIFY_HINT or NOTIFY_GENERIC, 6)
             surface.PlaySound(mode == 2 and "buttons/button2.wav" or "buttons/button9.wav")
         elseif (mode == 5) then print(text)
-        else chat.AddText(Color(120, 200, 255), "[AGP] ", Color(230, 235, 240), text) end
+        elseif (GetConVarNumber("agp_chat") ~= 0) then chat.AddText(Color(120, 200, 255), "[AGP] ", Color(230, 235, 240), text) end
     end)
 end
 

@@ -910,6 +910,7 @@ stool_floorchevron_exs = Sellel Täheväraval on juba põrandaševron!
 stool_goauld_iris_spawner = Goa'uldi iirise tekitaja
 stool_goauld_iris_create = Loob Goa'uldi iirise
 stool_goauld_iris_desc = Vasak klõps: tekita või uuenda Goa'uldi iirist
+stool_goauld_iris_color = Iirise värv
 stool_goauld_iris_undone = Goa'uldi iiris eemaldatud
 stool_goauld_iris_cleanup = Goa'uldi iiris
 stool_goauld_iris_cleaned = Kõik Goa'uldi iirised eemaldatud

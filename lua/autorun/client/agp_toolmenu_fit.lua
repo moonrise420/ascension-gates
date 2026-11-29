@@ -12,8 +12,8 @@ AGP = AGP or {}
 
 local FONT_SIZES = { 13, 12, 11, 10, 9 }
 for _, s in ipairs(FONT_SIZES) do
-	surface.CreateFont("AGPToolItem" .. s, { font = "Tahoma", size = s, weight = 500, antialias = true })
-	surface.CreateFont("AGPToolHead" .. s, { font = "Tahoma", size = s, weight = 800, antialias = true })
+	surface.CreateFont("AGPToolItem" .. s, { extended = true, font = "Tahoma", size = s, weight = 500, antialias = true })
+	surface.CreateFont("AGPToolHead" .. s, { extended = true, font = "Tahoma", size = s, weight = 800, antialias = true })
 end
 
 local function textOf(p)
@@ -324,7 +324,7 @@ hook.Add("InitPostEntity", "AGP.ToolMenuFit", function() timer.Simple(2, all) en
 -- Pages that were opened before the switch keep their old-language content until the spawn menu is rebuilt.
 local PAGE_KEYS = {   -- list entry name -> { text source, key, fallback }
 	Credits = { "sg", "agp_menu_about_credits", "About & Credits" },
-	["Settings/Language"] = { "sg", "agp_menu_settings", "Language" },
+	["Settings/Language"] = { "sg", "agp_menu_settings", "Language and chat" },
 	["Weapons Visuals"] = { "sg", "agp_menu_vis_weapons", "Weapons Visuals" },
 	["Misc Visuals"] = { "sg", "agp_menu_vis_misc", "Misc Visuals" },
 	["Ship Visuals"] = { "sg", "agp_menu_vis_ships", "Ship Visuals" },

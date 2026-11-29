@@ -116,7 +116,7 @@ if SERVER then
 			m:SetAngles(Angle(0, math.random(0, 359), 0))
 			m.RepOwner, m.RepMini, m.RepParentMind = self.RepOwner, true, self.RepMind
 			m:Spawn(); m:Activate()
-			self:EmitSound("agp_replicator/rep_assemble.wav", 65, 125, 0.6)
+			self:EmitSound("agp_replicator/rep_assemble.wav", AGP.Rep.SndLvl(65), 125, 0.6)
 			self:Remove()
 		end
 		return true
@@ -133,6 +133,7 @@ if SERVER then
 		if (freq and AGP.Rep.ArgAdapted(self.RepOwner, freq)) then return end   -- adapted to the gun's frequency
 		self.RepDead = true
 		AGP.Rep.blocks[self] = nil
+		AGP.Rep.Link(self, nil)   -- (no more arcs: it is dead)
 		if (self.RepBridge and AGP.Rep.BridgeBreak) then AGP.Rep.BridgeBreak(self.RepBridge) end   -- (a block of a bridge: the beam lets go)
 		self:SetNWBool("RepDead", true)
 		self:SetCollisionGroup(COLLISION_GROUP_DEBRIS)
@@ -185,7 +186,9 @@ if CLIENT then
 	end
 	function ENT:DrawTranslucent()
 		local l = self:GetNWEntity("RepLink")
-		if (IsValid(l) and math.random() < 0.55 and l:GetPos():DistToSqr(self:GetPos()) < 800 * 800) then
+		-- (only a fresh link, and never from or to a dead block: R.Link, agp_replicators.lua)
+		if (IsValid(l) and CurTime() - self:GetNWFloat("RepLinkT", 0) < 2.5 and not self:GetNWBool("RepDead") and not l:GetNWBool("RepDead")
+			and math.random() < 0.55 and l:GetPos():DistToSqr(self:GetPos()) < 800 * 800) then
 			render.SetMaterial(BEAM)
 			arc(self:WorldSpaceCenter(), l:WorldSpaceCenter())
 			if (math.random() < 0.3) then arc(self:WorldSpaceCenter(), l:WorldSpaceCenter()) end

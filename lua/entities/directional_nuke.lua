@@ -193,7 +193,7 @@ if CLIENT then
         additive = false
     }
 
-    surface.CreateFont("Digital2", font)
+    font.extended = true surface.CreateFont("Digital2", font)
 
     function ENT:Initialize()
         self.Started = false

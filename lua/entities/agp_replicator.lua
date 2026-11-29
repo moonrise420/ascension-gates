@@ -146,6 +146,7 @@ if SERVER then
 	R.walkDiv = R.walkDiv or 1
 	function ENT:PhysicsSimulate(ph, dt)
 		if (self:IsPlayerHolding() or self.RepGone or self.Clinging or self.GateRide) then return SIM_NOTHING end   -- (GateRide: in a wormhole, sv_pursuit.lua)
+		if (self.Falling and not self.Boarded and SpaceGrid) then self:FallGuard() end
 		if (self.Falling and self.Jumping and CurTime() - (self.FallT or 0) < 2.5) then
 			-- in a jump: it was pointed along its flight at take-off (StartFall) and does not tumble; nothing is set here
 			-- (setting the body's angles every tick stopped it in the air: the jumps went nowhere)
@@ -766,6 +767,7 @@ if SERVER then
 		self.RepFallWhy = nil
 		self.Jumping = jump and vel and true or nil
 		self.JumpUp, self.JumpFrom = self.RepUp, self:GetPos()   -- (the surface it jumps off: it does not grab that one again right away)
+		self.FallOut = self:GetPos()   -- (ENT:FallGuard)
 		self.RepAt = nil
 		self:SetNWBool("RepFall", true)
 		local ph = self:GetPhysicsObject()
@@ -778,6 +780,52 @@ if SERVER then
 			end
 			if (vel) then ph:SetVelocity(vel) end
 		end
+	end
+
+	-- in the air in a SpaceGrid ship: its walls are thin (8 units) and a bug in flight went through them - thrown off the
+	-- player by a jump, or letting go of a wall to drop on him, it came out in the room behind the wall, and one fell out of
+	-- the ship (test repgone: 3 in 2.5 minutes). Its way from the last tick to this one is traced against the hull; where it
+	-- crossed a face it is put back before it: onto the deck it lands, on a wall or ceiling a jump grabs on (not the wall
+	-- it has just jumped off), else it slides down along it. Maps and other ships: their walls stop it as before.
+	--
+	local function sgHull(e) return e:GetClass() == "spacegrid_hull" end
+	-- (the way is traced from the last place where its middle was out of the hull: in one tick it was already a little in the
+	-- wall when the physics told of the touch)
+	function ENT:FallGuard()
+		local p = self:GetPos()
+		local last = self.FallOut
+		if (not util.TraceLine({ start = p, endpos = p + Vector(0, 0, 0.1), filter = sgHull, ignoreworld = true }).StartSolid) then self.FallOut = p end
+		if (not last or self.FallFix) then return end
+		local d = last:DistToSqr(p)
+		if (d < 0.01 or d > 150 * 150) then return end   -- (not moved, or put somewhere else: a gate, a beam)
+		local tr = util.TraceLine({ start = last, endpos = p, filter = sgHull, ignoreworld = true })
+		if (not tr.Hit or tr.StartSolid) then return end
+		local n, hit, ship = tr.HitNormal, tr.HitPos, tr.Entity
+		self.FallFix = true
+		timer.Simple(0, function()
+			if (not IsValid(self)) then return end
+			self.FallFix = nil
+			if (not self.Falling or self.RepGone or self.Boarded or not IsValid(ship)) then return end
+			local ph = self:GetPhysicsObject()
+			if (not IsValid(ph)) then return end
+			local v = ph:GetVelocity()
+			local speed = v:Length()
+			local into = v:Dot(n)
+			if (into < 0) then v = v - n * into end
+			local at = hit + n * 4
+			ph:SetPos(at)
+			ph:SetVelocity(v)
+			self.FallOut = at
+			R.Stat("kept from going through a ship's wall")
+			R.Dbg(self, "kept before a ship's wall", "up", math.Round(n.z, 2), "speed", math.Round(speed))
+			if (n.z > 0.6) then
+				if (speed > (self.RepFallBreak or 750)) then self:FallApart() else self:Land() end
+				return
+			end
+			if (self.Jumping and self.RepClimb and (not self.JumpUp or n:Dot(self.JumpUp) < 0.9 or CurTime() - (self.FallT or 0) > 0.5 or at:DistToSqr(self.JumpFrom or at) > 35 * 35)) then
+				self:Grab(n, hit)
+			end
+		end)
 	end
 
 	-- landing: from high up it bursts into blocks (that rebuild it); otherwise it flails its legs and gets up again
@@ -1046,6 +1094,7 @@ if SERVER then
 		-- nibbled (the meal never takes under 1.5 s: slower), a heavy one is devoured (never over 6 s: faster)
 		local tempo = big and 1 or math.Clamp(mass / dur / 60, 0.8, 1.25)
 		self.EatSound = CreateSound(self, "agp_replicator/rep_eat_loop.wav")   -- grinding up the metal
+		self.EatSound:SetSoundLevel(R.SndLvl(70))
 		self.EatSound:PlayEx(0.7, 100 * tempo)
 		local id = "AGPRepEat" .. self:EntIndex()
 		local t0 = CurTime()
@@ -1137,7 +1186,7 @@ if SERVER then
 		R.Reward(self, 0.5)
 		R.Dealt(self.RepOwner, self.RepBite)
 		self:RepSound("agp_replicator/rep_chatter2.wav", 70, math.random(120, 140), 0.7)
-		t:EmitSound("physics/metal/metal_grenade_impact_hard" .. math.random(1, 3) .. ".wav", 60, 180, 0.5)
+		t:EmitSound("physics/metal/metal_grenade_impact_hard" .. math.random(1, 3) .. ".wav", R.SndLvl(60), 180, 0.5)
 		-- (series) they climb up people: now and then one holds on and crawls up
 		if (t:IsPlayer() and t:Alive() and not t:InVehicle() and not self.Clinging and self.RepKind == "bugs" and not self.RepMini and CurTime() > (self.NoClingT or 0) and math.random() < 0.3) then self:Cling(t) end
 	end
@@ -1303,6 +1352,13 @@ if SERVER then
 
 	-- a jump that hit a wall, a pillar or a ceiling: it holds on there like a spider and climbs on from there
 	function ENT:Grab(n, at)
+		-- (in a SpaceGrid ship the touch came from inside its thin wall, its normal anything - "up -1" on a side wall - and the
+		-- bug was put on the wall's far side: the way from where it was in the air to the spot is traced against the hull and
+		-- that face taken, ENT:FallGuard)
+		if (SpaceGrid and self.FallOut and self.FallOut:DistToSqr(at) < 150 * 150) then
+			local tr = util.TraceLine({ start = self.FallOut, endpos = at + n * 4, filter = sgHull, ignoreworld = true })
+			if (tr.Hit and not tr.StartSolid) then n, at = tr.HitNormal, tr.HitPos end
+		end
 		self.LipPhase = nil
 		self.SteerTo = nil   -- (a steering point from before the jump, down on the floor, held it there)
 		if (self.JumpPlan) then R.JumpLanded(self, at) end
@@ -1363,7 +1419,7 @@ if SERVER then
 	function ENT:RepSound(snd, lvl, pitch, vol)
 		if (self.RepSilent) then return end   -- a survivor makes no sound
 		if (SERIES[snd]) then pitch = math.random(96, 104) end
-		self:EmitSound(snd, lvl, pitch, vol)
+		self:EmitSound(snd, R.SndLvl(lvl), pitch, vol)
 	end
 
 	local function avoided(self, e) return self.Avoid and self.Avoid[e] and self.Avoid[e] > CurTime() end
@@ -1769,7 +1825,7 @@ if SERVER then
 		T.minds[#T.minds + 1] = self.Mind or false
 		local from = self:WorldSpaceCenter()
 		local owner = self.RepOwner
-		sound.Play("agp_replicator/rep_break.wav", from, 70, math.random(110, 125))
+		sound.Play("agp_replicator/rep_break.wav", from, R.SndLvl(70), math.random(110, 125))
 		R.Stat("bridge builders")
 		self.RepGone = true
 		if (self.Clinging) then self:Release(false) end
@@ -1814,7 +1870,7 @@ if SERVER then
 					if (not T.done and T.placed >= T.need) then
 						T.done = true; T.used = CurTime()
 						R.Stat("bridges finished")
-						sound.Play("agp_replicator/rep_assemble.wav", T.a + span * 0.5, 72, 90)
+						sound.Play("agp_replicator/rep_assemble.wav", T.a + span * 0.5, R.SndLvl(72), 90)
 						-- (it is ready: every bug of the swarm near that waits to go over is called to its head at once - they
 						-- noticed it only when they happened to look again, and meanwhile their minds sent them elsewhere;
 						-- three bridges in a test stood finished and nobody went over)
@@ -1885,7 +1941,7 @@ if SERVER then
 					if (mnd) then bug.Mind = mnd end
 					bug:Spawn(); bug:Activate()
 					if (IsValid(T.owner) and bug.CPPISetOwner) then bug:CPPISetOwner(T.owner) end
-					sound.Play("agp_replicator/rep_assemble.wav", home, 68, math.random(100, 112))
+					sound.Play("agp_replicator/rep_assemble.wav", home, R.SndLvl(68), math.random(100, 112))
 				else   -- (blocks were shot away: the rest are loose blocks, the swarm draws them together)
 					for _, bl in ipairs(grp) do
 						if (IsValid(bl) and not bl.RepDead) then
@@ -1983,6 +2039,14 @@ if SERVER then
 		local time = math.Clamp(dist / 520, 0.45, 1.5)
 		local vz = (to.z - from.z + 0.5 * 600 * time * time) / time
 		local v = flat / time + Vector(0, 0, vz)
+		-- (not over an incoming gate's horizon: pursuers just out of it pounced at their prey behind it and flew into the
+		-- horizon, 2 of 6 after the walking fix 5293e8a. The jumps of sv_jump.lua have the same check)
+		--
+		if (R.DeadArc and R.DeadArc(from, v, to) and not (R.TestOff and R.TestOff.pounceArc)) then
+			self.NextLeap = CurTime() + 1
+			R.Stat("pounce kept off an incoming gate")
+			return
+		end
 		self.NextLeap = CurTime() + math.Rand(2.5, 4)
 		self.Ambush = nil
 		self.PounceAt = t
@@ -2080,7 +2144,7 @@ if SERVER then
 				group[#group + 1] = b
 			end
 		end
-		for i, b in ipairs(group) do b:SetNWEntity("RepLink", i > 1 and group[1] or group[2]) end
+		for i, b in ipairs(group) do R.Link(b, i > 1 and group[1] or group[2]) end
 		self:RepSound("agp_replicator/rep_assemble.wav", 70, 110, 0.7)
 		if (#group == 0) then return end
 		local t0, dur = CurTime(), 1.6
@@ -2224,7 +2288,7 @@ if SERVER then
 				if (IsValid(enemy) and edist < 600) then
 					local tp = enemy:GetPos()
 					local flat = Vector(tp.x - pos.x, tp.y - pos.y, 0):Length()
-					if (pos.z > tp.z + 50 and flat < 230 and not self.Falling) then
+					if (pos.z > tp.z + 50 and flat < 230 and not self.Falling and not (R.DeadArc and R.DeadArc(pos, Vector(tp.x - pos.x, tp.y - pos.y, 0) * 1.6 + Vector(0, 0, 40), tp))) then   -- (not down into an incoming horizon)
 						self.State, self.Target, self.AmbushAt, self.RepSilent = "attack", enemy, nil, nil
 						R.Stat("ambush drops")
 						R.AmbushDropped(self)
@@ -2338,7 +2402,11 @@ if SERVER then
 		-- "the others" any more, neither to go back to nor to gather at for a Queen.: ring colonists came over and walked
 		-- straight back to the old swarm)
 		local home = self.RepHome
-		local awayHome = home ~= nil and cx ~= nil and cx:DistToSqr(home) > (self.RepHomeRadius or 1500) ^ 2
+		-- (a bug that started a new swarm - its home radius set: a colonist by gate or ring, a survivor starting again - counts
+		-- its home as its swarm whatever the middle says: the middle is of all of them, the colonists too, and lay within
+		-- 1500 of the new home now and then - "regroup" then walked them back to the old swarm, ring colony test 6 of 20 runs
+		-- .28)
+		local awayHome = home ~= nil and cx ~= nil and (self.RepHomeRadius ~= nil or cx:DistToSqr(home) > 1500 ^ 2) and not (R.TestOff and R.TestOff.colonyHome)
 		if (cn > 0 and cx) then
 			cx = Vector(cx)
 			local far = cx:Distance(pos)
@@ -2368,12 +2436,20 @@ if SERVER then
 				end
 				self.State = "scout"
 				self.ScoutKeepT = now0 + 8
+				-- (one of a new swarm explores off from its home, not into the old swarm's land: a spot nearer another Queen of its
+				-- own than to its home is left - scouting 2500 out, a colony 2300 from the old swarm walked back into it)
+				local oq = awayHome and self.RepHomeRadius and self:MyQueen()
+				oq = IsValid(oq) and oq:GetPos():DistToSqr(home) > 600 * 600 and oq:GetPos() or nil
+				if (R.TestOff and R.TestOff.colonyHome) then oq = nil end
+				local function theirs(p) return oq ~= nil and isvector(p) and p:DistToSqr(oq) < p:DistToSqr(home) end   -- (OnGround gives false where there is none)
 				local g = R.Map.Frontier(pos, 400, 2500)
+				if (theirs(g)) then g = nil end
 				-- (somewhere far off on the ground: at the height of the wall it was on, it lay in the air)
 				for _ = 1, 4 do
 					if (g) then break end
 					local a = math.random() * math.pi * 2
 					g = self:OnGround(pos + Vector(math.cos(a), math.sin(a), 0) * math.Rand(800, 2000))
+					if (not isvector(g) or theirs(g)) then g = nil end
 				end
 				self:GoTo(g or self:WanderSpot(450), 0.95)
 				self.ScoutKeepG, self.ScoutBestD, self.ScoutBestAt = self.Goal, self.Goal and self.Goal:Distance(pos) or nil, now0
@@ -2488,8 +2564,35 @@ if SERVER then
 			end
 			if (not self.WaySaid or now > self.WaySaid) then self.WaySaid = now + 8 R.Dbg(self, "takes the way in to", t:Nick(), "at point", self.WayK, "of", #way) R.Stat("ways in taken") end
 		end
-		while (way[self.WayK + 1] and way[self.WayK]:DistToSqr(pos) < 50 * 50) do self.WayK = self.WayK + 1 end
-		self.MoveTo, self.Route = way[self.WayK], nil
+		-- (past a point also when it is on the wall right over it: the first point of a way in at a window is on the ground
+		-- under it, and a bug that had climbed the wall towards the window was never within 50 of it - sent back down to
+		-- it, it climbed again as soon as the prey counted as out of reach (ENT:Reach, 45 up), down and up once a second
+		-- for minutes: freespace13's tower, a door under the window; test repupstairs) (near a point - within 50 - only
+		-- counts as past it when the next one is in sight from here: on the outside
+		-- wall 12 under a first-floor opening it was within 39 of the opening's point, the next was the player himself, and
+		-- the shortest way to him from that wall ran round the slab's lower edge - onto the ground floor's ceiling,
+		-- where 1-3 of 6 stood right under him for the rest of the 150 s; probe repupfloorprobe. Within 20 it is there - in
+		-- sight too: on that ceiling it was 13 under the opening's point, through the floor)
+		--
+		local seeOff = R.TestOff and R.TestOff.wayInSee
+		local function sees(q) return not util.TraceLine({ start = pos + up * 10, endpos = q + Vector(0, 0, 12), mask = MASK_SOLID_BRUSHONLY }).Hit end
+		local function past(q, nx)
+			local d2 = q:DistToSqr(pos)
+			if (seeOff and d2 < 50 * 50) then return true end
+			if (not seeOff and (d2 < 20 * 20 and sees(q) or d2 < 50 * 50 and sees(nx))) then return true end
+			if (R.TestOff and R.TestOff.wayInPast) then return false end
+			return up.z < 0.7 and pos.z > q.z + 20 and Vector(q.x - pos.x, q.y - pos.y, 0):LengthSqr() < 70 * 70
+		end
+		while (way[self.WayK + 1] and past(way[self.WayK], way[self.WayK + 1])) do self.WayK = self.WayK + 1 end
+		local q = way[self.WayK]
+		-- (a point it cannot see: the way across the map to it, not straight at it - under that opening the floor is only
+		-- the 9 thick lintel of the ground floor's door, and straight at the opening's point it went round the lintel's
+		-- lower edge onto the ceiling inside)
+		if (not seeOff and not sees(q)) then
+			if (not self.Goal or self.Goal:DistToSqr(q) > 30 * 30) then self:GoTo(q, 1.25) end
+			return true
+		end
+		self.MoveTo, self.Route = q, nil
 		return true
 	end
 	function ENT:FollowTrail(t, pos, now)
@@ -2890,8 +2993,11 @@ if SERVER then
 	-- corner, eats, waits on purpose (ambush, hiding, at a gap for a bridge), rides a ship or is held.
 	function ENT:BrokenCheck(now, pos)
 		-- (nor while it rests on purpose: far off while the game is behind, held still by the lag guard - 46 resting bugs
-		-- "got nowhere" and broke apart in one busy-world test)
-		if (self.RepKind ~= "bugs" or self.RepMini or self.Falling or self.Jumping or self.Transit or self.InTower or self.InBridge or self.Boarded or self.Eating or self:IsPlayerHolding()
+		-- "got nowhere" and broke apart in one busy-world test) (the Queen
+		-- too on her belly on a round ramp edge by freespace13's spawn DHD, all feet in the air, for good - "she at least
+		-- could fall in parts and form were the parts fall so she is free": her ENT:QueenBreak,
+		-- agp_replicator_queen.lua)
+		if ((self.RepKind ~= "bugs" and self.RepKind ~= "queens") or (self.RepKind == "queens" and R.TestOff and R.TestOff.queenBreak) or self.RepMini or self.Falling or self.Jumping or self.Transit or self.InTower or self.InBridge or self.Boarded or self.Eating or self:IsPlayerHolding()
 			or R.Resting(self)) then
 			self.TipT, self.HangPos = nil, nil
 			return false
@@ -2927,6 +3033,7 @@ if SERVER then
 	-- detours and giving up a goal take over there).
 	function ENT:BreakFree(why, now)
 		if (self.RepGone or now < (self.FreedT or 0) + 15) then return false end
+		if (self.QueenBreak and self:FlyingDeck(self:GetPos())) then return false end   -- (no loose blocks on a flying deck)
 		-- a player near (1200) looking at it - it holds on and keeps trying, and falls apart once he looks away; after 20
 		-- s in plain view it goes anyway (stuck for good looks broken too). Asked again every think while it is stuck: a
 		-- pause of 2 s starts a new count.
@@ -2953,6 +3060,7 @@ if SERVER then
 		local to = g and (g - self:WorldSpaceCenter()) or Vector(0, 0, 0)
 		to.z = 0
 		if (to:LengthSqr() > 1) then to:Normalize() end
+		if (self.QueenBreak) then return self:QueenBreak(now, to) end
 		local by = now + math.Rand(2.5, 3.5)
 		local grp = {}
 		local mind, idx = self.Mind, self:EntIndex()
@@ -3058,6 +3166,22 @@ if SERVER then
 		-- (its feet are on the floor; a ring sets things down a little into it)
 		if (self:OutOfWorld(pos)) then return end
 		if (self.Falling) then
+			-- (the Queen on her belly on something narrow - a post at a gate ramp's corner, freespace13's spawn.
+			-- Nothing under her middle, so she "falls"; her belly holds her, she lands after 6 s, finds nothing under her
+			-- middle again and falls again - for good, and the stuck check skips what falls. Falling over 3 s without
+			-- moving is being stuck: she falls apart and is built again where her parts land, ENT:QueenBreak. Asked every
+			-- think, as BreakFree wants) (at once when the stuck check was already asking - stuck on her way, then "falling":
+			-- a pause of 2 s in the asking starts BreakFree's count of a watching player again, test qramp: 34 s instead
+			-- of 23)
+			if (self.QueenBreak and (now - self.FallT > 3 or (self.WatchLast and now - self.WatchLast < 1)) and not self.Boarded and not self.RepGone) then
+				local ph = self:GetPhysicsObject()
+				if (IsValid(ph) and ph:GetVelocity():LengthSqr() < 30 * 30 and not (R.TestOff and R.TestOff.queenBreak)) then
+					if (self:BreakFree("on her belly, her feet in the air", now)) then return end
+					-- (held - a player watching her, BreakFree waits up to 20 s for him to look away: no "landing" meanwhile,
+					-- which would start that count again)
+					if (now - self.FallT < 30) then return true end
+				end
+			end
 			if (now - self.FallT > 6) then self:Land() end   -- never landed (stuck on something): carry on
 			return true
 		end
@@ -3492,6 +3616,10 @@ if SERVER then
 		-- waiting at a roof edge for a bridge is not being stuck (it lost its goal there and the bridge stayed unused)
 		if (self.GapUntil and now < self.GapUntil + 1) then self.LastMoveT = now end
 		if (self.State == "ambush" and self.AmbushAt and self.AmbushAt:DistToSqr(pos) < 60 * 60) then self.LastMoveT = now end   -- (waiting is not being stuck)
+		-- (eating is not being stuck either - a bug put on a ship's roof "was running on the side around ... without
+		-- replicating or eating". It ate at once, standing still with its old way point left over; after 3 s that counted
+		-- as stuck, three times, and the hull was given up for a minute - it left with 10 of the 12 blocks a new bug needs)
+		if (self.Eating and not (R.TestOff and R.TestOff.eatStuck)) then self.LastMoveT = now end
 		if (self.MoveTo and (self.RepBlocked or now - self.LastMoveT > 3)) then
 			self.RepBlocked = nil
 			self.LastPos, self.LastMoveT = pos, now
@@ -3707,7 +3835,7 @@ if SERVER then
 			-- on a wall or ceiling above its prey: let go and drop on it
 			local up = self.RepUp or Vector(0, 0, 1)
 			local flat = Vector(tp.x - pos.x, tp.y - pos.y, 0):Length()
-			if (up.z < 0.7 and pos.z > tp.z + 60 and flat < 160) then
+			if (up.z < 0.7 and pos.z > tp.z + 60 and flat < 160 and not (R.DeadArc and R.DeadArc(pos, Vector(tp.x - pos.x, tp.y - pos.y, 0) * 1.2, tp))) then   -- (not down into an incoming horizon)
 				self:StartFall(Vector(tp.x - pos.x, tp.y - pos.y, 0) * 1.2, true)
 				return
 			end
@@ -3960,7 +4088,7 @@ if CLIENT then
 	hook.Add("Think", "AGP.Rep.WalkVoices", pickVoices)
 
 	function loops(ent, walk, unseen, rate)
-		local near = LocalPlayer():GetPos():DistToSqr(ent:GetPos()) < 1500 * 1500
+		local near = LocalPlayer():GetPos():DistToSqr(ent:GetPos()) < 4000 * 4000   -- (was 1500: cut off while still loud, AGP.Rep.SndLvl)
 		ent.ClSnd = ent.ClSnd or {}
 		local vol = walk > 0.1 and 0.45 * walk or 0
 		if (ent.RepWalkSound == GROUP_SND) then
@@ -3980,7 +4108,7 @@ if CLIENT then
 		for i, d in ipairs(list) do
 			local s = ent.ClSnd[i]
 			if (near and d[2] > 0) then
-				if (not s) then s = CreateSound(ent, d[1]); s:SetSoundLevel(i == 1 and (ent.RepWalkLevel or 62) or 70); ent.ClSnd[i] = s end
+				if (not s) then s = CreateSound(ent, d[1]); s:SetSoundLevel(AGP.Rep.SndLvl(i == 1 and (ent.RepWalkLevel or 62) or 70)); ent.ClSnd[i] = s end
 				if (not s:IsPlaying()) then s:PlayEx(0, d[3]) end
 				s:ChangeVolume(d[2], 0.3); s:ChangePitch(d[3], 0.15)
 			elseif (s and s:IsPlaying()) then
@@ -4099,7 +4227,7 @@ if CLIENT then
 		if (self.RepTurnSound and self.ClTurn > 140 and v < 20 and now > (self.ClTurnSnd or 0) and now > nextTurnSnd and not IsValid(self:GetParent())
 			and not self:GetNWBool("RepFall") and not self:GetNWBool("RepFlail")) then
 			self.ClTurnSnd = now + math.Rand(5, 8); nextTurnSnd = now + 2
-			self:EmitSound(self.RepTurnSound, 62, math.random(97, 103), 0.55)
+			self:EmitSound(self.RepTurnSound, AGP.Rep.SndLvl(62), math.random(97, 103), 0.55)
 		end
 		v = math.max(v, math.rad(self.ClTurn) * (self:OBBMaxs().x - self:OBBMins().x) * 0.5)
 		self.ClSpd = Lerp(math.min(1, dt * 6), self.ClSpd or 0, math.min(v, self.RepSpeed * 1.3))

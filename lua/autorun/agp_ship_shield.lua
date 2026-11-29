@@ -38,6 +38,29 @@ if SERVER then
         return ent
     end
 
+    -- The points for a stretched bubble's physics (ship_shield/init.lua). The bubble models are one convex piece of
+    -- about 1200 points; vphysics took 7.6 s (Daedalus) to 16 s (Tel'tak) to build the hull from all of them, every
+    -- time the shield went on - the whole server stood still (the outermost 256 of them: still 0.4-0.7 s and 3-8 %
+    -- smaller). The bubbles are ellipsoids filling their model box, so the hull is built from 128 points spread evenly
+    -- over that ellipsoid, stretched like the drawn bubble: about 0.1 s. A hull through 128 points on a sphere holds
+    -- 95.5 % of it; pushed out by 1.535 % it has the same volume (corners 1.5 % outside, faces at most 1.4 % inside).
+    -- The drawn bubble is unchanged. Cached per model and stretch.
+    local hullCache = {}
+    function AGP.ShieldHullPoints(mn, mx, scale)
+        local key = ("%.1f %.1f %.1f %.1f %.1f %.1f %.4f %.4f %.4f"):format(mn.x, mn.y, mn.z, mx.x, mx.y, mx.z, scale.x, scale.y, scale.z)
+        if hullCache[key] then return hullCache[key] end
+        local n, ga, k = 128, math.pi * (3 - math.sqrt(5)), 1.01535
+        local c, r = (mn + mx) * 0.5, (mx - mn) * 0.5 * k
+        local pts = {}
+        for i = 0, n - 1 do
+            local z = 1 - 2 * (i + 0.5) / n
+            local q = math.sqrt(1 - z * z)
+            pts[i + 1] = Vector((c.x + math.cos(ga * i) * q * r.x) * scale.x, (c.y + math.sin(ga * i) * q * r.y) * scale.y, (c.z + z * r.z) * scale.z)
+        end
+        hullCache[key] = { pts }
+        return hullCache[key]
+    end
+
     -- on = nil: toggle (at most every 0.5 s); true / false: set
     function AGP.ShipShieldToggle(ship, on)
         if on == nil then

@@ -773,6 +773,7 @@ stool_floorchevron_exs = Bu Yıldız Geçidinde zaten bir Zemin Chevronu var!
 stool_goauld_iris_spawner = Goa'uld Irisi Oluşturucu
 stool_goauld_iris_create = Goa'uld Irisi oluşturur
 stool_goauld_iris_desc = Goa'uld Irisi oluşturmak veya güncellemek için sol tıkla
+stool_goauld_iris_color = Iris rengi
 stool_goauld_iris_undone = Goa'uld Irisi kaldırıldı
 stool_goauld_iris_cleanup = Goa'uld Irisi
 stool_goauld_iris_cleaned = Tüm Goa'uld Irisleri kaldırıldı

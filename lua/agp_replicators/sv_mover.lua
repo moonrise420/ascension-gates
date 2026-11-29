@@ -130,7 +130,18 @@ function M.Step(b, ph, pos, up, fwd, dt)
 	if rt and i and rt[i] then
 		local wp, nx = rt[i], rt[i + 1]
 		local d2 = wp:DistToSqr(pos)
-		if d2 < 18 * 18 then nextWaypoint(b)
+		-- (not through a thin wall: a waypoint on the far face, the opposite way up, is not reached from this face. Inside
+		-- freespace13's building, at the end of a wall 8 thick, the two waypoints round its end lay 13 and 17 away through it
+		-- and counted as reached in two ticks; the bug went for the next one behind the wall and stood 10-46 s pressed into
+		-- it) (taken back once the same day -
+		-- rounding a roof slab's edge from under it, a bug's body went 2-5 into the slab for 0.1 s, strict's roof scene -
+		-- and at once a bug hung 28 s on a wall inside the building; with it: all 3 up to the ship on the roof without
+		-- long stops in 12 of 12 rounds, the slowest 8-24 s; without it 17 of 20, the slowest up to 74 s. reproofthru,
+		-- repbehindab)
+		local wm0 = rt.m and rt.m[i]
+		local thru = d2 < 18 * 18 and wm0 and wm0:Dot(up) < -0.3 and not (R.TestOff and R.TestOff.wpThru) and not brushSees(pos + up * 2, wp)
+		if d2 < 18 * 18 and thru then R.Stat("mover: waypoint on the far face of a wall - not reached through it") end
+		if d2 < 18 * 18 and not thru then nextWaypoint(b)
 		elseif nx and d2 < 60 * 60 and nx:DistToSqr(pos) < nx:DistToSqr(wp) and brushSees(pos + up * 8, nx) then
 			nextWaypoint(b) R.Stat("mover: passed a waypoint, the next in sight")
 		end
@@ -317,9 +328,14 @@ function M.Step(b, ph, pos, up, fwd, dt)
 		if f:LengthSqr() > 1 then
 			f:Normalize()
 			-- the face beyond the edge: its normal about f, lying behind the face it is on (over a roof, from the wall)
-			for _, d in ipairs({ 24, 36, 12 }) do
+			-- (48 and 64 too: hanging 40 under the top of a wall with a cornice - gm_flatgrass's platform, 16 high, 32 out - the
+			-- spots 12-36 up all lay inside the cornice, nothing was found, and it rocked there for seconds, upside down under
+			-- it, "back and forth, no face beyond the edge found" 447 times in one play test)
+			local probe = R.TestOn and R.TestOn.edgeProbe and {}
+			for _, d in ipairs((R.TestOff and R.TestOff.edgeFar) and { 24, 36, 12 } or { 24, 36, 12, 48, 64 }) do
 				local st = pos + f * d - up * 14
 				local t = tr(b, st + f * 4, st - f * 40)
+				if probe then probe[#probe + 1] = string.format("d%d:%s%s n(%.1f,%.1f,%.1f)", d, t.Hit and "hit" or "miss", t.StartSolid and "/SOLID" or "", t.HitNormal.x, t.HitNormal.y, t.HitNormal.z) end
 				if t.Hit and not t.StartSolid and t.HitNormal:Dot(f) > 0.6 then
 					local p2, u2, f2 = R.TransitTo(b, pos, up, t.HitPos, t.HitNormal)
 					if p2 then
@@ -331,6 +347,7 @@ function M.Step(b, ph, pos, up, fwd, dt)
 				end
 			end
 			R.Stat("mover: back and forth, no face beyond the edge found")
+			if probe then R.Dbg(b, "edge search failed", "pos", tostring(pos), "up", tostring(up), "f", tostring(f), "wp", tostring(wp), table.concat(probe, " ")) end
 		end
 	end
 	-- (its body not round a sharp edge the felt map goes round - stood against a wall under its top: rolls round)

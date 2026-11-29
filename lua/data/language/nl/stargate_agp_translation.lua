@@ -1233,6 +1233,7 @@ stool_floorchevron_exs = Er zit al een vloerchevron bij deze Stargate!
 stool_goauld_iris_spawner = Goa'uld-iris-maker
 stool_goauld_iris_create = Maakt een Goa'uld-iris
 stool_goauld_iris_desc = Linksklik om een Goa'uld-iris te plaatsen of bij te werken
+stool_goauld_iris_color = Kleur van de iris
 stool_goauld_iris_undone = Goa'uld-iris verwijderd
 stool_goauld_iris_cleanup = Goa'uld-iris
 stool_goauld_iris_cleaned = Alle Goa'uld-irissen verwijderd

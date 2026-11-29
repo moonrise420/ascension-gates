@@ -572,7 +572,7 @@ if CLIENT then
         additive = false
     }
 
-    surface.CreateFont("Digital", font)
+    font.extended = true surface.CreateFont("Digital", font)
 
     function ENT:Initialize()
         LocalPlayer().GUp = 150

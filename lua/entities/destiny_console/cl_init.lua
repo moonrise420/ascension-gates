@@ -10,7 +10,7 @@ local font = {
     additive = false
 }
 
-surface.CreateFont("DestConsole", font)
+font.extended = true surface.CreateFont("DestConsole", font)
 
 if (SGLanguage!=nil and SGLanguage.GetMessage!=nil) then
 ENT.Category = SGLanguage.GetMessage("entity_main_cat");

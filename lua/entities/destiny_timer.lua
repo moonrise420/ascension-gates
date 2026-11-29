@@ -460,9 +460,9 @@ if CLIENT then
         additive = true
     }
 
-    surface.CreateFont("AncientsT", font)
+    font.extended = true surface.CreateFont("AncientsT", font)
 
-    local font = {
+    local font = { extended = true,
         font = "AGP Segment",
         size = 90,
         weight = 400,

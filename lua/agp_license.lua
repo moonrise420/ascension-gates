@@ -1,6 +1,6 @@
 --[[
 	Ascension Gates: licence and credits, shipped inside the addon (gmad does not pack LICENSE.md / CREDITS.md).
-	Generated from LICENSE.md and CREDITS.md - edit those, then regenerate (notes/mklicense.py).
+	Generated from LICENSE.md and CREDITS.md.
 
 # License
 

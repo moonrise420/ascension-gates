@@ -870,6 +870,18 @@ function ENT:CartersRamps(t)
 		e.CDSIgnore = true; -- Fixes Combat Damage System destroying Ramps - http://mantis.39051.vs.webtropia.com/view.php?id=45
 		return e;
 	end
+	-- set on the floor of a ship or on a prop (not a ramp, not the map): the ring stands a little above that floor. It sank
+	-- into it, could not be moved, and its kawoosh tore into the floor.
+	if (not t.HitNormal or t.HitNormal.z < 0.7) then return end
+	local p = self.Entity:GetPhysicsObject();
+	if (not IsValid(p)) then return end
+	local mn, mx = p:GetAABB();
+	local low = math.huge;
+	for _, x in ipairs({ mn.x, mx.x }) do for _, y in ipairs({ mn.y, mx.y }) do for _, z in ipairs({ mn.z, mx.z }) do
+		low = math.min(low, self.Entity:LocalToWorld(Vector(x, y, z)).z);
+	end end end
+	local lift = t.HitPos.z + 4 - low;
+	if (lift > 0) then self.Entity:SetPos(self.Entity:GetPos() + Vector(0, 0, lift)) end
 end
 
 --######################## Check if gate in ramp (for gatespawner) by AlexALX

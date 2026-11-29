@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.5
+**Replicators**
+- Replicators are heard further: every Replicator sound (walking, calls, eating, breaking apart, building, the Queen) carries further.
+- A Replicator eating a ship it stands on (for example put on a SpaceGrid ship's roof) keeps eating and replicates. Standing still to eat counted as being stuck, and it gave the ship up and walked off.
+- Climbing a wall they never climbed before, Replicators go over its top cleanly. They used to rock at its foot or hang upside down under the edge.
+- They follow you in through a first-floor window instead of going up and down the wall under it, and they come in over the sill, not up under your floor.
+- On their way to a ship on a roof they no longer press into a thin wall inside the building.
+- They no longer walk, pounce or drop into an incoming Stargate horizon, and one standing right in it is pushed out to the front.
+- Walking into an open gate on purpose, they go through instead of vanishing now and then.
+- Chasing you through a gate, they don't turn round and walk straight back into it.
+- A group that rings or dials away to start a new colony stays there instead of walking back to the old swarm.
+- A stuck Queen falls apart and builds herself again where her parts land.
+- The anti-Replicator gun takes the bugs in its reach where its wave stops. It used to hit the ground just short of them.
+- Killed Replicator blocks lose their lightning at once.
+- A Replicator in the air inside a SpaceGrid ship no longer passes through its thin walls.
+
+**Ships and shields**
+- Turning on a Daedalus, Tel'tak or Aurora shield no longer freezes the server for several seconds.
+- The Ha'tak shield keeps small ships out (an Al'kesh could fly through) and costs less with several Ha'taks around.
+- Things coming out of a Stargate keep their own collision rules (ship keels, docked ships, Replicators lost them).
+- A Stargate spawned on the floor of a SpaceGrid ship or on a prop stands a little above it. It sank into the floor, could not be moved, and its kawoosh tore into the floor. On the map ground it stands as before.
+- A Wire value that is no number (0/0, 1/0) no longer flies a Ha'tak at full speed or gives ships and drones an impossible target.
+- A black hole thrown at the ground stays in the map.
+- Russian, Czech and other letters are drawn in the addon's own fonts.
+- The Goa'uld Iris tool's colour label is in every language (it was English).
+
+**Settings**
+- New player setting "Messages in chat" (spawn menu, Stargate tab, Config, "Language and chat") turns AGP's "[AGP] ..." chat messages off: hints and answers.
+
 ## 1.0.4
 **Replicators**
 - Big swarms lag much less. With 60 bugs chasing a player I went from about 2 to about 30 fps.

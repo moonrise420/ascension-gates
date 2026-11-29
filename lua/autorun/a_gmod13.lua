@@ -207,9 +207,9 @@ if (CLIENT) then
         additive = false
     }
 
-    surface.CreateFont("SandboxLabel", tbl)
+    tbl.extended = true surface.CreateFont("SandboxLabel", tbl)
 
-    local tbl2 = {
+    local tbl2 = { extended = true,
         font = "Tahoma",
         size = 16,
         weight = 1000,

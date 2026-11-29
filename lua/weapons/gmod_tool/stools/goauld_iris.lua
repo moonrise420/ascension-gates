@@ -128,7 +128,7 @@ function TOOL:ControlsPanel(Panel)
 		Command2="goauld_iris_deactivate",
 	});
 	Panel:AddControl("Color",{
-		Label = SGLanguage.GetMessage("Shield Iris Color"),
+		Label = SGLanguage.GetMessage("stool_goauld_iris_color"),
 		Red = "goauld_iris_r",
 		Green = "goauld_iris_g",
 		Blue = "goauld_iris_b",

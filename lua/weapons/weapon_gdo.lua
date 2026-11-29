@@ -240,7 +240,7 @@ local font = {
 	antialias = true,
 	additive = false,
 }
-surface.CreateFont("AGP_GDO_Screen", font);
+font.extended = true surface.CreateFont("AGP_GDO_Screen", font);
 
 function SWEP:RenderScreen()
 

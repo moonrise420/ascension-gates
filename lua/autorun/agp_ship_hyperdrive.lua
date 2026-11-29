@@ -12,6 +12,17 @@
 AddCSLuaFile()
 AGP = AGP or {}
 
+-- AGP: Wire values an E2 can send that are no number or no place - 0/0 (NaN) and, for a vector, 1/0 (Inf).
+-- math.Clamp(NaN, -1, 1) is -1 in the 64-bit game and 1 on a 32-bit server: full stick. A NaN number becomes 0, a
+-- vector with a NaN or Inf part becomes nil (callers treat that like "no target").
+function AGP.WireClean(v)
+    if isnumber(v) then return v == v and v or 0 end
+    if isvector(v) then
+        for _, n in ipairs({ v.x, v.y, v.z }) do if n ~= n or n == math.huge or n == -math.huge then return nil end end
+    end
+    return v
+end
+
 local MIN_CHARGE = 0.2   -- a release under 20 % cancels (like the Tel'tak's quarter)
 local COOLDOWN = 10
 local DEFAULT_RANGE = 20000
@@ -238,6 +249,7 @@ if SERVER then
     -- Wire "Hyperspace [VECTOR]": the jump target (0 0 0 clears it). Returns true when handled.
     function AGP.ShipHyperdriveInput(ship, k, v)
         if k ~= "Hyperspace" then return false end
+        v = AGP.WireClean(v)
         if isvector(v) and v ~= Vector(0, 0, 0) then ship.AGPHyperTarget = Vector(v) else ship.AGPHyperTarget = nil end
         ship:SetNWBool("AGPHyperTarget", ship.AGPHyperTarget ~= nil)
         return true

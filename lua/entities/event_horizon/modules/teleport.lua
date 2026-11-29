@@ -257,9 +257,9 @@ function ENT:GetTraceIgnoredEntities(...)
 	return t;
 end
 
--- AGP: a part that is no traveller by itself, but goes along on a ship: a Stargate, iris or DHD welded on (never a frozen one:
--- a base), and what rides on a SpaceGrid ship (frozen on its place, the ship carries it). Before, one such part and the gate
--- took nothing of the ship: it flew through the horizon as through air.
+-- AGP: a part that is no traveller by itself, but goes along on a ship: a Stargate, iris or DHD welded on (never a frozen
+-- one: a base), and what rides on a SpaceGrid ship (frozen on its place, the ship carries it). Before, one such part and
+-- the gate took nothing of the ship: it flew through the horizon as through air.
 --
 function ENT:AGPGoesAlong(v)
 	if (IsValid(v.SGRiderOf)) then return true end

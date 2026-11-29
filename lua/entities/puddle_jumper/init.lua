@@ -570,6 +570,8 @@ end
 --############## Add wire inputs
 --######### @ RononDex
 function ENT:TriggerInput(k, v)
+    v = AGP.WireClean(v)   -- AGP: no NaN / Inf target (see agp_ship_hyperdrive.lua)
+    if (k == "Target" and v == nil) then v = Vector(0, 0, 0) end
     if (not self.EyeTrack and k == "Target") then
         self.PositionSet = true
         self.WireTarget = v   -- AGP: kept apart so TRACK eye-guidance does not lose it
@@ -586,6 +588,7 @@ function ENT:TriggerInput(k, v)
             t.z = v or 0
         end
 
+        t = AGP.WireClean(t) or Vector(0, 0, 0)   -- AGP: X = 1/0 is no place either
         self.PositionSet = true
         self.WireTarget = t   -- AGP
         if (not self.EyeTracking) then self.Target = t end

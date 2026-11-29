@@ -1282,6 +1282,7 @@ stool_floorchevron_exs = ¡Ya hay un chevrón de suelo en este Stargate!
 stool_goauld_iris_spawner = Creador de iris Goa'uld
 stool_goauld_iris_create = Crea un iris Goa'uld
 stool_goauld_iris_desc = Clic izquierdo para crear o actualizar un iris Goa'uld
+stool_goauld_iris_color = Color del iris
 stool_goauld_iris_undone = Iris Goa'uld eliminado
 stool_goauld_iris_cleanup = Iris Goa'uld
 stool_goauld_iris_cleaned = Todos los iris Goa'uld eliminados

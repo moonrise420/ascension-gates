@@ -445,9 +445,9 @@ if CLIENT then
         additive = false
     }
 
-    surface.CreateFont("center2", font)
+    font.extended = true surface.CreateFont("center2", font)
 
-    local font = {
+    local font = { extended = true,
         font = "Arial",
         size = 12,
         weight = 500,
@@ -457,7 +457,7 @@ if CLIENT then
 
     surface.CreateFont("header", font)
 
-    local font = {
+    local font = { extended = true,
         font = "Arial",
         size = 15,
         weight = 500,

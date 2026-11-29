@@ -990,8 +990,8 @@ if CLIENT then
     --########### HUD (AGP: Goa'uld gold plate with the ship's state and the keys)
     local function L(k, d) return AGP and AGP.L and AGP.L(k, d) or d end
     local GOLD, GOLD2, DARK = Color(235, 190, 90), Color(160, 120, 50), Color(25, 16, 6, 215)
-    surface.CreateFont("AGPTeltakBig", { font = "Trebuchet MS", size = 26, weight = 800 })
-    surface.CreateFont("AGPTeltakSmall", { font = "Trebuchet MS", size = 16, weight = 600 })
+    surface.CreateFont("AGPTeltakBig", { extended = true, font = "Trebuchet MS", size = 26, weight = 800 })
+    surface.CreateFont("AGPTeltakSmall", { extended = true, font = "Trebuchet MS", size = 16, weight = 600 })
     function PrintHUD()
         local p = LocalPlayer()
         local self = p:GetNetworkedEntity("ScriptedVehicle", NULL)

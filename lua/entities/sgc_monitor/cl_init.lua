@@ -67,7 +67,7 @@ function ENT:DrawScreen(x, y, w, h, s)
 end
 
 -------------------------------------
-surface.CreateFont("SGC_SG1", {
+surface.CreateFont("SGC_SG1", { extended = true,
     font = "AGP Glyphs Concept", -- AGP: the SGC is on Earth: Earth's point of origin at '#'
     size = 35,
     weight = 400,
@@ -75,7 +75,7 @@ surface.CreateFont("SGC_SG1", {
     additive = false
 })
 
-surface.CreateFont("SGC_ABS", {
+surface.CreateFont("SGC_ABS", { extended = true,
     font = "AGP Glyphs Concept",
     size = 19,
     weight = 400,
@@ -83,7 +83,7 @@ surface.CreateFont("SGC_ABS", {
     additive = false
 })
 
-surface.CreateFont("SGC_ABS1", {
+surface.CreateFont("SGC_ABS1", { extended = true,
     font = "AGP Glyphs Concept",
     size = 15,
     weight = 400,
@@ -91,7 +91,7 @@ surface.CreateFont("SGC_ABS1", {
     additive = false
 })
 
-surface.CreateFont("SGC_Symb", {
+surface.CreateFont("SGC_Symb", { extended = true,
     font = "AGP Glyphs Concept",
     size = 90,
     weight = 400,
@@ -99,7 +99,7 @@ surface.CreateFont("SGC_Symb", {
     additive = false
 })
 
-surface.CreateFont("Marlett_9", {
+surface.CreateFont("Marlett_9", { extended = true,
     font = "Marlett",
     size = 9,
     weight = 800,
@@ -107,7 +107,7 @@ surface.CreateFont("Marlett_9", {
     additive = false
 })
 
-surface.CreateFont("Marlett_10", {
+surface.CreateFont("Marlett_10", { extended = true,
     font = "Marlett",
     size = 10,
     weight = 800,
@@ -115,7 +115,7 @@ surface.CreateFont("Marlett_10", {
     additive = false
 })
 
-surface.CreateFont("Marlett_11", {
+surface.CreateFont("Marlett_11", { extended = true,
     font = "Marlett",
     size = 11,
     weight = 800,
@@ -123,7 +123,7 @@ surface.CreateFont("Marlett_11", {
     additive = false
 })
 
-surface.CreateFont("Marlett_12", {
+surface.CreateFont("Marlett_12", { extended = true,
     font = "Marlett",
     size = 12,
     weight = 800,
@@ -131,7 +131,7 @@ surface.CreateFont("Marlett_12", {
     additive = false
 })
 
-surface.CreateFont("Marlett_15", {
+surface.CreateFont("Marlett_15", { extended = true,
     font = "Marlett",
     size = 15,
     weight = 800,
@@ -139,7 +139,7 @@ surface.CreateFont("Marlett_15", {
     additive = false
 })
 
-surface.CreateFont("Marlett_16", {
+surface.CreateFont("Marlett_16", { extended = true,
     font = "Marlett",
     size = 16,
     weight = 800,
@@ -147,7 +147,7 @@ surface.CreateFont("Marlett_16", {
     additive = false
 })
 
-surface.CreateFont("Marlett_18", {
+surface.CreateFont("Marlett_18", { extended = true,
     font = "Marlett",
     size = 18,
     weight = 800,
@@ -155,7 +155,7 @@ surface.CreateFont("Marlett_18", {
     additive = false
 })
 
-surface.CreateFont("Marlett_21", {
+surface.CreateFont("Marlett_21", { extended = true,
     font = "Marlett",
     size = 21,
     weight = 800,
@@ -163,7 +163,7 @@ surface.CreateFont("Marlett_21", {
     additive = false
 })
 
-surface.CreateFont("Marlett_22", {
+surface.CreateFont("Marlett_22", { extended = true,
     font = "Marlett",
     size = 22,
     weight = 800,
@@ -171,7 +171,7 @@ surface.CreateFont("Marlett_22", {
     additive = false
 })
 
-surface.CreateFont("Marlett_25", {
+surface.CreateFont("Marlett_25", { extended = true,
     font = "Marlett",
     size = 25,
     weight = 800,
@@ -179,7 +179,7 @@ surface.CreateFont("Marlett_25", {
     additive = false
 })
 
-surface.CreateFont("Marlett_27", {
+surface.CreateFont("Marlett_27", { extended = true,
     font = "Marlett",
     size = 27,
     weight = 800,
@@ -187,7 +187,7 @@ surface.CreateFont("Marlett_27", {
     additive = false
 })
 
-surface.CreateFont("Marlett_29", {
+surface.CreateFont("Marlett_29", { extended = true,
     font = "Marlett",
     size = 29,
     weight = 800,
@@ -195,7 +195,7 @@ surface.CreateFont("Marlett_29", {
     additive = false
 })
 
-surface.CreateFont("Marlett_35", {
+surface.CreateFont("Marlett_35", { extended = true,
     font = "Marlett",
     size = 35,
     weight = 800,
@@ -203,7 +203,7 @@ surface.CreateFont("Marlett_35", {
     additive = false
 })
 
-surface.CreateFont("Marlett_40", {
+surface.CreateFont("Marlett_40", { extended = true,
     font = "Marlett",
     size = 40,
     weight = 800,
@@ -211,7 +211,7 @@ surface.CreateFont("Marlett_40", {
     additive = false
 })
 
-surface.CreateFont("Marlett_45", {
+surface.CreateFont("Marlett_45", { extended = true,
     font = "Marlett",
     size = 45,
     weight = 800,
@@ -219,7 +219,7 @@ surface.CreateFont("Marlett_45", {
     additive = false
 })
 
-surface.CreateFont("Marlett_50", {
+surface.CreateFont("Marlett_50", { extended = true,
     font = "Marlett",
     size = 50,
     weight = 800,
@@ -227,7 +227,7 @@ surface.CreateFont("Marlett_50", {
     additive = false
 })
 
-surface.CreateFont("Marlett_61", {
+surface.CreateFont("Marlett_61", { extended = true,
     font = "Marlett",
     size = 61,
     weight = 800,
@@ -235,7 +235,7 @@ surface.CreateFont("Marlett_61", {
     additive = false
 })
 
-surface.CreateFont("Marlett_Open", {
+surface.CreateFont("Marlett_Open", { extended = true,
     font = "Marlett",
     size = 46,
     weight = 800,
@@ -243,7 +243,7 @@ surface.CreateFont("Marlett_Open", {
     additive = false
 })
 
-surface.CreateFont("Marlett_Err", {
+surface.CreateFont("Marlett_Err", { extended = true,
     font = "Marlett",
     size = 19,
     weight = 800,
@@ -251,7 +251,7 @@ surface.CreateFont("Marlett_Err", {
     additive = false
 })
 
-surface.CreateFont("Marlett_Error", {
+surface.CreateFont("Marlett_Error", { extended = true,
     font = "Marlett",
     size = 56,
     weight = 800,
@@ -259,7 +259,7 @@ surface.CreateFont("Marlett_Error", {
     additive = false
 })
 
-surface.CreateFont("NOSignal", {
+surface.CreateFont("NOSignal", { extended = true,
     font = "Arial Black",
     size = 30,
     weight = 800,

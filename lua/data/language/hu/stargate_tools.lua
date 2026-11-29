@@ -124,6 +124,7 @@ stool_floorchevron_exs = Ezen a csillagkapun már van padló-ékzár!
 stool_goauld_iris_spawner = Goa'uld Iris lerakó
 stool_goauld_iris_create = Goa'uld Iris-t készít
 stool_goauld_iris_desc = Bal kattintás: Goa'uld Iris lerakása vagy frissítése
+stool_goauld_iris_color = Iris színe
 stool_goauld_iris_undone = Goa'uld Iris törölve
 stool_goauld_iris_cleanup = Goa'uld Irisek
 stool_goauld_iris_cleaned = Összes Goa'uld Iris törölve

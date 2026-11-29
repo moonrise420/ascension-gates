@@ -669,7 +669,7 @@ function StarGate.Hook.AddToolTab()
     local function ML(k, f) return (SGLanguage.ValidMessage(k) and SGLanguage.GetMessage(k)) or f end
     -- Add the entry for config
     spawnmenu.AddToolMenuOption(cat_name, config_name, "Credits", " " .. ((SGLanguage.ValidMessage("agp_menu_about_credits") and SGLanguage.GetMessage("agp_menu_about_credits")) or "About & Credits"), "", "", StarGate.Update_Check)
-    spawnmenu.AddToolMenuOption(cat_name, config_name, "Settings/Language", " " .. ML("agp_menu_settings", "Language"), "", "", StarGate_Settings)
+    spawnmenu.AddToolMenuOption(cat_name, config_name, "Settings/Language", " " .. ML("agp_menu_settings", "Language and chat"), "", "", StarGate_Settings)
 
     if (StarGate.CheckModule("entweapons") or StarGate.CheckModule("weapons")) then
         spawnmenu.AddToolMenuOption(cat_name, config_name, "Weapons Visuals", " " .. ML("agp_menu_vis_weapons", "Weapons Visuals"), "", "", StarGate.WeaponVisualSettings, {
@@ -804,8 +804,8 @@ function StarGate.Update_Check(Panel)
     end
 
     -- credits: further down, smaller, one line each (text in the menu's own colour, so it stays readable)
-    surface.CreateFont("AGPCreditsHead", { font = "Roboto", size = 16, weight = 700 })
-    surface.CreateFont("AGPCreditsText", { font = "Roboto", size = 14, weight = 500 })
+    surface.CreateFont("AGPCreditsHead", { extended = true, font = "Roboto", size = 16, weight = 700 })
+    surface.CreateFont("AGPCreditsText", { extended = true, font = "Roboto", size = 14, weight = 500 })
     local function small(text, font, top)
         local l = Panel:Help(text)
         l:SetFont(font or "AGPCreditsText")
@@ -1097,7 +1097,9 @@ function StarGate_Settings(Panel)
     local RED = Color(255, 0, 0, 255)
     local DGREEN = Color(0, 182, 0, 255)
 
-    -- AGP: only the language here (the server settings button is on About & Credits)
+    -- AGP: only the language here (the server settings button is on About & Credits) AGP: and
+    -- whether AGP's "[AGP] ..." messages show in chat
+    Panel:CheckBox((SGLanguage.ValidMessage("agp_chat_setting") and SGLanguage.GetMessage("agp_chat_setting")) or "Messages in chat", "agp_chat")
     Panel:Help(SGLanguage.GetMessage("stargate_settings_06")):SetTextColor(DGREEN)
     local clientlang = vgui.Create("DMultiChoice", Panel)
     clientlang:SetSize(50, 20)

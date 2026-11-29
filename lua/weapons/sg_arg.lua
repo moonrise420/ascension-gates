@@ -311,10 +311,10 @@ if SERVER then
 else --client
     -- AGP: the frequency display, a small screen on the gun: frequency, its wave on a scope, the band with the search
     -- sweeping across it, the search's progress and the state (locked / searching / adapted)
-    surface.CreateFont("AGPArgFreq", { font = "Consolas", size = 30, weight = 700, antialias = true })
-    surface.CreateFont("AGPArgUnit", { font = "Consolas", size = 14, weight = 700, antialias = true })
-    surface.CreateFont("AGPArgTag", { font = "Arial", size = 11, weight = 800, antialias = true })
-    surface.CreateFont("AGPArgText", { font = "Arial", size = 13, weight = 700, antialias = true })
+    surface.CreateFont("AGPArgFreq", { extended = true, font = "Consolas", size = 30, weight = 700, antialias = true })
+    surface.CreateFont("AGPArgUnit", { extended = true, font = "Consolas", size = 14, weight = 700, antialias = true })
+    surface.CreateFont("AGPArgTag", { extended = true, font = "Arial", size = 11, weight = 800, antialias = true })
+    surface.CreateFont("AGPArgText", { extended = true, font = "Arial", size = 13, weight = 700, antialias = true })
     local C = { bg = Color(14, 20, 30, 228), scope = Color(8, 12, 20, 240), grid = Color(44, 70, 110, 70), edge = Color(44, 70, 110, 255),
         blue = Color(56, 150, 240), orange = Color(255, 160, 50), red = Color(240, 72, 60), text = Color(225, 235, 245), dim = Color(150, 165, 185) }
     local function L(k, f) return (AGP and AGP.L) and AGP.L(k, f) or f end

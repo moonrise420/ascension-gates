@@ -790,7 +790,7 @@ but most credit should go to Madjawa
         additive = true
     }
 
-    surface.CreateFont(FONT, fnt)
+    fnt.extended = true surface.CreateFont(FONT, fnt)
 
     local function RenderMALPHud()
         if (not IsValid(LocalPlayer())) then return end

@@ -906,6 +906,7 @@ stool_floorchevron_exs = Auf diesem Stargate gibt es schon einen Boden-Chevron!
 stool_goauld_iris_spawner = Goa'uld-Iris-Ersteller
 stool_goauld_iris_create = Erstellt eine Goa'uld-Iris
 stool_goauld_iris_desc = Linksklick, um eine Goa'uld-Iris zu erstellen oder zu aktualisieren
+stool_goauld_iris_color = Farbe der Iris
 stool_goauld_iris_undone = Goa'uld-Iris entfernt
 stool_goauld_iris_cleanup = Goa'uld-Iris
 stool_goauld_iris_cleaned = Alle Goa'uld-Iriden entfernt

@@ -19,9 +19,9 @@ local font = {
     additive = false
 }
 
-surface.CreateFont("JumperFont", font)
+font.extended = true surface.CreateFont("JumperFont", font)
 
-local font = {
+local font = { extended = true,
     font = "Default",
     size = (w / 1024) * 20,
     weight = 400,

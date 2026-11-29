@@ -17,7 +17,7 @@ IsConcept = Stargate:stargateGetWire("Earth Point Of Origin")
 
 Egp:egpText(1, Address, vec2(46,246))
 if (IsConcept==1) { # if used earth point of origin
-    Egp:egpFont(1, "AGP Glyphs Concept", 38) # AGP 2026-11-08: Earth's point of origin at #
+    Egp:egpFont(1, "AGP Glyphs Concept", 38) # AGP: Earth's point of origin at #
 } else {
     Egp:egpFont(1, "AGP Glyphs SG1", 38)
 }

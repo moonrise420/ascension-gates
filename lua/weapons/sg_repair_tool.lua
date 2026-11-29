@@ -154,17 +154,17 @@ if CLIENT then
     -- GetRenderTarget returns the texture if it exists, or creates it if it doesn't
     local rtTexture = GetRenderTarget("GModToolgunScreen",256,256)
 
-    surface.CreateFont("SGRepairToolDesc",{
+    surface.CreateFont("SGRepairToolDesc",{ extended = true,
         font = "Helvetica",
         size = 30,
         weight = 900
     })
-    surface.CreateFont("SGRepairToolHealth",{
+    surface.CreateFont("SGRepairToolHealth",{ extended = true,
         font = "Helvetica",
         size = 100,
         weight = 900
     })
-	surface.CreateFont("SGRepairToolMaxHealth",{
+	surface.CreateFont("SGRepairToolMaxHealth",{ extended = true,
         font = "Helvetica",
         size = 50,
         weight = 900

@@ -18,7 +18,7 @@ local SIZES = { 12, 11, 10, 9, 8, 7 }
 
 -- the same definition as the "header" font (entities zpm_mk3 / zpm_mk4): Arial, weight 500, antialiased
 for _, s in ipairs(SIZES) do
-	surface.CreateFont("AGPBoxTitle" .. s, { font = "Arial", size = s, weight = 500, antialias = true, additive = false })
+	surface.CreateFont("AGPBoxTitle" .. s, { extended = true, font = "Arial", size = s, weight = 500, antialias = true, additive = false })
 end
 
 local function width(text, size)

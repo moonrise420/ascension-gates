@@ -125,6 +125,7 @@ stool_floorchevron_exs = Шеврон на полу уже есть на эти�
 stool_goauld_iris_spawner = Создатель диафрагмы гоаулдов
 stool_goauld_iris_create = Создаёт диафрагму гоаулдов
 stool_goauld_iris_desc = Левый клик для создания или обновления диафрагмы гоаулдов
+stool_goauld_iris_color = Цвет диафрагмы
 stool_goauld_iris_undone = Диафрагма гоаулдов удалена
 stool_goauld_iris_cleanup = Диафрагмы гоаулдов
 stool_goauld_iris_cleaned = Удалены все диафрагмы гоаулдов

@@ -50,9 +50,9 @@ local font = {
     additive = false
 }
 
-surface.CreateFont("F302Font", font)
+font.extended = true surface.CreateFont("F302Font", font)
 
-local font = {
+local font = { extended = true,
     font = "Default",
     size = (w / 1024) * 50,
     weight = 150,

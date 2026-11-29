@@ -9,9 +9,9 @@ local function L(key, fallback)
 	return fallback or key
 end
 
-surface.CreateFont("AGPInfoTitle", { font = "Roboto", size = 30, weight = 700 })
-surface.CreateFont("AGPInfoHead", { font = "Roboto", size = 20, weight = 700 })
-surface.CreateFont("AGPInfoText", { font = "Roboto", size = 16, weight = 400 })
+surface.CreateFont("AGPInfoTitle", { extended = true, font = "Roboto", size = 30, weight = 700 })
+surface.CreateFont("AGPInfoHead", { extended = true, font = "Roboto", size = 20, weight = 700 })
+surface.CreateFont("AGPInfoText", { extended = true, font = "Roboto", size = 16, weight = 400 })
 
 local frame
 local function open()

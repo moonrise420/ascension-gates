@@ -91,22 +91,16 @@ function ENT:Initialize()
 	self.Entity:SetMoveType(MOVETYPE_NONE);
 	self.Entity:SetSolid(SOLID_VPHYSICS);
 	self.Entity:PhysicsInit(SOLID_VPHYSICS);
-	-- AGP: a bubble stretched to its ship (AGPShieldScale) was only DRAWN stretched - its physics stayed the model's
-	-- own, a far bigger solid ellipsoid. Shots were stopped at that invisible shell, or right at the muzzle when the
-	-- shooter stood inside it. The physics is rebuilt from the model's own shape, stretched like the drawn bubble.
-	--
+	-- AGP: a bubble stretched to its ship (AGPShieldScale) was only DRAWN stretched - its physics stayed the
+	-- model's own, a far bigger solid ellipsoid. Shots were stopped at that invisible shell, or right at the muzzle
+	-- when the shooter stood inside it. The physics is rebuilt from the model's own shape, stretched like the drawn
+	-- bubble.
 	if (agpModel and agpScale ~= Vector(1, 1, 1) and not agpScale:IsZero()) then
-		local ph = self.Entity:GetPhysicsObject();
-		local cvx = IsValid(ph) and ph:GetMeshConvexes();
-		if (cvx and #cvx > 0) then
-			local out = {};
-			for i, c in ipairs(cvx) do
-				out[i] = {};
-				for k, v in ipairs(c) do
-					local q = v.pos or v;
-					out[i][k] = Vector(q.x * agpScale.x, q.y * agpScale.y, q.z * agpScale.z);
-				end
-			end
+		-- (the hull from the model's ~1200 points took 7.6-16 s and froze the server; AGP.ShieldHullPoints in
+		-- lua/autorun/agp_ship_shield.lua: 128 points on the same ellipsoid, about 0.1 s)
+		local mn, mx = self.Entity:GetModelBounds();
+		do
+			local out = AGP.ShieldHullPoints(mn, mx, agpScale);
 			if (self.Entity:PhysicsInitMultiConvex(out)) then
 				self.Entity:SetMoveType(MOVETYPE_NONE);
 				self.Entity:SetSolid(SOLID_VPHYSICS);
@@ -276,8 +270,8 @@ function ENT:EndTouch(e)
 end
 
 --################# The most important part - Recognizes entering props and reflects them @aVoN
--- AGP: the ship's own parts (ring base, rings, doors - parented or welded to it) and things that just came in by rings
--- or beaming are never pushed out: the Tel'tak shield kicked its own rings, the ship and the arriving player
+-- AGP: the ship's own parts (ring base, rings, doors - parented or welded to it) and things that just came in by
+-- rings or beaming are never pushed out: the Tel'tak shield kicked its own rings, the ship and the arriving player
 function ENT:AGPOwnPart(e)
 	local ship = IsValid(self.Parent) and self.Parent.Owner;
 	if (not IsValid(ship)) then return false end

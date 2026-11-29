@@ -128,6 +128,7 @@ stool_floorchevron_exs = Un Chevron au Sol existe déjà sur cette porte !
 stool_goauld_iris_spawner = Créateur d'Iris Goa'uld
 stool_goauld_iris_create = Créer un Iris Goa'uld
 stool_goauld_iris_desc = Clic gauche pour créer ou mettre à jour un Iris Goa'uld
+stool_goauld_iris_color = Couleur de l'Iris
 stool_goauld_iris_undone = Iris Goa'uld supprimé
 stool_goauld_iris_cleanup = Iris Goa'uld
 stool_goauld_iris_cleaned = Tous les Iris Goa'uld sont supprimés

@@ -42,7 +42,7 @@ if CLIENT then
 
     -- fire mode bullets (HalfLife2 font), sized like the HL2 HUD (proportional to a 640x480 screen)
     local function hudFonts()
-        surface.CreateFont("AGP_PDW_Mode", { font = "HalfLife2", size = math.max(12, math.Round(ScrH() / 480 * 13)), weight = 0, antialias = true, additive = true })
+        surface.CreateFont("AGP_PDW_Mode", { extended = true, font = "HalfLife2", size = math.max(12, math.Round(ScrH() / 480 * 13)), weight = 0, antialias = true, additive = true })
     end
     hudFonts()
     hook.Add("OnScreenSizeChanged", "AGP_PDW_HudFonts", hudFonts)

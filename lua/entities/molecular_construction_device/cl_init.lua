@@ -22,7 +22,7 @@ local font = {
     additive = false
 }
 
-surface.CreateFont("AncientsC", font)
+font.extended = true surface.CreateFont("AncientsC", font)
 
 ENT.Sounds = {
     Idle = Sound("tech/mcd_idle.wav")

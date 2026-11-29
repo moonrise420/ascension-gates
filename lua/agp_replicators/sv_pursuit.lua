@@ -179,7 +179,16 @@ end
 -- goes in (along the disc's edge), it stays where it is. A bug already in the zone is let out on the side it is on.
 function R.DeadClamp(b, pos, target)
 	if #R.deadGates == 0 then return target end
-	if b.OutOfGateT and CurTime() - b.OutOfGateT < 2.5 then return target end   -- (just came out of one: on its way out of it)
+	-- (just came out of one: on its way out of it - but only out of it. Free for any step, pursuers that came out of the
+	-- gate after their prey turned round to it within those 2.5 s and walked straight back into the incoming horizon, 3-5
+	-- of 6 dead: reppursuit "they run through the open gate after it" 5 of 21 runs /28. Now a step that goes no nearer
+	-- that horizon is free, a step back into it is held as any other)
+	if b.OutOfGateT and CurTime() - b.OutOfGateT < 2.5 then
+		if (R.TestOff and R.TestOff.outFree) then return target end
+		local g0, e0 = R.DeadStep(pos, target, 0)
+		if not g0 then return target end
+		if g0 == b.OutOfGate and deadRel(e0, target) >= deadRel(e0, pos) - 0.5 then return target end
+	end
 	local g, e = R.DeadStep(pos, target, 0)
 	if not g then return target end
 	local a0, _, f = deadRel(e, pos)
@@ -560,7 +569,9 @@ timer.Create("AGPRepOutOfHorizon", 0.5, 0, function()   -- (twice a second: a ki
 						b.InHorizonT = (b.InHorizonT or 0) + 1
 						if b.InHorizonT >= (inbound and 1 or 4) then
 							-- (out on the side it is on: from behind the gate it was pushed round to the front, through the horizon)
-							local sx = ax >= 0 and 1 or -1
+							-- (in the plane - within 10 of it - always to the front: at ax -0.0 it was sent back through the incoming
+							-- horizon and the horizon killed it; rephorizon "bug gone" 4 of 20 runs, ax 0 side -1)
+							local sx = ax >= -10 and 1 or -1
 							local out = c + f * 200 * sx + Vector(0, 0, 10)
 							if floating then
 								local ph0 = b:GetPhysicsObject()
@@ -572,7 +583,7 @@ timer.Create("AGPRepOutOfHorizon", 0.5, 0, function()   -- (twice a second: a ki
 							local ph = b:GetPhysicsObject()
 							if IsValid(ph) then ph:Wake() ph:SetVelocity(f * 220 * sx + Vector(0, 0, 60)) end
 							R.Stat("out of a horizon")
-							R.Dbg(b, "stood in the horizon: out in front of the gate")
+							R.Dbg(b, "stood in the horizon: out in front of the gate", "ax", math.Round(ax, 1), "side", sx, "inbound", tostring(inbound))
 							b.InHorizonT = 0
 						end
 					else b.InHorizonT = 0 end

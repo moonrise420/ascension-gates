@@ -219,8 +219,27 @@ if SERVER then
         end
     end
 
+    -- AGP: it has no collisions, no gravity and no drag, so thrown with the physgun it flew on for ever, through
+    -- the ground and out of the map. Let go, it slows down to a stop, and it never leaves the map: outside it, it is put
+    -- back where it last was inside.
+    hook.Add("PhysgunPickup", "AGP.BlackHoleHeld", function(ply, e) if (IsValid(e) and e:GetClass() == "black_hole_power") then e.AGPHeld = true end end)
+    hook.Add("PhysgunDrop", "AGP.BlackHoleHeld", function(ply, e) if (IsValid(e) and e:GetClass() == "black_hole_power") then e.AGPHeld = nil end end)
+
     function ENT:PhysicsUpdate()
         local myPosition = self.Entity:GetPos()
+        local ph = self.Entity:GetPhysicsObject()
+        if (IsValid(ph)) then
+            if (util.IsInWorld(myPosition)) then
+                self.AGPLastIn = myPosition
+            elseif (self.AGPLastIn) then
+                ph:SetPos(self.AGPLastIn); ph:SetVelocity(vector_origin)
+                myPosition = self.AGPLastIn
+            end
+            if (not self.AGPHeld) then
+                local v = ph:GetVelocity()
+                if (v:LengthSqr() > 1) then ph:SetVelocity(v * 0.9) end
+            end
+        end
         local halfVector = (self.Range / 2) * Vector(1, 1, 1)
         local lowRange = myPosition - halfVector
         local highRange = myPosition + halfVector

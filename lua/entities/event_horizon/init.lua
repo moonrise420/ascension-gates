@@ -841,6 +841,10 @@ function ENT:StartTouch(e)
 		end
 
 		if (self.PhysClip) then
+			-- (the entity's own setting is kept and given back when it leaves the last horizon: docked ships, ship
+			-- keels and Replicators rely on it, switched off after a gate a docked ship was pushed out of its carrier)
+			if ((e.AGPEHCCn or 0) <= 0) then e.AGPEHCC = e:GetCustomCollisionCheck(); e.AGPEHCCn = 0; end
+			e.AGPEHCCn = e.AGPEHCCn + 1;
 			e:SetCustomCollisionCheck(true);
 		end
 		if(not e:IsPlayer() and not e:IsNPC() and not string.find(e:GetClass(),"grenade") and not e:IsWeapon() and not string.find(e:GetClass(),"rpg") and not table.HasValue(self.NoTouchTeleport,e:GetClass()) and not e.CAP_EH_NoTouchTeleport) then
@@ -1089,7 +1093,14 @@ function ENT:EndTouch(e)
 
 	if self.ModelClip then
 		if (self.PhysClip) then
-			e:SetCustomCollisionCheck(false);
+			-- (a leave without an enter here, e.g. after a ride: nothing of ours to undo)
+			e.AGPEHCCn = (e.AGPEHCCn or 0) - 1;
+			if (e.AGPEHCC == nil) then
+				e.AGPEHCCn = nil;
+			elseif (e.AGPEHCCn <= 0) then
+				e:SetCustomCollisionCheck(e.AGPEHCC == true);
+				e.AGPEHCC, e.AGPEHCCn = nil, nil;
+			end
 		end
 		if not table.HasValue(BUFFER.ClipIgnore,e:GetClass()) then
 			BUFFER:EndTouch(self.Entity,e,nil,temp_dir)
@@ -1166,7 +1177,12 @@ function ENT:EndTouch(e)
 		-- Are we entering the eventhorizon from the wrong side? Kill us!
 		local dir = (self.Entity:GetVelocity()-e:GetVelocity()):GetNormalized();
 
-		if(self.Entity:GetForward():DotProduct(dir) < 0) then
+		-- AGP: a Replicator walking into this gate on purpose (IntoGate, sv_pursuit.lua) whose step only grazes the
+		-- horizon is not coming in from behind: as it went in, its legs pushed it along the horizon (-0.01) and the gate
+		-- killed it instead of sending it through (repgatein "gone", 4 of 9 runs 11-28, teleport.lua DestroyEntity)
+		local side = self.Entity:GetForward():DotProduct(dir)
+		if(side < 0 and side > -0.3 and e.AGPReplicator and IsValid(parent) and e.IntoGateAt == parent and CurTime() - (e.IntoGateT or 0) < 3) then side = 0 end
+		if(side < 0) then
 			block = true
 		else
 			-- Our iris prvents us from getting in "from the front" (but not from the back aka "die"

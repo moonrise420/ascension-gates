@@ -615,8 +615,34 @@ function V.Request(from, goal)
 	if r and now < r.t then return r.r end
 	local j = V.jobs[key]
 	if j then j.want = now return nil end
+	-- the swarm shares a way (bugs rocked at the foot of gm_flatgrass's platform and hung under its cornice while
+	-- their ways were worked out): 6 bugs side by side, each 30-50 apart, each had a way of its own made one after the
+	-- other - the last one 8 s after the first. A way from within 240 of here to the same goal cell is taken
+	-- (ENT:TakeWay joins it at the nearest point it sees), and one being made for such a start is waited for.
+	-- (a goal within 300 of that way's goal counts too - at the way's end the bug goes on to its own goal, and asks for a
+	-- way of its own from there only if it still needs one: a short one. Bugs side by side going for spots 48 apart had a
+	-- goal cell each and shared nothing)
+	--
+	if not (R.TestOff and R.TestOff.shareWay) then
+		local gk = cellKey(gx, gy, gz)
+		local near = not (R.TestOff and R.TestOff.shareNear)
+		local function sameGoal(x) return x.gk == gk or (near and x.goal and x.goal:DistToSqr(goal) < 300 * 300) end
+		-- (ways past their time are dropped on the way: kept for ever, the table grew with every way made and this search
+		-- went through all of them, every time a bug without a way asked)
+		for k2, r2 in pairs(V.routes) do
+			if now >= r2.t then V.routes[k2] = nil
+			elseif sameGoal(r2) and r2.r and now < r2.t and r2.from and r2.from:DistToSqr(from) < 240 * 240 and r2.r[1]
+				and not util.TraceLine({ start = from + Vector(0, 0, 12), endpos = r2.r[1] + Vector(0, 0, 12), mask = MASK }).Hit then   -- (not from the far side of a wall)
+				R.Stat("way shared with a swarm mate")
+				return r2.r
+			end
+		end
+		for k2, j2 in pairs(V.jobs) do
+			if sameGoal(j2) and j2.from and j2.from:DistToSqr(from) < 240 * 240 and not util.TraceLine({ start = from + Vector(0, 0, 12), endpos = j2.from + Vector(0, 0, 12), mask = MASK }).Hit then j2.want = now return nil end
+		end
+	end
 	local f, g = Vector(from), Vector(goal)
-	V.jobs[key] = { co = coroutine.create(function() return plan(f, g) end), want = now, t0 = SysTime() }
+	V.jobs[key] = { co = coroutine.create(function() return plan(f, g) end), want = now, t0 = SysTime(), tc = now, gk = cellKey(gx, gy, gz), from = f, goal = g }
 	V.order[#V.order + 1] = key
 	while #V.order > 8 do V.jobs[table.remove(V.order, 1)] = nil end
 	return nil
@@ -631,7 +657,16 @@ hook.Add("Tick", "AGPRepNav", function()
 	-- little later; the game keeps its frame rate -, 60 bugs at a building on freespace13) (a few bugs:
 	-- twice the time - a way on the felt map at a place not felt yet took 15-30 s at 2 ms)
 	local few = (R.Count and R.Count("bugs") or 0) <= 5
-	local stop = SysTime() + (few and BUDGET * 2 or BUDGET) / ((R.walkDiv or 1) > 1 and 2 or 1) * R.Ease()
+	-- (more when the game runs smoothly: the frame rate the player sees, sent by his client once a second - over 90 twice
+	-- the time, but only while at most 2 ways are waiting: a small group at a wall (the swarm shares one way). The time
+	-- comes out of his frames: 3x over 90 / 2x over 60 for any number of ways cost the 60-bug lag test 15-30% in its
+	-- 30-bug round)
+	local fast = 1
+	local L = R.lag
+	if #V.order <= 2 and L and L.fpsT and L.fpsOk and SysTime() - L.fpsT < 3 and L.fps > 90 and not (R.TestOff and R.TestOff.navFast) then
+		fast = 2
+	end
+	local stop = SysTime() + (few and BUDGET * 2 or BUDGET) / ((R.walkDiv or 1) > 1 and 2 or 1) * R.Ease() * fast
 	local now = CurTime()
 	while #V.order > 0 and SysTime() < stop do
 		local key = V.order[#V.order]
@@ -648,7 +683,8 @@ hook.Add("Tick", "AGPRepNav", function()
 			if not ok or coroutine.status(j.co) == "dead" then
 				V.jobs[key] = nil
 				table.RemoveByValue(V.order, key)
-				V.routes[key] = { r = way or false, t = now + 30, why = why }
+				V.routes[key] = { r = way or false, t = now + 30, why = why, gk = j.gk, from = j.from, goal = j.goal }
+				if j.tc then V.waits = V.waits or {} V.waits[#V.waits + 1] = now - j.tc end   -- (for the tests: how long a way took)
 				V.made = (V.made or 0) + 1
 				if not way then V.failed = (V.failed or 0) + 1 end
 				V.lastWhy = why

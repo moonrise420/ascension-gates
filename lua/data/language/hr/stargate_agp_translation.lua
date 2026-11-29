@@ -1101,6 +1101,7 @@ stool_floorchevron_exs = Na ovom Stargateu već postoji podni chevron!
 stool_goauld_iris_spawner = Stvaratelj Goa'uld Irisa
 stool_goauld_iris_create = Stvara Goa'uld Iris
 stool_goauld_iris_desc = Lijevi klik za stvaranje ili ažuriranje Goa'uld Irisa
+stool_goauld_iris_color = Boja Irisa
 stool_goauld_iris_undone = Goa'uld Iris uklonjen
 stool_goauld_iris_cleanup = Goa'uld Iris
 stool_goauld_iris_cleaned = Uklonjeni su svi Goa'uld Irisi
