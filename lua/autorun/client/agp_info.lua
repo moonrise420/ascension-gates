@@ -58,7 +58,7 @@ local function open()
 		text("•  " .. L("agp_info_starcore", ""))
 	end
 	text(L("agp_info_credits", "Credits"), "AGPInfoHead", Color(255, 190, 80), 12)
-	text("•  " .. L("agp_info_credit_cape", "CAP Enhanced: Soren MC"))
+	text("•  " .. L("agp_info_credit_cape", "CAP Enhanced: Soren MC, Weighted Nova Kitty and Piehthyte"))
 	text("•  " .. L("agp_info_credit_cap", "Carter's Addon Pack team"))
 	text("•  " .. L("agp_info_credit_weapons", "SGC weapon models: Rotuma, romunql (CC BY 4.0)"))
 	text("•  " .. L("agp_info_credit_reactor", "Reactor Core model: Daniel Aucar Felipe (CC BY 4.0)"))

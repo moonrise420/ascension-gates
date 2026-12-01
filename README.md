@@ -99,7 +99,7 @@ Pack under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 ## Credits
 Ascension Gates is built on the work of these people - thank you:
 - **Carter's Addon Pack**: Rafaël De Jongh, Madman07, Llapp, locotus_1, AlexALX and all CAP contributors - [github.com/RafaelDeJongh/cap](https://github.com/RafaelDeJongh/cap)
-- **CAP Enhanced**: Soren MC - the base of this pack (D.B Creation: control chair model)
+- **CAP Enhanced**: Soren MC, Weighted Nova Kitty and Piehthyte - the base of this pack (D.B Creation: control chair model)
 - Gate spawner files: PhaserArray (2929788339) and the authors of 270029801, 2819482348, 114313290, 277745562, 270021962
 - Sketchfab models (CC BY 4.0 unless noted): P90 by Rotuma, Beretta 92 by romunql, Reactor Core by Daniel Aucar Felipe; Ha'tak consoles, chests, staff, grenades, Al'kesh and Death Glider by Ska-Ara (CC BY-NC-SA 4.0); Ha'tak props by Andres Piroso, R08, electricdreams86, Henri1230, Zambur, hdl-infographiste, VUC, 3dworldvibes, creo14, reddification, TaurWing, klrxyz; Atlantis city ship by Ace_Fighter (CC BY-NC 4.0)
 

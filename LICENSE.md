@@ -1,6 +1,6 @@
 # License
 
-Ascension Gates (AGP) is a modified version of CAP Enhanced (by Soren MC), which is based on
+Ascension Gates (AGP) is a modified version of CAP Enhanced (by Soren MC, Weighted Nova Kitty and Piehthyte), which is based on
 Carter's Addon Pack (CAP).
 See `CREDITS.md` for all authors and `CHANGELOG.md` for what was changed.
 

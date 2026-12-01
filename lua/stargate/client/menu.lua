@@ -813,7 +813,7 @@ function StarGate.Update_Check(Panel)
         return l
     end
     small(L("agp_info_credits", "Credits"), "AGPCreditsHead", 40)
-    small("• " .. L("agp_info_credit_cape", "CAP Enhanced: Soren MC"))
+    small("• " .. L("agp_info_credit_cape", "CAP Enhanced: Soren MC, Weighted Nova Kitty and Piehthyte"))
     small("• " .. L("agp_info_credit_cap", "Carter's Addon Pack team"))
     small("• " .. L("agp_info_credit_weapons", "SGC weapon models: Rotuma, romunql (CC BY 4.0)"))
     small("• " .. L("agp_info_credit_reactor", "Reactor Core model: Daniel Aucar Felipe (CC BY 4.0)"))

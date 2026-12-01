@@ -6,7 +6,7 @@ Companion addons by the same author (separate Workshop items, MIT licence): **Po
 **Black Hole Cache** and **StarCore** (optional). Their credits ship inside them.
 
 ## CAP Enhanced (base of this pack)
-- **Soren MC** ("Weighted Nova Kitty"): CAP Enhanced Code and Resources
+- **Soren MC**, **Weighted Nova Kitty** and **Piehthyte**: CAP Enhanced Code and Resources
   - https://steamcommunity.com/sharedfiles/filedetails/?id=3021712722
 - D.B Creation Dev Team Germany (Level Design & AI Game Modding): control chair model, used in CAP Enhanced
 
