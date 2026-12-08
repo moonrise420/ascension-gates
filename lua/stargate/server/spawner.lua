@@ -49,25 +49,38 @@ local file_Exists = file.Exists -- LoadConfig has a local named 'file'
 -- ############### Load config @aVoN
 function StarGate.GateSpawner.LoadConfig()
     local map = game.GetMap()
-    local file = "lua/data/gatespawner_maps/" .. map .. ".lua"
+    local groupsystem = GetConVar("stargate_group_system"):GetBool()
 
-    if (GetConVar("stargate_group_system"):GetBool()) then
-        file = "lua/data/gatespawner_group_maps/" .. map .. ".lua"
+    -- AGP: a spawner saved in game (data/agp_gatespawner/<group|galaxy>/<map>.txt) wins over the pack's file.
+    -- When the map only has a file for the other system (many maps have only one of the two), that file is used:
+    -- the gate positions are the same in both, so the map gets its spawner gates instead of automatic ones.
+    StarGate.GateSpawner.Source = nil
+    StarGate.GateSpawner.AutoSource = nil
+    local ini, other
+    for _, grp in ipairs({groupsystem, not groupsystem}) do
+        local own = "agp_gatespawner/" .. (grp and "group" or "galaxy") .. "/" .. map:lower() .. ".txt"
+        local pack = "lua/data/" .. (grp and "gatespawner_group_maps" or "gatespawner_maps") .. "/" .. map .. ".lua"
+        if (file_Exists(own, "DATA")) then
+            ini = INIParser:new(own, false, false)
+            StarGate.GateSpawner.Source = "data/" .. own
+        elseif (file_Exists(pack, "GAME")) then
+            ini = INIParser:new(pack, false, true)
+            StarGate.GateSpawner.Source = pack
+        end
+        if (ini) then
+            other = grp ~= groupsystem
+            break
+        end
     end
 
-    -- AGP: a spawner saved in game (data/agp_gatespawner/<group|galaxy>/<map>.txt) wins over the pack's file
-    StarGate.GateSpawner.Source = nil
-    local own = "agp_gatespawner/" .. (GetConVar("stargate_group_system"):GetBool() and "group" or "galaxy") .. "/" .. map:lower() .. ".txt"
-    local ini
-    if (file_Exists(own, "DATA")) then
-        ini = INIParser:new(own, false, false)
-        StarGate.GateSpawner.Source = "data/" .. own
-    elseif (file_Exists(file, "GAME")) then
-        ini = INIParser:new(file, false, true)
-        StarGate.GateSpawner.Source = file
+    if (ini) then
+        if (other) then
+            MsgN("[Ascension Gates] " .. map .. " has only a " .. (groupsystem and "galaxy" or "group") .. " system gate spawner file: using its gates (" .. StarGate.GateSpawner.Source .. ")")
+        end
     else
         -- AGP: no file for this map: Ascension Gates places gates by itself (once, then the same file is reused)
         local auto = AGP and AGP.AutoPlace and AGP.AutoPlace.EnsureAuto()
+        StarGate.GateSpawner.AutoSource = auto and ("data/" .. auto) or nil
         if (auto) then
             ini = INIParser:new(auto, false, false)
             StarGate.GateSpawner.Source = "data/" .. auto
@@ -77,6 +90,10 @@ function StarGate.GateSpawner.LoadConfig()
     -- FIXME: Add config for Enabled/Disabled again
     if (ini) then
         StarGate.GateSpawner.Version = ((ini.gatespawner or {})[1] or {}).version -- To determine the spawnheight
+        -- AGP: the other system's file has the same version number apart from the system word
+        if (other and (StarGate.GateSpawner.Version == "3" or StarGate.GateSpawner.Version == "3 Group")) then
+            StarGate.GateSpawner.Version = groupsystem and "3 Group" or "3"
+        end
         StarGate.GateSpawner.Props = ini.prop_physics or {}
         StarGate.GateSpawner.Gates = ini.stargate or {}
         StarGate.GateSpawner.Iris = ini.iris or {}
@@ -97,6 +114,22 @@ function StarGate.GateSpawner.LoadConfig()
         StarGate.GateSpawner.Doors = ini.cap_doors or {}
         StarGate.GateSpawner.DoorButtons = ini.cap_doors_contr or {}
         StarGate.GateSpawner.Console = ini.cap_console or {}
+
+        -- AGP: a pack's file with few gates gets automatic ones where it has none (an admin's own saved file is used as it is)
+        if (StarGate.GateSpawner.Source:find("^lua/data/") and AGP and AGP.AutoPlace and AGP.AutoPlace.EnsureAuto) then
+            local base = { positions = {}, addresses = {} }
+            for _, g in pairs(StarGate.GateSpawner.Gates) do
+                if (g.position) then base.positions[#base.positions + 1] = Vector(g.position) end
+                if (g.address and g.address ~= "") then base.addresses[#base.addresses + 1] = g.address end
+            end
+            local auto = AGP.AutoPlace.EnsureAuto(base)
+            local add = auto and INIParser:new(auto, false, false)
+            if (add) then
+                StarGate.GateSpawner.AutoSource = "data/" .. auto
+                for _, g in ipairs(add.stargate or {}) do table.insert(StarGate.GateSpawner.Gates, g) end
+                for _, d in ipairs(add.dhd or {}) do table.insert(StarGate.GateSpawner.DHDs, d) end
+            end
+        end
 
         return true
     end

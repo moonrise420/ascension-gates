@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.6
+**Fixed**
+- The automatic gate placer works on every map (on gm_modern_island_04 it placed nothing). It starts from the player spawns and the map's arrival points, swims (sea bed, underwater rooms), leaves the 3D skybox out and places 3 to 6 gates by map size.
+- The DHD stood straight in front of its gate, where the kawoosh destroys it. It now stands beside the gate, on the gate's own floor.
+
+**Changed**
+- The first gate stands near where players appear, facing them: in the middle of a big spawn hall or outside, with its back to a wall in a small spawn room. Its kawoosh may cross spawn points, but no spawn point is ever inside the ring.
+- High places (roofs, tower tops, mountain tops), caves, water and rooms are mixed. No gate stands on a road or on rails.
+- Maps with a gate spawner file get up to 3 extra gates only where the file has none; where the file has enough, nothing is added. A map with only a file for the other address system (galaxy or group) uses that file.
+- On Spacebuild maps gates stand on the planets under the open sky, not underneath them.
+
 ## 1.0.5
 **Replicators**
 - Replicators are heard further: every Replicator sound (walking, calls, eating, breaking apart, building, the Queen) carries further.
