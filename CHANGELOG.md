@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7
+**Fixed**
+- Lag: the Replicators' background map feeler (Tick hook AGPRepFeltIdle) ran on every server, also with Replicators switched off or none on the map - up to 3 ms a tick, with stalls of up to ~90 ms on full servers. It now only runs while Replicators are on and at least one bug, Queen or block is on the map, at most 0.5 ms a tick while no bug walks, and it works through one player's area at a time.
+
 ## 1.0.6
 **Fixed**
 - The automatic gate placer works on every map (on gm_modern_island_04 it placed nothing). It starts from the player spawns and the map's arrival points, swims (sea bed, underwater rooms), leaves the 3D skybox out and places 3 to 6 gates by map size.

@@ -465,8 +465,8 @@ hook.Add("InitPostEntity", "AGPRepFeltLoad", function() F.Load() end)
 hook.Add("ShutDown", "AGPRepFeltSave", function() F.Save() end)
 
 -- the quiet feeler: the blocks round the players (round the spawn points while nobody is in yet - the map loading), the
--- nearest 256-unit cells with faces of the map first. 5 ms a tick while nobody is in, 3 ms with no bug about, 0.3 ms while
--- a swarm walks (it asks for its own blocks then). So a place is mostly felt before a swarm gets there.
+-- nearest 256-unit cells with faces of the map first. Only while Replicators are on and some are on the map: 0.5 ms a
+-- tick with no bug walking, 0.2 ms while a swarm walks (it asks for its own blocks then).
 local CELL = 256
 local cellDone = {}
 local idleCo, idleSaid
@@ -475,7 +475,9 @@ local idleCo, idleSaid
 local idleAllow, idleTick = 0, 0
 local function idleRate()
 	if #player.GetAll() == 0 then return 0.005 end
-	return next(R.bugs or {}) and 0.0002 * R.Ease() or 0.003
+	-- (only blocks or a Queen about, no bug walking: 0.5 ms, was 3 - blocks left lying on a server cost up to 3 ms a tick
+	-- while it filled in the players' areas)
+	return next(R.bugs or {}) and 0.0002 * R.Ease() or 0.0005
 end
 local function idleBudget()
 	local tk = engine.TickCount()
@@ -505,15 +507,17 @@ local function idleRun()
 		if not S or #cs == 0 or not moved then coroutine.yield()
 		else
 			last = cs
-			local list = {}
+			-- (one player at a time, a pause between them: one list of every player's 1183 cells sorted in one go, outside the
+			-- allowance, was a hitch of up to 93 ms on a full server - a player's report)
 			for _, c in ipairs(cs) do
-				local cx, cy, cz = floor(c.x / CELL), floor(c.y / CELL), floor(c.z / CELL)
-				for x = cx - 6, cx + 6 do for y = cy - 6, cy + 6 do for z = cz - 3, cz + 3 do
-					local k = ckey(x, y, z)
-					if not cellDone[k] then list[#list + 1] = { k, x, y, z, (x - cx) ^ 2 + (y - cy) ^ 2 + (z - cz) ^ 2 } end
-				end end end
-			end
+			local list = {}
+			local cx, cy, cz = floor(c.x / CELL), floor(c.y / CELL), floor(c.z / CELL)
+			for x = cx - 6, cx + 6 do for y = cy - 6, cy + 6 do for z = cz - 3, cz + 3 do
+				local k = ckey(x, y, z)
+				if not cellDone[k] then list[#list + 1] = { k, x, y, z, (x - cx) ^ 2 + (y - cy) ^ 2 + (z - cz) ^ 2 } end
+			end end end
 			table.sort(list, function(a, b) return a[5] < b[5] end)
+			coroutine.yield()
 			for _, e in ipairs(list) do
 				if not cellDone[e[1]] then
 					cellDone[e[1]] = true
@@ -539,11 +543,17 @@ local function idleRun()
 					end
 				end
 			end
+			end
 		end
 	end
 end
+-- (only while Replicators are on and some are on the map - a bug, a Queen or a block: it ran on every server with the
+-- felt-map walk on, Replicators switched off or none ever spawned, up to 3 ms a tick - a player's report. What is not
+-- felt yet when a swarm comes is walked with the legs meanwhile, and the felt map is saved per map)
+local function repsAbout() return next(R.bugs or {}) ~= nil or next(R.queens or {}) ~= nil or next(R.blocks or {}) ~= nil end
 hook.Add("Tick", "AGPRepFeltIdle", function()
 	if not R.FieldOn() or (F.testBudget and F.testBudget < 0) or (R.TestOn and R.TestOn.feltNoIdle) then return end
+	if not (R.TestOff and R.TestOff.idleAlways) and not (R.Awake() and repsAbout()) then return end
 	if not idleCo or coroutine.status(idleCo) == "dead" then idleCo = coroutine.create(idleRun) end
 	local ok, err = coroutine.resume(idleCo)
 	if not ok then
