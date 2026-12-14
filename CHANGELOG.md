@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8
+**Fixed**
+- A gate stayed silent when opening if its opening or closing sound pointed to a sound file that is not installed - for example a gate saved or duped while CAP Enhanced was installed (its HD sound files are gone with it), or another addon that swaps the sounds. The event horizon now plays the gate's own sound in that case (all gate types). Sounds that exist are kept, and so are sound script names.
+
 ## 1.0.7
 **Fixed**
 - Lag: the Replicators' background map feeler (Tick hook AGPRepFeltIdle) ran on every server, also with Replicators switched off or none on the map - up to 3 ms a tick, with stalls of up to ~90 ms on full servers. It now only runs while Replicators are on and at least one bug, Queen or block is on the map, at most 0.5 ms a tick while no bug walks, and it works through one player's area at a time.

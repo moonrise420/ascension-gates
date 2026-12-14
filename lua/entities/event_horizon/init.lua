@@ -128,6 +128,37 @@ BUFFER.ClipIgnore = {
 
 --################# SENT CODE ###############
 
+-- AGP: another addon can swap a gate's opening/closing sound for a file the player does not have (for example
+-- "junko_enoshima/sga_hd/open_atlantis_hd.mp3" - the Pegasus gate then stayed silent when dialling out). A sound file that is missing falls back to this gate type's own sound. Sound script names (no file
+-- ending) and servers without our content files are left as they are.
+local AGP_DEFAULT_SOUNDS = {
+	stargate_atlantis = { Open = "stargate/atlantis/open.mp3", Close = "stargate/gate_close.mp3" },
+	stargate_sg1 = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
+	stargate_infinity = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
+	stargate_tollan = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
+	stargate_virgo = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
+	stargate_movie = { Open = "AlexALX/stargate/movie/open.mp3", Close = "AlexALX/stargate/movie/close.mp3" },
+	stargate_universe = { Open = "stargate/universe/gate_open.mp3", Close = "stargate/universe/gate_close.mp3" },
+	stargate_orlin = { Open = "stargate/orlin/orlin_open.wav", Close = "stargate/orlin/orlin_close.wav" },
+	stargate_supergate = { Open = "stargate/supergate/supergate_open.wav", Close = "stargate/supergate/supergate_close.wav" },
+}
+local function AGP_SoundFileMissing(s)
+	if (not isstring(s) or s == "") then return true end
+	local f = string.lower(s):gsub("\\", "/"):gsub("^[%^#@<>%)%(%*!%$?&~%%]+", "")
+	if (not (f:find("%.mp3$") or f:find("%.wav$") or f:find("%.ogg$"))) then return false end
+	return not file.Exists("sound/" .. f, "GAME")
+end
+local AGP_EH_SOUNDS = ENT.Sounds   -- (ENT exists only while this file loads)
+function ENT:AGP_CheckSounds(class)
+	local def = AGP_DEFAULT_SOUNDS[class] or {}
+	for _, k in ipairs({ "Open", "Close", "OpenNox" }) do
+		local fallback = def[k] or AGP_EH_SOUNDS[k]
+		if (AGP_SoundFileMissing(self.Sounds[k]) and fallback and not AGP_SoundFileMissing(fallback)) then
+			self.Sounds[k] = fallback
+		end
+	end
+end
+
 --################# Init @aVoN
 function ENT:Initialize()
 	self.Instancing = false
@@ -145,6 +176,7 @@ function ENT:Initialize()
 		if(parent.Sounds and parent.Sounds.Close) then
 			self.Sounds.Close = parent.Sounds.Close;
 		end
+		self:AGP_CheckSounds(parent:GetClass());
 		if (parent.GateSpawnerSpawned) then
 			self.GateSpawnerSpawned = true;
 		end		
