@@ -680,7 +680,7 @@ if SERVER then
         if (self.Controlling) then
             self:DeactivateChair(self.Pilot)
         end
-        self:StopSound("tech/asgard_holo_loop.wav")
+        self:StopSound("tech/asgard_holo_loop.wav") self:StopSound("chair_sound_v2.wav")
         if (self.Shield and self.Shield:IsValid()) then
             self.Shield:Remove()
         end
@@ -1004,7 +1004,7 @@ if SERVER then
                     self.PlayerTouching:SetNWInt("chair_initialized", 1)
                     
                     if not self.firstsound then
-                        self:EmitSound("chair_sound_v2", 100, 10, 1)
+                        self:StopSound("chair_sound_v2.wav") self:EmitSound("chair_sound_v2.wav", 100, 100, 1)   -- AGP: was "chair_sound_v2" at pitch 10 (no such sound: silent); plays once, never two at a time
                         self:EmitSound(self.Sounds.Activate2, 120, 70)
                         self:EmitSound(self.Sounds.Activate2, 120, 70)
                         self.firstsound = true
@@ -1053,7 +1053,7 @@ if SERVER then
         end
 
         if (self.ChairActive == false) then
-        	self:StopSound("tech/asgard_holo_loop.wav")
+        	self:StopSound("tech/asgard_holo_loop.wav") self:StopSound("chair_sound_v2.wav")
         end
 
 
@@ -1071,7 +1071,7 @@ if SERVER then
                     self:EmitSound(self.Sounds.Deactivate2, 100, 120)
                     	self.PlayerTouching:SetNWInt("chair_initialized", 0)
                         self:DeactivateChair(self.Pilot)
-                        self:StopSound("tech/asgard_holo_loop.wav")
+                        self:StopSound("tech/asgard_holo_loop.wav") self:StopSound("chair_sound_v2.wav")
                         self:EmitSound(self.Sounds.Deactivate, 100, 60)
                         self:EmitSound(self.Sounds.Deactivate, 100, 60)
                         self:EmitSound(self.Sounds.Deactivate, 100, 60)
@@ -1230,7 +1230,7 @@ if SERVER then
                 		self:SetSkin(0)
                 	end
                     self:SetWire("LitUp", 0)
-                    self:StopSound("tech/asgard_holo_loop.wav")
+                    self:StopSound("tech/asgard_holo_loop.wav") self:StopSound("chair_sound_v2.wav")
                     self:EmitSound(self.Sounds.Deactivate, 100, 60)
                     self:EmitSound(self.Sounds.Deactivate, 100, 60)
                     self:EmitSound(self.Sounds.Deactivate, 100, 60)
@@ -1283,7 +1283,7 @@ if SERVER then
             	else
                 	self:SetSkin(0)
                 end
-                self:StopSound("tech/asgard_holo_loop.wav")
+                self:StopSound("tech/asgard_holo_loop.wav") self:StopSound("chair_sound_v2.wav")
                 self:EmitSound(self.Sounds.Deactivate, 100, 70)
                 self:EmitSound(self.Sounds.Deactivate, 100, 70)
                 self:EmitSound(self.Sounds.Deactivate, 100, 70)

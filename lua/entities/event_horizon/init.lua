@@ -132,8 +132,8 @@ BUFFER.ClipIgnore = {
 -- "junko_enoshima/sga_hd/open_atlantis_hd.mp3" - the Pegasus gate then stayed silent when dialling out). A sound file that is missing falls back to this gate type's own sound. Sound script names (no file
 -- ending) and servers without our content files are left as they are.
 local AGP_DEFAULT_SOUNDS = {
-	stargate_atlantis = { Open = "stargate/atlantis/open.mp3", Close = "stargate/gate_close.mp3" },
-	stargate_sg1 = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
+	stargate_atlantis = { Open = "stargate/atlantis/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
+	stargate_sg1 = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_infinity = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
 	stargate_tollan = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
 	stargate_virgo = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
@@ -142,11 +142,38 @@ local AGP_DEFAULT_SOUNDS = {
 	stargate_orlin = { Open = "stargate/orlin/orlin_open.wav", Close = "stargate/orlin/orlin_close.wav" },
 	stargate_supergate = { Open = "stargate/supergate/supergate_open.wav", Close = "stargate/supergate/supergate_close.wav" },
 }
+-- a WAV the engine refuses ("Invalid sample rate ... must be 44100, 22050 or 11025") is silent too: it counts as missing
+local WAV_RATES = { [44100] = true, [22050] = true, [11025] = true }
+local function AGP_WavRateOk(path)
+	local fh = file.Open(path, "rb", "GAME")
+	if (not fh) then return false end
+	local head = fh:Read(math.min(fh:Size(), 256)) or ""
+	fh:Close()
+	if (head:sub(1, 4) ~= "RIFF" or head:sub(9, 12) ~= "WAVE") then return true end   -- (not a plain WAV: leave it to the engine)
+	local pos = 13
+	while (pos + 8 <= #head) do
+		local id = head:sub(pos, pos + 3)
+		local b1, b2, b3, b4 = head:byte(pos + 4, pos + 7)
+		local size = b1 + b2 * 256 + b3 * 65536 + b4 * 16777216
+		if (id == "fmt ") then
+			local r1, r2, r3, r4 = head:byte(pos + 12, pos + 15)
+			if (not r4) then return true end
+			return WAV_RATES[r1 + r2 * 256 + r3 * 65536 + r4 * 16777216] == true
+		end
+		pos = pos + 8 + size + (size % 2)
+	end
+	return true
+end
+local soundOk = {}   -- (each file is looked at once)
 local function AGP_SoundFileMissing(s)
 	if (not isstring(s) or s == "") then return true end
 	local f = string.lower(s):gsub("\\", "/"):gsub("^[%^#@<>%)%(%*!%$?&~%%]+", "")
 	if (not (f:find("%.mp3$") or f:find("%.wav$") or f:find("%.ogg$"))) then return false end
-	return not file.Exists("sound/" .. f, "GAME")
+	if (soundOk[f] == nil) then
+		local path = "sound/" .. f
+		soundOk[f] = file.Exists(path, "GAME") and (not f:find("%.wav$") or AGP_WavRateOk(path))
+	end
+	return not soundOk[f]
 end
 local AGP_EH_SOUNDS = ENT.Sounds   -- (ENT exists only while this file loads)
 function ENT:AGP_CheckSounds(class)

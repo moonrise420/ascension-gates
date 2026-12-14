@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.9
+**Changed**
+- Milky Way and Pegasus gates close with the series-style wormhole collapse sound instead of the short one. The sound file was a 32 kHz WAV, which the game refuses to play; it is now 44.1 kHz. New content zips (Resources 1 changed).
+
+**Fixed**
+- The Control Chair's activation hum never played (called by a name with no sound behind it; its file was a 48 kHz WAV the game refuses). It now plays once when you walk up to the chair, never two at a time.
+- 28 more sound files the game refuses (32/48 kHz) are now 44.1 kHz. Nothing in AGP plays them today; other addons and saves that use them get sound now.
+- The sound fallback from 1.0.8 also catches WAV files the game refuses because of their sample rate (they stayed silent like a missing file): the gate's own sound plays instead.
+
 ## 1.0.8
 **Fixed**
 - A gate stayed silent when opening if its opening or closing sound pointed to a sound file that is not installed - for example a gate saved or duped while CAP Enhanced was installed (its HD sound files are gone with it), or another addon that swaps the sounds. The event horizon now plays the gate's own sound in that case (all gate types). Sounds that exist are kept, and so are sound script names.
