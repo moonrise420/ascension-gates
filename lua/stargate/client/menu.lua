@@ -291,6 +291,7 @@ local AGP_CLASS_GROUP = {
     -- two ship categories - "capital" = walk-in motherships with a TARDIS interior (bigger inside), everything else
     -- that flies (big or small, really hollow or not) is "ships"
     agp_hatak = "capital",
+    agp_destiny_walkin = "capital",   -- (the author's wish): the walk-in Destiny next to the Ha'tak
     sg_vehicle_prometheus = "ships",
     -- "Misc devices" was one long list - split up; our energy devices go to SpaceGrid
     black_hole_power = "power", powercell_small = "power", zpm_analyser = "power", zpm_analyser_mk2 = "power",
@@ -324,15 +325,25 @@ local AGP_GROUP_NAME = {
     base = function() return msg("agp_cat_base", "Base and Ship Fittings") end,
     misc = function() return msg("entity_main_cat", "Misc devices") end,
 }
+-- already translated names: an entity's Category is translated once, when it loads. After a language switch in the
+-- running game the names of the language it loaded in must still be known, or its group falls back to misc (the gates
+-- were under Misc devices after switching German -> English). So every language's names seen stay remembered.
+local AGP_SEEN_NAMES = {}
+local function RememberNames()
+    for key, grp in pairs({ stargate_category = "gates", entity_weapon_cat = "weapons", entity_ships_cat = "ships", cat_small_ship = "ships", cat_capital_ship = "ships" }) do
+        local n = tostring(msg(key, "")):lower()
+        if (n ~= "" and n ~= key) then AGP_SEEN_NAMES[n] = grp end
+    end
+end
+RememberNames()
 function StarGate.TabCategory(ent)
     local g = AGP_CLASS_GROUP[ent.ClassName or ""]
     if (not g) then
         local c = tostring(ent.Category or ""):lower()
         g = AGP_NAME_GROUP[c]
-        if (not g) then   -- already translated names
-            for key, grp in pairs({ stargate_category = "gates", entity_weapon_cat = "weapons", entity_ships_cat = "ships", cat_small_ship = "ships", cat_capital_ship = "ships" }) do
-                if (c == tostring(msg(key, "")):lower()) then g = grp break end
-            end
+        if (not g) then
+            RememberNames()
+            g = AGP_SEEN_NAMES[c]
         end
     end
     return AGP_GROUP_NAME[g or "misc"]()
@@ -377,6 +388,115 @@ local function GroupOrder(CategoryName, v)
         return name(a) < name(b)
     end)
     return out
+end
+
+-- AGP (the author's wish): the gates group in sections, each under a headline: the ramps first (the models of the three
+-- ramp tools as spawn icons, spawned as the tools do - lua/stargate/server/agp_ramp_spawn.lua), then the gates, the DHDs,
+-- the rings and the devices for gates. The ramp tools stay as they are.
+local GATE_SECTIONS = {
+    { "ramps", "agp_head_ramps", "Ramps" },
+    { "gates", "agp_head_gates", "Stargates" },
+    { "dhds", "agp_head_dhds", "DHDs" },
+    { "rings", "agp_head_rings", "Rings" },
+    { "devices", "agp_head_devices", "Gate devices" },
+}
+local function GateSection(cls)
+    cls = tostring(cls or "")
+    if (cls:find("_ramp$")) then return "ramps" end
+    if (cls:find("^stargate_")) then return "gates" end
+    if (cls:find("^dhd_")) then return "dhds" end
+    if (cls:find("^ring_")) then return "rings" end
+    return "devices"
+end
+
+-- "models/boba_fett/ramps/sgu_ramp/sgu_ramp_small.mdl" -> "SGU Ramp Small"
+local function RampName(mdl)
+    local n = string.GetFileFromFilename(mdl):gsub("%.mdl$", ""):gsub("^agp_", ""):gsub("_", " "):gsub("(%a)(%d)", "%1 %2")
+    n = n:gsub("(%a)([%w]*)", function(a, b) return a:upper() .. b end)
+    for _, w in ipairs({ "Sgu", "Sgc", "Sga", "Wxt" }) do n = n:gsub("%f[%a]" .. w .. "%f[%A]", w:upper()) end
+    return n
+end
+
+-- the ramp models of the three tools that are installed: each model once (an animated ramp before the same model
+-- without animation), gate ramps by name, then the ring ramps. The Wormhole X-Treme! ramp has its own icon.
+function StarGate.MenuRamps()
+    local R = StarGate.Ramps or {}
+    local gate, ring, seen = {}, {}, { ["models/agp/gates/agp_wxt_ramp.mdl"] = true }
+    for _, l in ipairs({ { R.Anim, "anim_ramps", "stool_anim_ramps", gate }, { R.NonAnim, "non_anim_ramps", "stool_nanim_ramps", gate },
+        { R.Ring, "ring_ramps", "stool_ring_ramps", ring } }) do
+        for mdl in pairs(l[1] or {}) do
+            mdl = mdl:lower()
+            if (not seen[mdl] and file.Exists(mdl, "GAME")) then
+                seen[mdl] = true
+                table.insert(l[4], { model = mdl, tool = l[2], toolname = l[3], name = RampName(mdl) })
+            end
+        end
+    end
+    local function byName(x, y) if (x.name ~= y.name) then return x.name < y.name end return x.model < y.model end
+    table.sort(gate, byName)
+    table.sort(ring, byName)
+    for _, r in ipairs(ring) do gate[#gate + 1] = r end
+    return gate
+end
+
+-- one ramp: a tile like the gates' with our rendered picture of the whole ramp (materials/agp/rampicons/, made by
+-- ); a ramp without a picture (another addon's model) gets its model's spawn icon. A click spawns it as its tool
+-- does.
+local function RampIcon(container, r)
+    local pic = "agp/rampicons/" .. r.model:gsub("^models/", ""):gsub("%.mdl$", ""):gsub("/", "_") .. ".png"
+    local icon
+    if (file.Exists("materials/" .. pic, "GAME")) then
+        icon = vgui.Create("ContentIcon", container)
+        icon:SetSpawnName(r.model)
+        icon:SetName(r.name)
+        icon:SetMaterial(pic)
+        icon:SetColor(Color(205, 92, 92, 255))
+        if (IsValid(container)) then container:Add(icon) end
+    else
+        local cp = spawnmenu.GetContentType("model")
+        if (not cp) then return end
+        icon = cp(container, { model = r.model, wide = 128, tall = 128 })
+    end
+    if (not IsValid(icon)) then return end
+    icon:SetTooltip(r.name .. "\n" .. msg(r.toolname, "") .. "\n" .. r.model)
+    icon.DoClick = function()
+        RunConsoleCommand("agp_spawn_ramp", r.model)
+        surface.PlaySound("ui/buttonclickrelease.wav")
+    end
+    icon.OpenMenu = function()
+        local menu = DermaMenu()
+        menu:AddOption((AGP and AGP.L and AGP.L("agp_ui_copy", "Copy to clipboard") or "Copy to clipboard"), function()
+            SetClipboardText(r.model)
+        end)
+        menu:AddOption((AGP and AGP.L and AGP.L("agp_ui_spawn_toolgun", "Spawn with the tool gun") or "Spawn with the tool gun"), function()
+            RunConsoleCommand("gmod_tool", r.tool)
+            RunConsoleCommand(r.tool .. "_model", r.model)
+        end)
+        menu:Open()
+    end
+    return icon
+end
+
+-- the gates group: a headline per section with its icons under it (GMod's own "header" content type); a section
+-- with nothing in it has no headline
+local function PopulateGates(panel, items, addIcon)
+    local by = {}
+    for _, ent in ipairs(items) do
+        local s = GateSection(ent.ClassName)
+        by[s] = by[s] or {}
+        table.insert(by[s], ent)
+    end
+    local ramps = StarGate.MenuRamps()
+    for _, sec in ipairs(GATE_SECTIONS) do
+        local group = by[sec[1]] or {}
+        if (#group > 0 or (sec[1] == "ramps" and #ramps > 0)) then
+            spawnmenu.CreateContentIcon("header", panel, { text = msg(sec[2], sec[3]) })
+            for _, ent in ipairs(group) do addIcon(ent) end
+            if (sec[1] == "ramps") then
+                for _, r in ipairs(ramps) do RampIcon(panel, r) end
+            end
+        end
+    end
 end
 
 local function StargateAddTab(Categorised, pnlContent, tree, node)
@@ -467,8 +587,13 @@ local function StargateAddTab(Categorised, pnlContent, tree, node)
                 self.PropPanel:SetVisible(false)
                 self.PropPanel:SetTriggerSpawnlistChange(false)
 
+                local shown = {}
                 for _, ent in ipairs(GroupOrder(CategoryName, v)) do
                     if (ent.ClassName == nil or StarGate.CFG:Get(disabled, ent.ClassName, false)) then continue end
+                    shown[#shown + 1] = ent
+                end
+                local PropPanel = self.PropPanel
+                local function addIcon(ent)
                     local adm_only = false
                     local tbl = StarGate.CFG:Get(adminonly, ent.ClassName, ""):TrimExplode(",")
 
@@ -476,7 +601,7 @@ local function StargateAddTab(Categorised, pnlContent, tree, node)
                         adm_only = true
                     end
 
-                    spawnmenu.CreateContentIcon(enttype, self.PropPanel, {
+                    spawnmenu.CreateContentIcon(enttype, PropPanel, {
                         nicename = ent.PrintName or ent.__ClassName,
                         spawnname = ent.ClassName,
                         material = "entities/" .. ent.ClassName .. ".png",
@@ -484,6 +609,11 @@ local function StargateAddTab(Categorised, pnlContent, tree, node)
                         author = ent.Author,
                         info = ent.Instructions
                     })
+                end
+                if (enttype == "cap_entity" and CategoryName == AGP_GROUP_NAME.gates()) then
+                    PopulateGates(PropPanel, shown, addIcon)   -- in sections with headlines, the ramps first
+                else
+                    for _, ent in ipairs(shown) do addIcon(ent) end
                 end
             end
 

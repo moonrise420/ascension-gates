@@ -9,6 +9,10 @@
 --    and the jump is shortened to the last free spot inside the map; no jump while cloaked; 10 s cooldown.
 --  * The pilot (spectating the ship) and players standing aboard travel along.
 -- NW values on the ship: AGPHyperCharge (0-100), AGPHyperReady (CurTime when the cooldown ends), AGPHyperJump, AGPHyperFTL.
+--  * ship.AGPHyperTravel (the walk-in Destiny): the jump is a short trip instead of a hop - the hull is away (hidden,
+--    not solid, held) for a few seconds (5-15 s by distance, or ship:AGPHyperTravelTime(dist)), then drops out at the
+--    target. NW AGPHyperTravelEnd / AGPHyperTravelLen; hook AGP_ShipHyperTravel(ship, seconds, on) on both ends. The
+--    pilot and players standing on the hull see the FTL streaks meanwhile.
 AddCSLuaFile()
 AGP = AGP or {}
 
@@ -154,6 +158,73 @@ if SERVER then
     end
     AGP.ShipMove = moveShip   -- also used by the Tel'tak's own hyperdrive
 
+    -- AGP: FTL as a short trip (ship.AGPHyperTravel): away for a few seconds, then out at the target
+    local function travel(ship, delta, radius, ftl)
+        local len = delta:Length()
+        local secs = isfunction(ship.AGPHyperTravelTime) and ship:AGPHyperTravelTime(len) or math.Clamp(4 + len / 3000, 5, 15)
+        local pilot = pilotOf(ship)
+        -- players standing on the hull travel along: held where they stand (the hull is not solid while it is away)
+        local riders = {}
+        if AGP.ShipAboard then
+            for _, p in ipairs(player.GetAll()) do
+                if p ~= pilot and p:Alive() and not p:InVehicle() and p:GetPos():Distance(ship:GetPos()) < ship:BoundingRadius()
+                    and AGP.ShipAboard(ship, p:WorldSpaceCenter(), p) then
+                    riders[#riders + 1] = { p, ship:WorldToLocal(p:GetPos()), p:GetMoveType() }
+                    p:SetMoveType(MOVETYPE_NONE)
+                    p:SetNWEntity("AGPHyperRide", ship)
+                end
+            end
+        end
+        -- the hull and everything on it: hidden, not solid, held still
+        local hidden = {}
+        local function hide(e)
+            for _, c in ipairs(e:GetChildren()) do
+                if IsValid(c) and not c:IsPlayer() then
+                    hidden[#hidden + 1] = { c, c:GetNoDraw(), c:IsSolid() }
+                    c:SetNoDraw(true); c:SetNotSolid(true)
+                    hide(c)
+                end
+            end
+        end
+        hide(ship)
+        ship:SetNoDraw(true); ship:SetNotSolid(true)
+        local ph = ship:GetPhysicsObject()
+        local moving = IsValid(ph) and ph:IsMotionEnabled()
+        if IsValid(ph) then ph:EnableMotion(false) end
+        ship.AGPHyperJumping, ship.AGPHyperTravelling = true, true
+        ship:SetNWBool("AGPHyperJump", true)
+        ship:SetNWFloat("AGPHyperTravelEnd", CurTime() + secs)
+        ship:SetNWFloat("AGPHyperTravelLen", secs)
+        hook.Run("AGP_ShipHyperTravel", ship, secs, true)
+        timer.Create("AGPHyperTravel" .. ship:EntIndex(), secs, 1, function()
+            for _, r in ipairs(riders) do
+                if IsValid(r[1]) then r[1]:SetMoveType(r[3] == MOVETYPE_NONE and MOVETYPE_WALK or r[3]); r[1]:SetNWEntity("AGPHyperRide", NULL) end
+            end
+            if not IsValid(ship) then return end
+            for _, h in ipairs(hidden) do
+                if IsValid(h[1]) then h[1]:SetNoDraw(h[2]); h[1]:SetNotSolid(not h[3]) end
+            end
+            ship:SetNoDraw(false); ship:SetNotSolid(false)
+            if IsValid(ph) then ph:EnableMotion(moving); ph:Wake() end
+            ship.AGPHyperJumping, ship.AGPHyperTravelling = nil, nil
+            ship:SetNWBool("AGPHyperJump", false)
+            ship:SetNWFloat("AGPHyperTravelEnd", 0)
+            ship.AGPHyperNext = CurTime() + COOLDOWN
+            ship:SetNWFloat("AGPHyperReady", ship.AGPHyperNext)
+            -- the way may have closed meanwhile: as far as it is free
+            local dir = delta:GetNormalized()
+            local free = (ship.Done or ship.AGPDestroyed) and nil or AGP.ShipHyperdriveFreeDistance(ship, dir, len)
+            if free then moveShip(ship, dir * free) end
+            for _, r in ipairs(riders) do
+                if IsValid(r[1]) and r[1]:Alive() then r[1]:SetPos(ship:LocalToWorld(r[2])); r[1]:SetVelocity(-r[1]:GetVelocity()) end
+            end
+            local c = ship:LocalToWorld(ship:OBBCenter())
+            AGP.ShipHyperArrive(ship, free and dir or ship:GetForward(), radius, ftl and 0.9 or 1.8)
+            sound.Play(ftl and "eap/hyperespace/destiny_ftl_jump_out.wav" or "eap/hyperespace/hyper_window_close.wav", c, 140)
+            hook.Run("AGP_ShipHyperTravel", ship, 0, false)
+        end)
+    end
+
     -- the jump: a window opens in front, the ship goes through, a window at the target
     local function jump(ship, dist, target)
         local ftl = ship.AGPHyperFTL
@@ -191,6 +262,7 @@ if SERVER then
             if free < want - 1 then
                 say(pilot, "agp_hyper_msg_shortened", "The way is blocked: the jump was shortened to %d units.", math.floor(free))
             end
+            if ship.AGPHyperTravel then return travel(ship, dir * free, radius, ftl) end
             moveShip(ship, dir * free)
             local c = ship:LocalToWorld(ship:OBBCenter())
             AGP.ShipHyperArrive(ship, dir, radius, ftl and 0.9 or 1.8)   -- AGP: behind the ship (was ahead of it)
@@ -217,6 +289,8 @@ if SERVER then
         elseif held then
             if (ship.AGPHyperNext or 0) > now then
                 if pressed then say(pilot, "agp_hyper_msg_cooldown", "The hyperdrive is cooling down: %d s.", math.ceil(ship.AGPHyperNext - now)) end
+                dist = 0
+            elseif isfunction(ship.AGPHyperBlocked) and ship:AGPHyperBlocked(pilot, pressed) then   -- (the walk-in Destiny: power, FTL switch)
                 dist = 0
             elseif cloaked(ship) then
                 if pressed then say(pilot, "agp_hyper_msg_cloaked", "Decloak first: the hyperdrive cannot jump while the ship is cloaked.") end
@@ -261,6 +335,10 @@ else
     function AGP.ShipHyperdriveText(ship)
         if not IsValid(ship) then return end
         local label = ship:GetNWBool("AGPHyperFTL", false) and L("agp_hyper_label_ftl", "FTL drive") or L("agp_hyper_label", "Hyperdrive")
+        local away = ship:GetNWFloat("AGPHyperTravelEnd", 0) - CurTime()
+        if away > 0 then
+            return L("agp_hyper_travel", "%s: in flight, %d s", label, math.ceil(away)), Color(170, 210, 255, 255)
+        end
         if ship:GetNWBool("AGPHyperJump", false) then
             return L("agp_hyper_jumping", "%s: jump!", label), Color(255, 255, 255, 255)
         end
@@ -277,6 +355,34 @@ else
         end
         return L("agp_hyper_ready", "%s: ready", label), Color(180, 230, 180, 255)
     end
+
+    -- AGP: an FTL trip (ship.AGPHyperTravel) seen by the pilot and by players riding on the hull: the blue-white
+    -- streaks of the series rushing past, under the HUD
+    local white = Material("vgui/white")
+    hook.Add("HUDPaintBackground", "AGP.ShipHyperTravelView", function()
+        local ply = LocalPlayer()
+        local ship = ply:GetNWEntity("ScriptedVehicle", NULL)
+        if not IsValid(ship) then ship = ply:GetNWEntity("AGPHyperRide", NULL) end
+        if not IsValid(ship) then return end
+        local left = ship:GetNWFloat("AGPHyperTravelEnd", 0) - CurTime()
+        if left <= 0 then return end
+        local total = math.max(ship:GetNWFloat("AGPHyperTravelLen", 1), 0.1)
+        local a = math.Clamp(math.min(total - left, left) / 0.4, 0, 1)
+        local w, h = ScrW(), ScrH()
+        surface.SetDrawColor(3, 7, 20, 255 * a)
+        surface.DrawRect(0, 0, w, h)
+        surface.SetMaterial(white)
+        local cx, cy, R, t = w / 2, h / 2, math.sqrt(w * w + h * h) / 2, CurTime()
+        for i = 1, 140 do
+            local dir = (i * 2.39996) % (math.pi * 2)
+            local f = (t * (0.35 + (i % 7) * 0.07) + (i * 0.1379) % 1) % 1
+            local r0 = f * f * R
+            local len = 8 + f * R * 0.3
+            local x, y = cx + math.cos(dir) * (r0 + len / 2), cy + math.sin(dir) * (r0 + len / 2)
+            surface.SetDrawColor(150 + 80 * f, 190 + 50 * f, 255, 255 * a * math.min(1, f * 1.6))
+            surface.DrawTexturedRectRotated(x, y, len, 1 + f * 3, -math.deg(dir))
+        end
+    end)
 
     -- ships without an own HUD (ENT.AGPHyperSharedHUD): a small box at the bottom, like the Tel'tak's
     hook.Add("HUDPaint", "AGP.ShipHyperdriveHUD", function()

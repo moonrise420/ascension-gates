@@ -103,7 +103,12 @@ else
 		local ply = LocalPlayer()
 		local ship = IsValid(ply) and ply:GetNWEntity("ScriptedVehicle", NULL)
 		if not IsValid(ship) then AGP.ShipAimHit = nil return end
-		local hit = aimTrace(ship, ply, EyePos(), EyeAngles():Forward()).HitPos
+		local from, dir = EyePos(), EyeAngles():Forward()
+		if ship.AGPAimCamera then   -- (a camera inside the ship, the walk-in Destiny's cockpit: its line in the world)
+			local f2, d2 = ship:AGPAimCamera()
+			if f2 then from, dir = f2, d2 end
+		end
+		local hit = aimTrace(ship, ply, from, dir).HitPos
 		AGP.ShipAimHit = hit
 		if CurTime() < nextSend then return end
 		nextSend = CurTime() + 0.05

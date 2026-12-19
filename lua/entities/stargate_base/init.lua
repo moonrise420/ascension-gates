@@ -744,13 +744,24 @@ function ENT:TriggerInputDefault(k,v,mobile,mdhd)
 			end
 		end
 	elseif(k == "Set Point of Origin") then
-		if (v==1) then
+		-- AGP (a player's wish): more points of origin. 3 = Earth's Antarctic gate, 4 = P7J-989, 5 = the Phoenix
+		-- planet: their symbol takes the top slot of the ring (where Earth's is) and the SG-1 DHD's "#" button, so the
+		-- gate dials as in Earth mode. Only on gates with the SG-1 ring (SG-1, movie, Infinity, Virgo).
+		v = math.floor(tonumber(v) or 0);
+		if (v>=3 and v<=5 and self.AGPPoOGlyphs) then
 			self.Entity:SetNWInt("Point_of_Origin",1);
+			self.Entity:SetNWInt("AGP_PoO",v);
+		elseif (v==1) then
+			self.Entity:SetNWInt("Point_of_Origin",1);
+			self.Entity:SetNWInt("AGP_PoO",1);
 		elseif (v>=2) then
 			self.Entity:SetNWInt("Point_of_Origin",2);
+			self.Entity:SetNWInt("AGP_PoO",2);
 		else
 			self.Entity:SetNWInt("Point_of_Origin",0);
+			self.Entity:SetNWInt("AGP_PoO",0);
 		end
+		if (self.AGPApplyPoO) then self:AGPApplyPoO() end
 	elseif(k == "Transmit") then
 		if (self.IsOpen and IsValid(self.Target) and self.Target.IsStargate and self.Target.IsOpen) then
 			self.Target:SetWire("Received", v);
@@ -884,6 +895,219 @@ function ENT:CartersRamps(t)
 	if (lift > 0) then self.Entity:SetPos(self.Entity:GetPos() + Vector(0, 0, lift)) end
 end
 
+-- AGP (the author's wish, as the Wormhole X-Treme! gate already did): a gate spawned on the map stands on the ground
+-- - its lowest point 1 unit above the ground under it, also on a slope. Every gate was set 90 units over the aim point
+-- and its lower part was in the ground. The lowest points are taken from the drawn models (the gate and its parts:
+-- ring, chevrons), so nothing that is seen is under the ground.
+local LowPoints = {} -- model -> the points of its lowest 128 units, in its own space (4 units apart)
+local function ModelLowPoints(ent)
+	local mdl = tostring(ent:GetModel() or ""):lower();
+	if (not mdl:find("%.mdl$")) then return end
+	if (LowPoints[mdl] ~= nil) then return LowPoints[mdl] or nil end
+	local verts = {};
+	local ok, meshes = pcall(util.GetModelMeshes, mdl, 0);
+	if (ok and istable(meshes)) then
+		for _, m in ipairs(meshes) do
+			for _, v in ipairs(m.verticies or m.triangles or {}) do
+				if (v.pos) then verts[#verts + 1] = v.pos end
+			end
+		end
+	end
+	if (#verts == 0) then -- not readable here: the collision model
+		local phys = ent:GetPhysicsObject();
+		local cv = IsValid(phys) and phys.GetMeshConvexes and phys:GetMeshConvexes();
+		for _, c in ipairs(cv or {}) do
+			for _, v in ipairs(c) do if (v.pos) then verts[#verts + 1] = v.pos end end
+		end
+	end
+	if (#verts == 0) then LowPoints[mdl] = false return end
+	local low = math.huge;
+	for _, v in ipairs(verts) do low = math.min(low, v.z) end
+	local out, seen = {}, {};
+	for _, v in ipairs(verts) do
+		if (v.z < low + 128) then
+			local k = math.floor(v.x / 4) .. "," .. math.floor(v.y / 4) .. "," .. math.floor(v.z / 4);
+			-- (the lowest point itself always, not only the first one of its 4-unit cell)
+			if (not seen[k] or v.z < seen[k].z) then
+				if (not seen[k]) then out[#out + 1] = k end
+				seen[k] = v;
+			end
+		end
+	end
+	for i, k in ipairs(out) do out[i] = seen[k] end
+	LowPoints[mdl] = out;
+	return out;
+end
+
+-- the gate's lowest points in the world: its own model and the parts parented to it that are drawn
+function ENT:GroundPoints()
+	local pts = {};
+	local function add(ent, depth)
+		if (ent == self.Entity or not ent:GetNoDraw()) then
+			for _, v in ipairs(ModelLowPoints(ent) or {}) do pts[#pts + 1] = ent:LocalToWorld(v) end
+		end
+		if (depth < 3) then
+			for _, c in ipairs(ent:GetChildren()) do if (IsValid(c)) then add(c, depth + 1) end end
+		end
+	end
+	add(self.Entity, 0);
+	return pts;
+end
+
+-- called by the spawn functions when the gate was not set into a ramp (t = the spawn trace, p = the player)
+function ENT:StandOnGround(t, p, gap)
+	if (not t or not t.Hit or not t.HitPos or IsValid(t.Entity)) then return end -- a ramp or a prop: CartersRamps
+	gap = gap or 1;
+	local e = self.Entity;
+	-- a big gate moves away from the player first (as the spawn menu does afterwards), then it is set on the ground there
+	if (IsValid(p) and StarGate.SpawnClear) then StarGate.SpawnClear(p, e) end
+	local pts = e:GroundPoints();
+	if (#pts == 0) then return end
+	local low = math.huge;
+	for _, v in ipairs(pts) do low = math.min(low, v.z) end
+	-- flat: the lowest point gap above the aim point
+	local lift = t.HitPos.z + gap - low;
+	-- a slope: gap above the map under each point near the bottom (traced down from the gate's middle)
+	local top = e:GetPos().z + lift;
+	local need = lift;
+	for _, v in ipairs(pts) do
+		local z = v.z + lift;
+		if (z < low + lift + 96) then
+			local tr = util.TraceLine({ start = Vector(v.x, v.y, math.max(top, z)), endpos = Vector(v.x, v.y, z - 64), mask = MASK_SOLID, filter = function(x) return x:IsWorld() end });
+			if (tr.Hit and not tr.StartSolid) then need = math.max(need, lift + tr.HitPos.z + gap - z) end
+		end
+	end
+	e:SetPos(e:GetPos() + Vector(0, 0, need));
+	-- AGP (a player could not walk in: the ring's bottom stood ~31 high in front of the opening, a step is 18; the author
+	-- chose to set the gate in, "in a way that it can be moved with pysgun"): set in so far that the opening's lower edge
+	-- is at the ground - one walks and drives straight in, as in the series; the ring's bottom is in the ground
+	local up = self:AGPOpeningOverGround();
+	if (up and up > 0) then e:SetPos(e:GetPos() - Vector(0, 0, up)); need = need - up; end
+	return need;
+end
+
+-- how far the opening's lower edge (the ring's inside, under the gate's middle) is over the ground there (nil: no ground).
+-- (traced down beside the middle too and the nearest kept: the Alteran and Wormhole X-Treme! rings are made of pieces with a
+-- seam right under the middle, a single line there met only the ring's foot, 36 lower - the gate stood 36 too high; the lines
+-- pass through the ground: on a slope across the gate the uphill ground beside the middle was taken for the ring, 4.6 high,
+-- gateground 15-33-07)
+function ENT:AGPOpeningOverGround()
+	local e = self.Entity;
+	local c = e:WorldSpaceCenter();
+	local R, U = e:GetRight(), e:GetUp();
+	local best;
+	for s = -12, 12, 3 do
+		local q = c + R * s;
+		local tr = util.TraceLine({ start = q, endpos = q - U * 600, mask = MASK_SOLID, ignoreworld = true, filter = function(x) return x == e end });
+		if (tr.Hit and tr.Entity == e and not tr.StartSolid and (not best or tr.HitPos.z > best)) then best = tr.HitPos.z end
+	end
+	if (not best) then return end
+	local g = util.TraceLine({ start = c, endpos = c - Vector(0, 0, 1200), mask = MASK_SOLID_BRUSHONLY });
+	if (not g.Hit or g.StartSolid) then return end
+	return best - g.HitPos.z;
+end
+
+-- the gate's own collision hull (its points in the gate's frame, per model; false: none readable)
+local HullPoints = {};
+local function hullPoints(e)
+	local mdl = tostring(e:GetModel() or ""):lower();
+	if (HullPoints[mdl] ~= nil) then return HullPoints[mdl] or nil end
+	local ph = e:GetPhysicsObject();
+	local cv = IsValid(ph) and ph.GetMeshConvexes and ph:GetMeshConvexes();
+	local pts = {};
+	for _, c in ipairs(cv or {}) do
+		for _, v in ipairs(c) do if (v.pos) then pts[#pts + 1] = v.pos end end
+	end
+	if (not IsValid(ph)) then return end -- (no physics yet: asked again later)
+	HullPoints[mdl] = (#pts > 0) and pts or false;
+	return HullPoints[mdl] or nil;
+end
+
+-- the gate's lowest point over the ground under it (negative: in the ground; nil: no ground)
+-- AGP: measured on the gate's collision hull - what lies on the ground. The drawn model's low points (GroundPoints, still used
+-- to stand a gate up) hold parts that reach far out of the ring's plane: a gate lying flat on the ground read 126 in the
+-- ground, so it was taken for a gate standing in the ground - R would not unfreeze it, the physgun turned its collisions
+-- off and on letting go it was lifted ~127 (gatetopple)
+function ENT:AGPLowOverGround()
+	local e = self.Entity;
+	local low = math.huge;
+	local hp = hullPoints(e);
+	if (hp) then
+		for _, v in ipairs(hp) do low = math.min(low, e:LocalToWorld(v).z) end
+	else
+		for _, v in ipairs(e:GroundPoints()) do low = math.min(low, v.z) end
+	end
+	if (low == math.huge) then return end
+	local c = e:WorldSpaceCenter();
+	local g = util.TraceLine({ start = c, endpos = c - Vector(0, 0, 1200), mask = MASK_SOLID_BRUSHONLY });
+	if (not g.Hit or g.StartSolid) then return end
+	return low - g.HitPos.z;
+end
+
+-- AGP: a gate that stands in the ground is moved with the physgun as if the ground were not there - its collisions are off
+-- while it is held, so it does not pop out, fling or shake - and it is put down where it is let go: upright and in or
+-- at the ground, set in again so far that the opening's lower edge is at the ground, and frozen (as gates are);
+-- higher up it falls as any prop. Frozen in the ground, it is not unfrozen (the ground would throw it out): the physgun
+-- moves it. Only a loose gate - one on a ramp or welded to something moves with that.
+--
+local function groundGate(e)
+	return (IsValid(e) and e.IsStargate and e.AGPOpeningOverGround and not e.IsSupergate and not IsValid(e:GetParent())
+		and not constraint.HasConstraints(e));
+end
+hook.Add("OnPhysgunPickup", "AGP.GateGroundHold", function(ply, e)
+	if (not groundGate(e)) then return end
+	local low = e:AGPLowOverGround();
+	if (not low or low > -1) then return end
+	local ph = e:GetPhysicsObject();
+	if (not IsValid(ph)) then return end
+	ph:EnableCollisions(false);
+	e.AGPGroundHeld = true;
+end);
+local function putDown(e)
+	if (not IsValid(e) or not e.AGPGroundHeld or e:IsPlayerHolding()) then return end
+	e.AGPGroundHeld = nil;
+	local ph = e:GetPhysicsObject();
+	if (not IsValid(ph)) then return end
+	local low = e:AGPLowOverGround();
+	if (low and low <= 4 and e:GetUp().z > 0.9) then
+		ph:EnableMotion(false);
+		local up = e:AGPOpeningOverGround();
+		if (up) then e:SetPos(e:GetPos() - Vector(0, 0, up)) end
+	elseif (low and low < 1) then
+		e:SetPos(e:GetPos() + Vector(0, 0, 1 - low)); -- (tipped over in the ground: out of it, then it falls as any prop)
+	end
+	ph:EnableCollisions(true);
+	ph:Wake();
+end
+hook.Add("PhysgunDrop", "AGP.GateGroundHold", function(ply, e)
+	if (IsValid(e) and e.AGPGroundHeld) then timer.Simple(0, function() putDown(e) end) end
+end);
+-- (frozen in the hand with a right click: the same, once the physgun has let go of it)
+hook.Add("OnPhysgunFreeze", "AGP.GateGroundHold", function(wep, phys, e, ply)
+	if (IsValid(e) and e.AGPGroundHeld) then timer.Simple(0, function() putDown(e) end) end
+end);
+hook.Add("CanPlayerUnfreeze", "AGP.GateGroundHold", function(ply, e)
+	if (groundGate(e)) then
+		local low = e:AGPLowOverGround();
+		if (low and low < -1) then return false end
+	end
+end);
+-- AGP: a physgun ray that lies exactly in a gate's mirror plane can make the physgun take hold of the gate at the
+-- player's eye instead of where the beam meets it: the gate then only swings around the player when he turns and
+-- cannot be lifted or lowered. It happens with a gate from the menu (it stands on the crosshair, facing the player) when
+-- the player only looks up or down before he grabs it, and the physgun keeps it so: it turns a held gate with the player.
+-- Such a ray moves the gate a hair (0.1) to the side before the physgun takes it.
+hook.Add("PhysgunPickup", "AGP.GateMirrorRay", function(ply, e)
+	if (not IsValid(e) or not e.IsStargate or not IsValid(ply) or not ply:IsPlayer() or IsValid(e:GetParent())) then return end
+	if (StarGate.Hook and StarGate.Hook.PhysgunPickup and StarGate.Hook.PhysgunPickup(ply, e) == false) then return end
+	local sp, aim = ply:GetShootPos(), ply:GetAimVector();
+	local right = e:GetRight();
+	if (math.abs(aim:Dot(right)) > 0.001) then return end
+	local tr = util.TraceLine({ start = sp, endpos = sp + aim * 32768, filter = ply, mask = MASK_SHOT });
+	if (tr.Entity ~= e or math.abs((tr.HitPos - e:GetPos()):Dot(right)) > 0.01) then return end
+	e:SetPos(e:GetPos() + right * 0.1);
+end);
+
 --######################## Check if gate in ramp (for gatespawner) by AlexALX
 function ENT:CheckRamp()
 	if (self.Entity:GetClass()=="stargate_orlin"||self.Entity:GetClass()=="stargate_supergate") then return false; end;
@@ -987,6 +1211,9 @@ function ENT:PreEntityCopy()
 	if (self.CustomEHType) then
 		dupeInfo.CustomEHType = self.EventHorizonType;
 	end
+	-- the point-of-origin choice (right-click menu or wire) was lost in dupes and saves
+	local poo = self.Entity:GetNWInt("AGP_PoO",self.Entity:GetNWInt("Point_of_Origin",0));
+	if (poo > 0) then dupeInfo.AGPPoO = poo; end
 	duplicator.StoreEntityModifier(self, "StarGateExtraDupeInfo", dupeInfo);
 	if (AGPWirePreEntityCopy) then
 		AGPWirePreEntityCopy(self);
@@ -1026,6 +1253,77 @@ function ENT:PostEntityPaste(ply, Ent, CreatedEntities)
 		if (isstring(dupeInfo.CustomEHType)) then
 			self:TriggerInput("Event Horizon Type",dupeInfo.CustomEHType);
 		end
+		if (tonumber(dupeInfo.AGPPoO)) then
+			self:TriggerInput("Set Point of Origin",tonumber(dupeInfo.AGPPoO));
+		end
 	end
 	StarGate.WireRD.PostEntityPaste(self,ply,Ent,CreatedEntities)
 end
+
+--################# AGP: show the chosen point of origin (a player's wish) The SG-1
+-- ring (SG-1, movie, Infinity, Virgo gates) carries Earth's symbol at the top and Abydos' at the bottom as raised pieces.
+-- For Earth's Antarctic gate, P7J-989 and the Phoenix planet our copy of that ring is shown instead, its top piece picked
+-- by bodygroup "origin" (0 Earth, 1 Antarctic, 2 P7J-989, 3 Phoenix planet); the SG-1 DHDs near the gate show the same
+-- symbol on their "#" button.
+local AGP_RING_CAP = "models/madman07/stargate/ring_sg1.mdl"
+local AGP_RING_POO = "models/agp/gates/agp_ring_sg1_poo.mdl"
+local AGP_POO_NAME = { [1] = "earth", [2] = "abydos", [3] = "antarctic", [4] = "p7j989", [5] = "phoenix" }
+-- each DHD's "#" button: texture prefix, unlit and lit material index (Abydos is CAP's own button, so it has none)
+local AGP_POO_DHD = {
+	dhd_sg1 = { "agp_dhd_sg1_", 0, 1 },
+	dhd_infinity = { "agp_dhd_sgi_", 6, 7 },
+	dhd_virgo = { "agp_dhd_sgi_", 6, 7 },
+	dhd_concept = { "agp_dhd_concept_", 0, 1 }, -- CAP's concept "#" already shows Earth Alpha
+}
+local function AGPPoOMat(path) -- only textures that are installed
+	return file.Exists("materials/" .. path .. ".vmt", "GAME") and path or nil
+end
+
+function ENT:AGPApplyPoO()
+	if (not self.AGPPoOGlyphs or not IsValid(self.Ring)) then return end
+	local poo = self.Entity:GetNWInt("AGP_PoO",0);
+	local own = poo >= 3 and poo <= 5;
+	for _, c in pairs(self.Ring:GetChildren()) do
+		local m = IsValid(c) and c:GetModel() and c:GetModel():lower() or "";
+		if (m == AGP_RING_CAP or m == AGP_RING_POO) then
+			local skin = c:GetSkin();
+			c:SetModel(own and AGP_RING_POO or AGP_RING_CAP);
+			c:SetSkin(skin);
+			if (own) then c:SetBodygroup(1, poo - 2) end
+		end
+	end
+	for _, d in pairs(self.FindDHD and self:FindDHD() or {}) do
+		StarGate.AGPDHDShowPoO(d);
+	end
+end
+
+-- dhd_sg1: the "#" button (models/MarkJaw/dhd_new/buttons/b1.mdl) of a DHD whose gate has one of the new points of origin
+function StarGate.AGPDHDShowPoO(d)
+	if (not IsValid(d) or not d.Chevron or not d.ChevronNumber) then return end
+	local cls = d:GetClass();
+	local g = d.FindGate and d:FindGate();
+	local v = IsValid(g) and g:GetNWInt("AGP_PoO",0) or 0;
+	if (v >= 3 and not g.AGPPoOGlyphs) then v = 0 end
+	local name = AGP_POO_NAME[v];
+	if (cls == "dhd_city") then -- the City DHD with Milky Way glyphs: its centre button
+		if (d.SetAGPPoOCentre) then d:SetAGPPoOCentre(name) end
+		return
+	end
+	local t = AGP_POO_DHD[cls];
+	if (not t) then return end
+	local b = d.Chevron[d.ChevronNumber["#"] or 0];
+	if (not IsValid(b)) then return end
+	local off = name and AGPPoOMat("models/agp/dhd/" .. t[1] .. name .. "_off");
+	if (b.AGPPoOShown == (off or false)) then return end
+	b.AGPPoOShown = off or false;
+	b:SetSubMaterial(t[2], off or "");
+	b:SetSubMaterial(t[3], off and AGPPoOMat("models/agp/dhd/" .. t[1] .. name .. "_on") or "");
+end
+
+-- a DHD can be placed or moved near a gate at any time: check the few Milky Way DHDs now and then
+local AGP_POO_DHD_CLASSES = { "dhd_sg1", "dhd_infinity", "dhd_virgo", "dhd_concept", "dhd_city" }
+timer.Create("AGP_PoODHDs", 2, 0, function()
+	for _, c in ipairs(AGP_POO_DHD_CLASSES) do
+		for _, d in ipairs(ents.FindByClass(c)) do StarGate.AGPDHDShowPoO(d) end
+	end
+end)

@@ -329,7 +329,8 @@ if SERVER then
 		self.WireCtl = {}
 		if (self.CreateWireInputs) then
 			self:CreateWireInputs("Fly", "Forward", "Up", "Turn", "Boost", "Jump", "Jump Target [VECTOR]", "Shield", "Cloak")
-			self:CreateWireOutputs("Flying", "Speed", "Pilot [ENTITY]", "Charging", "Power", "Weapons Power", "Hyperdrive Power", "Engines Power", "Shield", "Shield Strength", "Cloaked", "Hull", "Hull %", "Life Support")
+			self:CreateWireOutputs("Flying", "Speed", "Pilot [ENTITY]", "Charging", "Power", "Weapons Power", "Hyperdrive Power", "Engines Power", "Shield", "Shield Strength", "Cloaked", "Hull", "Hull %", "Life Support",
+				"Contacts", "Attackers", "Nearest [ENTITY]", "Nearest Dist", "Nearest Pos [VECTOR]", "Nearest Height", "Nearest Class [STRING]", "Nearest Type [STRING]", "Nearest Name [STRING]", "Contact List [ARRAY]")
 		end
 	end
 
@@ -847,11 +848,34 @@ if SERVER then
 		return true
 	end
 
+	-- AGP: a point on the hull's skin at f (0 = bow, 1 = stern) and its face there, for the breakup's fireballs.
+	-- Traced from outside toward the ship's long axis, up to 8 directions round it (the golden angle apart, from a0 or
+	-- a random start): a single trace missed the hull at about 3 of 10 places (between the arms, the tapering bow and
+	-- stern) and the fireball then burst in the air beside the ship. Returns pos, normal, found.
+	function ENT:BreakupHullPoint(f, a0)
+		local mins, maxs = self:OBBMins(), self:OBBMaxs()
+		local mid = (mins + maxs) / 2
+		local x = Lerp(f, mins.x, maxs.x)   -- the bow is -X (the hangar side, FrontYaw 180)
+		local axis = self:LocalToWorld(Vector(x, mid.y, mid.z))
+		a0 = a0 or math.Rand(0, math.pi * 2)
+		local first
+		for k = 0, 7 do
+			local a = a0 + k * 2.39996
+			local outside = self:LocalToWorld(Vector(x, mid.y + math.cos(a) * (maxs.y - mins.y), mid.z + math.sin(a) * (maxs.z - mins.z)))
+			first = first or outside
+			local tr = util.TraceLine({ start = outside, endpos = axis, ignoreworld = true, filter = function(e) return e == self end })
+			if (tr.Hit and tr.Entity == self) then return tr.HitPos, tr.HitNormal, true end
+		end
+		local d = (first - axis):GetNormalized()
+		return axis + d * math.min(maxs.y - mins.y, maxs.z - mins.z) * 0.4, d, false
+	end
+
 	function ENT:SelfDestruct()
 		if (self.AGPBlowing) then return end
 		self.AGPBlowing = true
 		self.Destroying = true   -- its own chain of blasts must not start the hull's destruction a second time
 		local pos, r = self:GetPos(), self:BoundingRadius()
+		local scale = self:BlastScale()
 		local it = self.Interior
 		-- the people aboard die IN the last blast, not three seconds before it: until then the ship breaks up around them
 		--
@@ -864,14 +888,33 @@ if SERVER then
 			end
 			return t
 		end
-		-- a chain of blasts across the hull, then one big flash: a 700 m ship does not go with a pop
+		-- the hull bursts open from the bow to the stern, faster and faster, each fireball about a tenth of the ship's
+		-- length, the cracks glowing; then one orange fireball the size of the ship with a shock ring and a flash of 0.3 s
+		-- (effects/agp_hatak_breakup.lua - the Ha'tak's own ending; the naquadah bomb's gate_nuke stays as it is)
+		--
+		local mins, maxs = self:OBBMins(), self:OBBMaxs()
+		local mid = (mins + maxs) / 2
+		local burst = (maxs.x - mins.x) / 16   -- a fireball's radius
+		local everyone = RecipientFilter(); everyone:AddAllPlayers()   -- a 700 m ship burning is seen from far away
+		local function hullPoint(f)   -- a point on the hull's skin at f (0 = bow, 1 = stern) and its face there
+			return self:BreakupHullPoint(f)
+		end
+		local function blast(f, size)
+			local p, n = hullPoint(math.Clamp(f, 0, 1))
+			local fx = EffectData(); fx:SetOrigin(p); fx:SetNormal(n); fx:SetEntity(self); fx:SetFlags(0); fx:SetScale(size)
+			util.Effect("agp_hatak_breakup", fx, true, everyone)
+			return p
+		end
 		util.ScreenShake(pos, 25, 5, 6, r * 4)
-		for k = 0, 23 do
-			timer.Simple(k * 0.12, function()
-				local p = pos + Vector(math.Rand(-1, 1), math.Rand(-1, 1), math.Rand(-0.5, 0.5)) * r * 0.6
-				local fx = EffectData(); fx:SetOrigin(p); fx:SetScale(10); fx:SetMagnitude(10)
-				util.Effect("Explosion", fx, true, true)
-				util.Effect("HelicopterMegaBomb", fx, true, true)
+		local N = 26
+		for k = 0, N - 1 do
+			local f = k / (N - 1)
+			timer.Simple(2.75 * f ^ 0.7, function()
+				if (not IsValid(self)) then return end
+				local p = blast(f + math.Rand(-0.05, 0.05), burst * math.Rand(0.85, 1.15) * (0.85 + f * 0.4))
+				-- behind the front the hull keeps tearing open
+				if (k >= 8 and k % 2 == 1) then blast(math.Rand(0, f), burst * math.Rand(0.6, 0.85)) end
+				if (k % 2 == 0) then sound.Play("ambient/explosions/explode_" .. math.random(1, 9) .. ".wav", p, 140, math.random(75, 95)) end
 				if (k % 3 == 0) then util.BlastDamage(game.GetWorld(), game.GetWorld(), p, 1500, 500) end
 				-- inside: the same break-up around the crew (fire and shaking, no damage yet)
 				if (k % 2 == 0) then
@@ -885,10 +928,6 @@ if SERVER then
 			end)
 		end
 		timer.Simple(2.9, function()
-			for k = 1, 6 do
-				local fx = EffectData(); fx:SetOrigin(pos + VectorRand() * r * 0.2); fx:SetScale(30); fx:SetMagnitude(30)
-				util.Effect("HelicopterMegaBomb", fx, true, true)
-			end
 			-- nobody aboard survives the ship: taken to the matching place in the real hull and killed by the blast there
 			-- (the interior is a copy parked elsewhere - a body left in it fell through the floor when it was removed)
 			for _, c in ipairs(aboard()) do
@@ -896,6 +935,7 @@ if SERVER then
 				c:ScreenFade(SCREENFADE.IN, Color(255, 240, 200, 255), 1.2, 0.3)
 				if (IsValid(self) and IsValid(it)) then c:SetPos(self:LocalToWorld(it:WorldToLocal(c:GetPos()))) end
 				if (c:HasGodMode()) then c:GodDisable() end
+				if (IsValid(self)) then self:Burn(c) end
 				local d = DamageInfo()
 				d:SetDamage(100000); d:SetDamageType(DMG_BLAST)
 				d:SetAttacker(game.GetWorld()); d:SetInflictor(game.GetWorld()); d:SetDamagePosition(pos)
@@ -903,14 +943,18 @@ if SERVER then
 				c:TakeDamageInfo(d)
 				if (c:Alive()) then c:Kill() end
 			end
-			-- the end: a naquadah blast like the pack's naquadah bomb (gate_nuke: flash, fire ball, shock wave, sound)
-			local nuke = ents.Create("gate_nuke")
-			if (IsValid(nuke)) then
-				nuke:Setup(pos, math.Clamp(r / 23 * self:BlastScale(), 40, 600))
-				nuke:Spawn(); nuke:Activate()
+			-- the end: one fireball the size of the ship (bigger with the blast size setting), its shock ring running out to
+			-- where the blast still hurts (DeathHurt)
+			if (IsValid(self)) then
+				local R = r * 0.9 * scale / 1.4
+				local fx = EffectData()
+				fx:SetOrigin(self:LocalToWorld(mid)); fx:SetAngles(self:GetAngles()); fx:SetStart((maxs - mins) / 2)
+				fx:SetScale(R); fx:SetMagnitude(math.Clamp(r * scale * self.DeathHurt / R * 100, 100, 1023)); fx:SetFlags(1)
+				util.Effect("agp_hatak_breakup", fx, true, everyone)
+				util.ScreenShake(pos, 20, 4, 3, r * scale * self.DeathHurt * 1.5)
 			end
 			sound.Play("ambient/explosions/explode_" .. math.random(1, 9) .. ".wav", pos, 150, 70)
-			if (IsValid(self)) then self:DeathBlast(pos, r) end
+			if (IsValid(self)) then self:DeathBlast(pos, r); self:DeathWave(pos, r) end
 			-- other ships around: the blast on their shields and, past those, their hulls (AGP.ShipBlast). At the hull it is
 			-- this ship's own hull; it reaches as far as the blast hurts people.
 			if (IsValid(self) and AGP and AGP.ShipBlast) then
@@ -941,12 +985,70 @@ if SERVER then
 				dmg:SetDamage(d <= kill and 100000 or math.ceil(self.DeathHurtMax * (1 - (d - kill) / (hurt - kill))))
 				dmg:SetDamageType(DMG_BLAST); dmg:SetAttacker(game.GetWorld()); dmg:SetInflictor(game.GetWorld())
 				dmg:SetDamagePosition(pos); dmg:SetDamageForce((e:WorldSpaceCenter() - pos):GetNormalized() * 40000)
+				-- whoever the blast kills is burnt (gate_nuke's charple): inside the kill radius and further out when the hurt
+				-- is more than the health (and armour) left; god mode is spared as before
+				if (not (e:IsPlayer() and e:HasGodMode()) and (d <= kill or dmg:GetDamage() >= e:Health() + (e:IsPlayer() and e:Armor() or 0))) then self:Burn(e) end
 				e:TakeDamageInfo(dmg)
 			else
 				local ph = e:GetPhysicsObject()
 				if (IsValid(ph) and ph:IsMotionEnabled()) then
 					ph:ApplyForceCenter((e:WorldSpaceCenter() - pos):GetNormalized() * ph:GetMass() * 2000 * (1 - d / hurt))
 				end
+			end
+		end
+	end
+
+	-- (after the Ha'tak's own ending replaced gate_nuke) a body burnt black like gate_nuke's: the player model through the
+	-- Entity meta (a player model enforcer on the Player meta kept the normal look); NPCs only with a human skeleton
+	-- (charple is a player model)
+	function ENT:Burn(e)
+		if (not IsValid(e)) then return end
+		if (not e:IsPlayer() and not (e:IsNPC() and e:LookupBone("ValveBiped.Bip01_Pelvis"))) then return end
+		util.PrecacheModel("models/player/charple.mdl")
+		FindMetaTable("Entity").SetModel(e, "models/player/charple.mdl")
+	end
+
+	-- the shock wave after the last blast: it runs out to the hurt radius in 2 s with the ring of
+	-- effects/agp_hatak_breakup.lua, throws loose props outward as it passes them and blows on them for 2 s more; map
+	-- glass in its reach breaks as it arrives. Frozen things stay (nothing is unfrozen or unwelded, unlike gate_nuke); at
+	-- most DeathWaveMax props, the nearest first, so a big build cannot lag the server.
+	ENT.DeathWaveMax = 150
+	ENT.DeathWaveSpeed, ENT.DeathWaveWind = 1800, 900   -- u/s thrown when the wave passes, u/s per second blowing after
+	function ENT:DeathWave(pos, r)
+		local hurt = r * self:BlastScale() * self.DeathHurt
+		local wave = {}
+		for _, e in ipairs(ents.FindInSphere(pos, hurt)) do
+			if (not IsValid(e) or e == self or e.AGPShip == self or e == self.Interior or e:IsPlayer() or e:IsNPC() or e:IsNextBot() or e:IsWorld()) then continue end
+			local ph = e:GetPhysicsObject()
+			if (IsValid(ph) and ph:IsMotionEnabled() and e:GetMoveType() == MOVETYPE_VPHYSICS) then
+				wave[#wave + 1] = { e = e, d = e:WorldSpaceCenter():Distance(pos) }
+			end
+		end
+		table.sort(wave, function(x, y) return x.d < y.d end)
+		for i = #wave, self.DeathWaveMax + 1, -1 do wave[i] = nil end
+		local speed, wind, t0, id = self.DeathWaveSpeed, self.DeathWaveWind, CurTime(), "AGPHatakWave" .. self:EntIndex()
+		timer.Create(id, 0.1, 40, function()
+			local t = CurTime() - t0
+			local front = hurt * math.min(1, t / 2)
+			for _, w in ipairs(wave) do
+				local e = w.e
+				if (not IsValid(e) or w.d > front) then continue end
+				local ph = e:GetPhysicsObject()
+				if (not IsValid(ph) or not ph:IsMotionEnabled()) then continue end
+				local dir = e:WorldSpaceCenter() - pos
+				dir = dir:LengthSqr() > 1 and dir:GetNormalized() or VectorRand():GetNormalized()
+				local fall = 1 - w.d / hurt
+				ph:Wake()
+				if (not w.hit) then w.hit = true; ph:AddVelocity((dir + Vector(0, 0, 0.25)) * speed * (0.3 + fall))
+				elseif (t < 4) then ph:AddVelocity(dir * wind * 0.1 * fall * (1 - t / 4)) end
+			end
+		end)
+		-- map glass: gate_nuke's shatter, here as far as the blast hurts and timed with the wave
+		for _, v in ipairs(ents.FindByClass("func_breakable*")) do
+			local dist = v:WorldSpaceCenter():Distance(pos)
+			if (dist < hurt) then
+				local delay = dist / hurt * 2
+				if (v:GetClass() == "func_breakable_surf") then v:Fire("Shatter", "0.5 0.5 10000", delay) else v:Fire("Break", "", delay) end
 			end
 		end
 	end
@@ -1673,13 +1775,13 @@ if SERVER then
 		return self:FireAt(target:WorldSpaceCenter(), target)
 	end
 
-	function ENT:WeaponsThink()
+	function ENT:WeaponsThink(scan)   -- (scan: this tick's WeaponTargets, when the timer already has it)
 		local mode = self.WeaponMode or 0
 		local tgt = self.WeaponTarget
 		if (IsValid(tgt) and self.WeaponHold and tgt:GetPos():Distance(self:GetPos()) <= self:WeaponRange()) then return self:FireVolley(tgt) end
 		if (mode == 0) then return end
 		local best
-		for _, t in ipairs(self:WeaponTargets()) do
+		for _, t in ipairs(scan or self:WeaponTargets()) do
 			local atk = self.Attackers and self.Attackers[t.ent] and CurTime() - self.Attackers[t.ent] < 30
 			if (atk or (mode == 2 and t.kind ~= "ship")) then best = t.ent break end
 		end
@@ -1688,10 +1790,18 @@ if SERVER then
 
 	util.AddNetworkString("AGP_HatakWeapons")
 	util.AddNetworkString("AGP_HatakWeaponsCmd")
-	-- purpose: 0 open/update the console menu, 1 radar on the pilot's / gunner's screen only
-	function ENT:SendWeapons(ply, purpose)
-		local t = self:WeaponTargets()
+	local function contactName(e, npcs)
+		local npc = npcs[e:GetClass()]
+		return e:IsPlayer() and e:Nick() or (e:IsVehicle() and IsValid(e:GetDriver()) and e:GetDriver():Nick()) or (npc and npc.Name) or e.PrintName or e:GetClass()
+	end
+	-- purpose: 0 open/update the console menu, 1 radar on the pilot's / gunner's screen only, 2 update an open console
+	-- window only (the answer to its refresh / buttons: it never opens a closed one). t: this tick's scan (optional).
+	-- Per target: x / y in the ship's frame (front up), z = height above (+) / below (-) the ship; at the end the ship's
+	-- place and heading (the map behind the radar is turned and moved with them).
+	function ENT:SendWeapons(ply, purpose, t)
+		t = t or self:WeaponTargets()
 		local n = math.min(#t, cv("agp_hatak_radar_max", 60), 255)
+		local fa, sp = self:LocalToWorldAngles(Angle(0, self.FrontYaw, 0)), self:GetPos()
 		net.Start("AGP_HatakWeapons")
 		net.WriteEntity(self)
 		net.WriteUInt(purpose or 0, 2)
@@ -1704,15 +1814,48 @@ if SERVER then
 		local npcs = list.GetForEdit("NPC")   -- list.Get copies the whole list: once per send at most, never per target
 		for i = 1, n do
 			local e = t[i].ent
-			local lp = WorldToLocal(e:GetPos(), Angle(0, 0, 0), self:GetPos(), self:LocalToWorldAngles(Angle(0, self.FrontYaw, 0)))   -- radar: the front (hangar side) up
-			local npc = npcs[e:GetClass()]
-			local name = e:IsPlayer() and e:Nick() or (e:IsVehicle() and IsValid(e:GetDriver()) and e:GetDriver():Nick()) or (npc and npc.Name) or e.PrintName or e:GetClass()
-			net.WriteEntity(e); net.WriteString(name); net.WriteString(t[i].kind)
-			net.WriteFloat(t[i].dist); net.WriteFloat(lp.x); net.WriteFloat(lp.y); net.WriteFloat(lp.z)
+			local ep = e:GetPos()
+			local lp = WorldToLocal(ep, Angle(0, 0, 0), sp, fa)   -- radar: the front (hangar side) up
+			net.WriteEntity(e); net.WriteString(contactName(e, npcs)); net.WriteString(t[i].kind)
+			net.WriteFloat(t[i].dist); net.WriteFloat(lp.x); net.WriteFloat(lp.y); net.WriteFloat(ep.z - sp.z)
 			net.WriteBool((self.Attackers and self.Attackers[e] and CurTime() - self.Attackers[e] < 30) and true or false)
 			net.WriteBool(e:IsPlayer() and self:IsCrew(e))
 		end
+		net.WriteVector(sp); net.WriteFloat(fa.y)
 		net.Send(ply)
+	end
+
+	-- Wire radar outputs: the contacts of the radar screen, nearest first. Height: above (+) / below (-) the ship, in
+	-- units. Contact List: the contacts' entities. Scanned only while something is linked to one of them (or an E2
+	-- wirelink reads the ship), in the weapons timer's tick (twice a second).
+	local RADAR_OUT = { "Contacts", "Attackers", "Nearest", "Nearest Dist", "Nearest Pos", "Nearest Height", "Nearest Class", "Nearest Type", "Nearest Name", "Contact List" }
+	function ENT:RadarWired()
+		local o = self.Outputs
+		if (not o or not WireLib) then return false end
+		if (self.extended) then return true end   -- (Wire sets it when a wirelink to the ship is made)
+		for _, k in ipairs(RADAR_OUT) do
+			local p = o[k]
+			if (p and p.Connected and next(p.Connected)) then return true end
+		end
+		return false
+	end
+	function ENT:RadarWire(t)
+		if (not self.SetWire) then return end
+		local now, atk, ents2 = CurTime(), 0, {}
+		for i, c in ipairs(t) do
+			ents2[i] = c.ent
+			if (self.Attackers and self.Attackers[c.ent] and now - self.Attackers[c.ent] < 30) then atk = atk + 1 end
+		end
+		local c = t[1]
+		local e = c and IsValid(c.ent) and c.ent or nil
+		self:SetWire("Contacts", #t); self:SetWire("Attackers", atk); self:SetWire("Contact List", ents2)
+		self:SetWire("Nearest", e or NULL)
+		self:SetWire("Nearest Dist", e and c.dist or 0)
+		self:SetWire("Nearest Pos", e and e:GetPos() or Vector(0, 0, 0))
+		self:SetWire("Nearest Height", e and (e:GetPos().z - self:GetPos().z) or 0)
+		self:SetWire("Nearest Class", e and e:GetClass() or "")
+		self:SetWire("Nearest Type", e and c.kind or "")
+		self:SetWire("Nearest Name", e and contactName(e, list.GetForEdit("NPC")) or "")
 	end
 
 	-- one timer per ship: modes / keep firing, radar for the pilot and the gunner (twice a second)
@@ -1721,10 +1864,12 @@ if SERVER then
 		if (timer.Exists(id)) then return end
 		timer.Create(id, 0.5, 0, function()
 			if (not IsValid(self)) then timer.Remove(id) return end
-			self:WeaponsThink()
-			local pilot = self:Pilot()
-			if (IsValid(pilot)) then self:SendWeapons(pilot, 1) end
-			if (IsValid(self.Gunner)) then self:SendWeapons(self.Gunner, 1) end
+			local pilot, wired = self:Pilot(), self:RadarWired()
+			local t = ((self.WeaponMode or 0) ~= 0 or IsValid(pilot) or IsValid(self.Gunner) or wired) and self:WeaponTargets() or nil   -- one scan for all
+			self:WeaponsThink(t)
+			if (IsValid(pilot)) then self:SendWeapons(pilot, 1, t) end
+			if (IsValid(self.Gunner)) then self:SendWeapons(self.Gunner, 1, t) end
+			if (wired) then self:RadarWire(t) end
 		end)
 	end
 
@@ -1822,7 +1967,7 @@ if SERVER then
 			elseif (CurTime() > (ply.AGPGunUseFree or 0)) then ship:SetGunner(nil) end
 			return
 		end
-		ship:SendWeapons(ply, 0)
+		ship:SendWeapons(ply, 2)   -- (2: an update for an open window, never opens one: closed once = closed)
 	end)
 
 	-- ===== hijacking with the control crystal (admin setting agp_hatak_hijack = 1) =====
@@ -2225,7 +2370,7 @@ if SERVER then
 	end
 
 	-- engineering console: the power monitor
-	function ENT:SendPower(ply)
+	function ENT:SendPower(ply, refresh)   -- refresh: an update for an open window (never opens a closed one)
 		local function st(s)
 			local c = s.crystal
 			if (not IsValid(c)) then return 0, 0 end
@@ -2253,6 +2398,7 @@ if SERVER then
 			net.WriteFloat(g ~= "spare" and g ~= "core" and self:SystemPower(g) or 0)
 		end
 		net.WriteBool(self:MayCommand(ply))
+		net.WriteBool(refresh and true or false)
 		net.Send(ply)
 	end
 	function ENT:OpenPower(ply)
@@ -2276,7 +2422,7 @@ if SERVER then
 				if (r == "balanced") then ship:CrewSayL("engine", "agp_hkm_c_route_bal", "power balanced", false) else ship:CrewSayL("engine", "agp_hkm_c_route", "power to: %s", false, ("agp_hkm_p_" .. r)) end
 			end
 		end
-		ship:SendPower(ply)
+		ship:SendPower(ply, true)
 	end)
 
 	-- ===== computer core: data crystal racks, ship log, address database, security (alarm, lockdown), self-destruct =====
@@ -2748,7 +2894,7 @@ if SERVER then
 	end
 
 	-- the consoles: one window each, kept up to date while open
-	function ENT:SendComputer(ply, kind)
+	function ENT:SendComputer(ply, kind, refresh)   -- refresh: an update for an open window (never opens a closed one)
 		net.Start("AGP_HatakComputer")
 		net.WriteEntity(self)
 		net.WriteString(kind)
@@ -2798,6 +2944,7 @@ if SERVER then
 			local c = GetConVar("agp_hatak_cloak")
 			net.WriteBool(not c or c:GetBool())
 		end
+		net.WriteBool(refresh and true or false)
 		net.Send(ply)
 	end
 	-- what the gate room's gate dials for that gate: its address, plus its group when the groups differ (as the DHD)
@@ -2844,7 +2991,7 @@ if SERVER then
 		table.sort(t, function(a, b) return a.AGPDoorName < b.AGPDoorName end)
 		return t
 	end
-	function ENT:SendCommand(ply)
+	function ENT:SendCommand(ply, refresh)   -- refresh: an update for an open window (never opens a closed one)
 		self.CommandUsers = self.CommandUsers or {}
 		self.CommandUsers[ply] = CurTime()
 		net.Start("AGP_HatakCommand")
@@ -2861,6 +3008,7 @@ if SERVER then
 		local doors = self:CommandDoors()
 		net.WriteUInt(#doors, 6)
 		for _, d in ipairs(doors) do net.WriteString(d.AGPDoorName); net.WriteBool(d:GetOpened()); net.WriteBool(d:GetLocked()) end
+		net.WriteBool(refresh and true or false)
 		net.Send(ply)
 	end
 	net.Receive("AGP_HatakCommandOpen", function(len, ply)
@@ -2873,7 +3021,7 @@ if SERVER then
 		local crew = ship:MayCommand(ply)
 		if (kind == "power") then ship:OpenPower(ply) return
 		elseif (kind == "self_destruct" or kind == "ship_log" or kind == "database" or kind == "security" or kind == "shields") then ship:OpenComputer(ply, kind) return
-		elseif (kind == "refresh") then ship:SendCommand(ply) return end
+		elseif (kind == "refresh") then ship:SendCommand(ply, true) return end
 		if (not crew) then hkTell(ply, "agp_hkm_t_ship_crew", "The ship does not answer you (crew only).") return end
 		if (kind == "weapons") then ship:OpenWeapons(ply) return
 		elseif (kind == "jump") then ship.NavUsers = ship.NavUsers or {}; ship.NavUsers[ply] = CurTime(); ship:OpenJumpMenu(ply) return
@@ -2891,7 +3039,7 @@ if SERVER then
 			if (not ship:SetAlarm(not ship.Alarm, "agp_hkm_r_raised", ply:Nick())) then hkTell(ply, "agp_hkm_t_no_alarm", "No alarm: the communication crystals are missing.") end
 		elseif (kind == "lockdown") then ship:SetLockdown(not ship.Lockdown)
 		elseif (kind == "lifesupport") then ship.LSOn = (ship.LSOn == false); ship:LifeSupportThink() end
-		timer.Simple(0.3, function() if (IsValid(ship) and IsValid(ply)) then ship:SendCommand(ply) end end)
+		timer.Simple(0.3, function() if (IsValid(ship) and IsValid(ply)) then ship:SendCommand(ply, true) end end)
 	end)
 	net.Receive("AGP_HatakComputerCmd", function(len, ply)
 		local ship = net.ReadEntity()
@@ -2927,7 +3075,7 @@ if SERVER then
 				end
 			end
 		end
-		ship:SendComputer(ply, kind)
+		ship:SendComputer(ply, kind, true)
 	end)
 end
 
@@ -3013,15 +3161,55 @@ if CLIENT then
 		lastV = down
 	end)
 	concommand.Add("agp_hatak_camera", function() mode = mode % MODES + 1 end)   -- same as V, for own key binds
+	-- AGP: every Ha'tak window is the shared ship-menu window (AGP.ShipMenuUI.MakeWindow in
+	-- lua/autorun/agp_destiny_menu.lua): dragged at its top, resized at its edges and corners, place
+	-- and size kept, the keyboard stays with the game (flying, walking; typing only in a text box). Key 1 swaps the
+	-- mouse between the open windows and the ship; they stay open (X or Esc closes them). A refresh's answer never
+	-- opens a closed window again.
+	local HKW = { wins = {}, swapT = 0 }
+	AGP.HatakWindows = HKW   -- (read by the self-test)
+	function HKW.Any()
+		for f in pairs(HKW.wins) do
+			if (not IsValid(f)) then HKW.wins[f] = nil elseif (f:IsVisible()) then return true end
+		end
+		return false
+	end
+	function HKW.MouseOn()
+		for f in pairs(HKW.wins) do if (IsValid(f) and f:IsVisible() and f:IsMouseInputEnabled()) then return true end end
+		return false
+	end
+	function HKW.SwapMouse()
+		local on = not HKW.MouseOn()
+		for f in pairs(HKW.wins) do
+			if (IsValid(f)) then f:SetMouseInputEnabled(on); if (not on) then f:SetKeyboardInputEnabled(false) end end
+		end
+		HKW.swapT = CurTime()
+		surface.PlaySound("buttons/lightswitch2.wav")
+	end
+	-- the server opens a window that is open already (E at its console, key 1): the mouse goes back to it - unless that key 1
+	-- just swapped the mouse to the ship
+	function HKW.Opened(fr)
+		if (IsValid(fr) and CurTime() - HKW.swapT > 1) then fr:SetMouseInputEnabled(true); fr:MoveToFront() end
+	end
 	-- key 1 in a seat (helm or gunner): the master menu, sent to the server (it checks the seat; PlayerButtonDown there too).
-	-- Any seat: the hull may not be sent to a client sitting in the interior, so this does not ask pilotShip()
+	-- Any seat: the hull may not be sent to a client sitting in the interior, so this does not ask pilotShip().
+	-- While a Ha'tak window is open (seated or walking), 1 swaps the mouse between the windows and the game.
 	local last1 = false
 	hook.Add("Think", "AGP.HatakMenuKey", function()
 		local ply = LocalPlayer()
-		if (not IsValid(ply) or not (ply:InVehicle() or IsValid(ply:GetNWEntity("AGPGunShip")))) then last1 = false return end
-		local down = input.IsKeyDown(KEY_1) and not vgui.GetKeyboardFocus() and not gui.IsGameUIVisible() and not vgui.CursorVisible() and not ply:IsTyping()
-		if (down and not last1) then net.Start("AGP_HatakMenuKey"); net.SendToServer() end
+		if (not IsValid(ply)) then return end
+		local open = HKW.Any()
+		if (not open and not (ply:InVehicle() or IsValid(ply:GetNWEntity("AGPGunShip")))) then last1 = false return end
+		local down = input.IsKeyDown(KEY_1) and not IsValid(vgui.GetKeyboardFocus()) and not gui.IsGameUIVisible() and not ply:IsTyping()
+		if (down and not last1) then
+			if (open) then HKW.SwapMouse()
+			elseif (not vgui.CursorVisible()) then net.Start("AGP_HatakMenuKey"); net.SendToServer() end
+		end
 		last1 = down
+	end)
+	-- (weapon slot 1 does nothing while key 1 belongs to an open Ha'tak window)
+	hook.Add("PlayerBindPress", "AGP.HatakMenuKey", function(ply, bind)
+		if (bind == "slot1" and HKW.Any()) then return true end
 	end)
 	hook.Add("PlayerBindPress", "AGP.HatakCameraZoom", function(ply, bind, pressed)
 		if (mode ~= 2 or not pilotShip()) then return end
@@ -3118,18 +3306,113 @@ if CLIENT then
 		end
 	end
 
+	-- ===== the windows: the shared ship-menu window (movable, resizable, playable; see HKW above) =====
+	local function textW(t, font) surface.SetFont(font) return (surface.GetTextSize(t)) end
+	local function wrapLines(t, font, w)
+		surface.SetFont(font)
+		local lines, cur = {}, ""
+		for word in string.gmatch(t or "", "%S+") do
+			local try = (cur == "") and word or (cur .. " " .. word)
+			if (cur ~= "" and surface.GetTextSize(try) > w) then lines[#lines + 1] = cur; cur = word else cur = try end
+		end
+		lines[#lines + 1] = cur
+		return lines
+	end
+	-- a text wrapped to its width; :Place(x, y, w) puts it there and returns its height
+	local function wrapLabel(parent, font, col)
+		local p = vgui.Create("DPanel", parent)
+		p.AGPFont, p.AGPCol, p.AGPText = font, col, ""
+		p:SetMouseInputEnabled(false)
+		p.Paint = function(s2, w)
+			local lh = draw.GetFontHeight(s2.AGPFont) + 1
+			for i, l in ipairs(wrapLines(s2.AGPText, s2.AGPFont, w)) do draw.SimpleText(l, s2.AGPFont, 0, (i - 1) * lh, s2.AGPCol) end
+		end
+		p.Place = function(s2, x, y, w)
+			s2:SetPos(x, y); s2:SetSize(w, #wrapLines(s2.AGPText, s2.AGPFont, w) * (draw.GetFontHeight(s2.AGPFont) + 1) + 2)
+			return s2:GetTall()
+		end
+		return p
+	end
+	-- the decorative glyph line after a title, cut off before xMax (it never runs under the texts on the right)
+	local function glyphText(pnl, txt, x, y, xMax)
+		if (xMax - x < 24) then return end
+		local sx = pnl:LocalToScreen(x, 0)
+		local ex = pnl:LocalToScreen(xMax, 0)
+		render.SetScissorRect(sx, 0, ex, ScrH(), true)
+		draw.SimpleText(txt, "AGPHatakGlyph", x, y, GOLD2)
+		render.SetScissorRect(0, 0, 0, 0, false)
+	end
+	-- "[1] mouse to the ship / to the menu" (only when it fits in the room left for it)
+	local function mouseHint(fr, x, y, room)
+		if (not (AGP.ShipMenuUI and AGP.ShipMenuUI.MakeWindow)) then return end
+		local on = fr:IsMouseInputEnabled()
+		local t = on and AGP.L("agp_dstm_mouse_ship", "[1] mouse to the ship") or AGP.L("agp_dstm_mouse_menu", "[1] mouse to the menu")
+		if (room and textW(t, "AGPHatakSmall") > room) then return end
+		draw.SimpleText(t, "AGPHatakSmall", x, y, on and GOLD2 or Color(150, 230, 150), TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+	end
+	-- a scrolling body: its content (cvs) gets the height it needs; taller than the room, it scrolls
+	local function hkScroll(parent)
+		local sc = vgui.Create("DScrollPanel", parent)
+		local vb = sc:GetVBar()
+		if (vb.SetHideButtons) then vb:SetHideButtons(true) end
+		vb:SetWide(12)
+		vb.Paint = function(_, w, h) draw.RoundedBox(0, 3, 0, w - 6, h, Color(30, 22, 8)) end
+		if (IsValid(vb.btnGrip)) then vb.btnGrip.Paint = function(_, w, h) draw.RoundedBox(2, 2, 0, w - 4, h, GOLD2) end end
+		local cvs = sc:Add("DPanel")
+		cvs.Paint = nil
+		sc.AGPCvs = cvs
+		return sc, cvs
+	end
+	-- place the body and lay its content out: lay(cvs, W, H) places everything for the width W (H: the room) and returns
+	-- the height it needs; more than the room: laid out again one scroll bar narrower
+	local function hkFlow(sc, x, y, w, h, lay)
+		sc:SetPos(x, y); sc:SetSize(w, h)
+		local cvs = sc.AGPCvs
+		local cw = w
+		local need = lay(cvs, cw, h)
+		if (need > h + 1) then cw = w - sc:GetVBar():GetWide() - 2; need = lay(cvs, cw, h) end
+		cvs:SetPos(0, 0); cvs:SetSize(cw, math.max(1, need))
+		sc:InvalidateLayout(true)
+	end
+	-- make fr a Ha'tak window: the shared playable window (without it: the old fixed pop-up). layout(fr) places the content
+	-- for the frame's size (at once and after every resize); fr.AGPThink: the window's own Think
+	local function hkWindow(fr, key, minW, minH, head, layout)
+		local base = vgui.GetControlTable("DFrame")
+		local UI = AGP.ShipMenuUI
+		local shared = UI and UI.MakeWindow
+		fr.Think = function(self2)
+			if (not shared) then base.Think(self2) end
+			if (self2.AGPThink) then self2:AGPThink() end
+			if (input.IsKeyDown(KEY_ESCAPE) and not IsValid(vgui.GetKeyboardFocus())) then self2:Close() end
+		end
+		HKW.wins[fr] = true
+		local close = fr.OnClose
+		fr.OnClose = function(self2) HKW.wins[self2] = nil; if (close) then close(self2) end end
+		if (shared) then
+			UI.MakeWindow(fr, key, math.min(minW, ScrW() - 20), math.min(minH, ScrH() - 20), head, layout)
+		else
+			fr:Center(); fr:MakePopup()
+			layout(fr)
+		end
+		return fr
+	end
+
 	-- hyperspace menu (pilot presses R)
+	local JUMP = {}
 	net.Receive("AGP_HatakJumpMenu", function()
 		local ship = net.ReadEntity()
 		local n = net.ReadUInt(10)
 		local t = {}
 		for i = 1, n do t[i] = { net.ReadString(), net.ReadBool() } end
+		if (IsValid(JUMP.frame)) then JUMP.frame:Close() end   -- (one window: R again lists the targets anew)
 		local fr = vgui.Create("DFrame")
-		fr:SetTitle(AGP.L("agp_ui_hyperspace", "Hyperspace"))
-		fr:SetSize(380, 520); fr:Center(); fr:MakePopup()
+		JUMP.frame = fr
+		local title = AGP.L("agp_ui_hyperspace", "Hyperspace")
+		fr:SetTitle(title)
+		fr:SetSize(380, 520)
 		goauldWindow(fr)
+		fr.PaintOver = function(self2, w) mouseHint(self2, w - 40, 12, w - 40 - textW(title, "AGPHatakText") - 30) end
 		local list = vgui.Create("DListView", fr)
-		list:SetPos(10, 30); list:SetSize(360, 330)
 		list:AddColumn(AGP.L("agp_ui_target", "Target"))
 		goauldList(list)
 		for i, v in ipairs(t) do
@@ -3144,63 +3427,100 @@ if CLIENT then
 		end
 		list.OnRowSelected = function() end
 		local jump = vgui.Create("DButton", fr)
-		jump:SetPos(10, 366); jump:SetSize(360, 30); jump:SetText(AGP.L("agp_ui_jump_target", "Jump to the selected target")); goauldButton(jump)
+		jump:SetText(AGP.L("agp_ui_jump_target", "Jump to the selected target")); goauldButton(jump)
 		jump.DoClick = function()
 			local _, line = list:GetSelectedLine()
 			if (not line or not line.Usable) then return end
 			net.Start("AGP_HatakJumpGo"); net.WriteEntity(ship); net.WriteString("target"); net.WriteUInt(line.Index, 10); net.SendToServer()
 			fr:Close()
 		end
+		local saves, saveW = {}, 0
 		for i = 1, 3 do
 			local b = vgui.Create("DButton", fr)
-			b:SetPos(10 + (i - 1) * 122, 402); b:SetSize(116, 26); b:SetText(AGP.L("agp_ui_save_mark", "Save mark %d here", i)); goauldButton(b)
+			local txt = AGP.L("agp_ui_save_mark", "Save mark %d here", i)
+			b:SetText(txt); goauldButton(b)
+			saveW = math.max(saveW, textW(txt, "AGPHatakText"))
 			b.DoClick = function() net.Start("AGP_HatakJumpGo"); net.WriteEntity(ship); net.WriteString("save"); net.WriteUInt(i, 2); net.SendToServer(); fr:Close() end
+			saves[i] = b
 		end
 		local coord = vgui.Create("DTextEntry", fr)
-		coord:SetPos(10, 440); coord:SetSize(196, 26); coord:SetPlaceholderText("x y z"); goauldEntry(coord)
+		coord:SetPlaceholderText("x y z"); goauldEntry(coord)
 		local cb = vgui.Create("DButton", fr)
-		cb:SetPos(212, 440); cb:SetSize(158, 26)   -- (room for "Springen nach x y z"); cb:SetText(AGP.L("agp_ui_jump_xyz", "Jump to x y z")); goauldButton(cb)
+		local cbTxt = AGP.L("agp_ui_jump_xyz", "Jump to x y z")
+		cb:SetText(cbTxt); goauldButton(cb)
+		local cbW = math.max(158, textW(cbTxt, "AGPHatakText") + 20)   -- (room for "Springen nach x y z")
 		cb.DoClick = function()
 			local x, y, z = (coord:GetValue() or ""):match("(-?[%d%.]+)[%s,;]+(-?[%d%.]+)[%s,;]+(-?[%d%.]+)")
 			if (not x) then return end
 			net.Start("AGP_HatakJumpGo"); net.WriteEntity(ship); net.WriteString("coord"); net.WriteVector(Vector(tonumber(x), tonumber(y), tonumber(z))); net.SendToServer()
 			fr:Close()
 		end
-		local hint = vgui.Create("DLabel", fr)
-		hint:SetPos(10, 474); hint:SetSize(360, 36); hint:SetWrap(true); hint:SetTextColor(GOLD2); hint:SetFont("AGPHatakSmall")
-		hint:SetText(AGP.L("agp_ui_jump_arrive", "The ship arrives above the target. If that space is taken, it looks for free space nearby."))
+		local hint = wrapLabel(fr, "AGPHatakSmall", GOLD2)
+		hint.AGPText = AGP.L("agp_ui_jump_arrive", "The ship arrives above the target. If that space is taken, it looks for free space nearby.")
+		-- from the bottom up: the hint, x y z, the marks, the jump button; the list takes the rest
+		local function layout(self2)
+			local w, h = self2:GetSize()
+			local hy = h - 8 - hint:Place(10, 0, w - 20)
+			hint:SetPos(10, hy)
+			local cy = hy - 6 - 26
+			coord:SetPos(10, cy); coord:SetSize(w - 26 - cbW, 26)
+			cb:SetPos(w - 10 - cbW, cy); cb:SetSize(cbW, 26)
+			local sy = cy - 8 - 26
+			local sw = math.floor((w - 32) / 3)
+			for i, b in ipairs(saves) do b:SetPos(10 + (i - 1) * (sw + 6), sy); b:SetSize(sw, 26) end
+			local jy = sy - 6 - 30
+			jump:SetPos(10, jy); jump:SetSize(w - 20, 30)
+			list:SetPos(10, 30); list:SetSize(w - 20, math.max(40, jy - 36))
+		end
+		local minW = math.max(380, 3 * (saveW + 14) + 32, cbW + 140)
+		hkWindow(fr, "agp_hk_jump", minW, 30 + 100 + 108 + hint:Place(10, 0, minW - 20) + 8, 24, layout)
 	end)
 
+	local RING = {}
 	net.Receive("AGP_HatakRingMenu", function()
 		local panel = net.ReadEntity()
 		local here = net.ReadUInt(4)
 		local n = net.ReadUInt(4)
 		local decks = {}
 		for i = 1, n do decks[i] = { net.ReadString(), net.ReadString() } end
+		if (IsValid(RING.frame)) then RING.frame:Close() end   -- (one window)
 		local fr = vgui.Create("DFrame")
-		fr:SetTitle(AGP.L("agp_ui_rings", "Rings"))
-		fr:SetSize(300, 90 + (n + 2) * 34)
-		fr:Center(); fr:MakePopup()
+		RING.frame = fr
+		local title = AGP.L("agp_ui_rings", "Rings")
+		fr:SetTitle(title)
+		fr:SetSize(300, math.min(ScrH() - 40, 40 + (n + 2) * 34))
 		goauldWindow(fr)
-		local y = 30
+		fr.PaintOver = function(self2, w) mouseHint(self2, w - 40, 12, w - 40 - textW(title, "AGPHatakText") - 30) end
+		local sc, cvs = hkScroll(fr)
+		local btns, maxW = {}, 0
 		local function btn(text, choice, disabled)
-			local b = vgui.Create("DButton", fr)
-			b:SetPos(10, y); b:SetSize(280, 30); b:SetText(text)
+			local b = vgui.Create("DButton", cvs)
+			b:SetText(text)
 			if (disabled) then b:SetEnabled(false) end
 			goauldButton(b)
 			b.DoClick = function()
 				net.Start("AGP_HatakRingGo"); net.WriteEntity(panel); net.WriteInt(choice, 8); net.SendToServer()
 				fr:Close()
 			end
-			y = y + 34
+			btns[#btns + 1] = b
+			maxW = math.max(maxW, textW(text, "AGPHatakText"))
 		end
 		for i, d in ipairs(decks) do
 			btn(d[1] .. (d[2] ~= "" and ("   [" .. d[2] .. "]") or "") .. (i == here and ("   " .. AGP.L("agp_hk_here", "(here)")) or ""), i, i == here)
 		end
 		btn(AGP.L("agp_hk_nearest_ring", "Nearest ring outside the ship"), 0)
 		btn(AGP.L("agp_hk_glyph_pad", "Goa'uld glyph pad"), -1)
+		local function layout(self2)
+			local w, h = self2:GetSize()
+			hkFlow(sc, 10, 30, w - 20, h - 38, function(_, wd)
+				for i, b in ipairs(btns) do b:SetPos(0, (i - 1) * 34); b:SetSize(wd, 30) end
+				return #btns * 34 - 4
+			end)
+		end
+		hkWindow(fr, "agp_hk_rings", math.max(260, maxW + 50), 30 + 2 * 34 + 8, 24, layout)
 	end)
 
+	local W = {}   -- the weapons console / radar state (W.state: the last radar data from the server)
 	local function marker(kind, x, y, s, col)
 		draw.NoTexture(); surface.SetDrawColor(col)
 		if (kind == "player") then surface.DrawPoly({ { x = x, y = y - s }, { x = x + s, y = y }, { x = x, y = y + s }, { x = x - s, y = y } })   -- diamond
@@ -3208,13 +3528,179 @@ if CLIENT then
 		else draw.RoundedBox(s, x - s, y - s, s * 2, s * 2, col) end                                                                           -- circle
 	end
 
-	-- the radar disc: ship in the middle (pyramid, nose up), targets around it
+	-- ===== the map behind the radar: the floor seen from above, turned with the ship ===== A grid of
+	-- brush-only traces straight down (MAPN x MAPN cells over 1.3 x the radar range, from under the ceiling above the
+	-- ship), a few per frame (at most ~0.8 ms), then drawn row by row into a render target - two of them, the old
+	-- picture stays until the new one is done. The disc picks its part by texture coordinates, so turning costs nothing.
+	-- A new scan only after the ship has moved a quarter of the range, a new drawing after it climbed or sank 400 units;
+	-- nothing while no radar is on screen. Colours: ground below (darker the deeper), ground as high as the ship or higher
+	-- (orange: it would hit), walls / outside the map, water; thin gold lines where the floor steps. Space maps: no floor
+	-- (or only sky) - the disc stays black, only the map's walls show.
+	local MAPN, MAPPX = 80, 8
+	local MAP = { rt = {}, mat = {} }
+	AGP.HatakRadarMap = MAP   -- (read by the self-test)
+	local MAPMASK = bit.bor(MASK_SOLID_BRUSHONLY, CONTENTS_WATER, CONTENTS_SLIME)
+	local WETMASK = bit.bor(CONTENTS_WATER, CONTENTS_SLIME)
+	local function mapTarget(k)
+		if (not MAP.rt[k]) then
+			MAP.rt[k] = GetRenderTargetEx("agp_hatak_radarmap" .. k, MAPN * MAPPX, MAPN * MAPPX, RT_SIZE_LITERAL, MATERIAL_RT_DEPTH_NONE, bit.bor(4, 8), 0, IMAGE_FORMAT_RGBA8888)   -- (clamp s / t: no wrap-around at the edge)
+			MAP.mat[k] = CreateMaterial("agp_hatak_radarmap_mat" .. k, "UnlitGeneric", { ["$basetexture"] = MAP.rt[k]:GetName(), ["$vertexcolor"] = 1, ["$vertexalpha"] = 1 })
+		end
+		return MAP.rt[k], MAP.mat[k]
+	end
+	local function mapStart(st, f)
+		local pos = st.pos
+		local up = util.TraceLine({ start = pos, endpos = pos + Vector(0, 0, 32768), mask = MASK_SOLID_BRUSHONLY })
+		local top = up.StartSolid and pos.z or math.min(up.HitPos.z - 8, 16000)
+		MAP.job = { ship = st.ship, c = Vector(pos.x, pos.y, 0), half = st.range * 1.3, top = top, bottom = math.max(pos.z - 32768, -16384),
+			k = 0, h = {}, kind = {}, ms = 0, frames = 0 }
+		if (f) then MAP.job.k, MAP.job.c, MAP.job.half, MAP.job.top, MAP.job.h, MAP.job.kind, MAP.job.ms = MAPN * MAPN, f.c, f.half, f.top, f.h, f.kind, 0 end   -- (only drawn anew)
+	end
+	local trOut, trIn = {}, { mask = MAPMASK }
+	trIn.output = trOut
+	local function mapTrace(j, budget)
+		local n, cell, t0 = MAPN, j.half * 2 / MAPN, SysTime()
+		while (j.k < n * n) do
+			local x, y = j.c.x - j.half + (j.k % n + 0.5) * cell, j.c.y - j.half + (math.floor(j.k / n) + 0.5) * cell
+			trIn.start = Vector(x, y, j.top); trIn.endpos = Vector(x, y, j.bottom)
+			util.TraceLine(trIn)
+			local kd, h = 0, 0   -- 0 nothing (or sky), 1 ground, 2 solid (wall, outside the map), 3 water
+			if (trOut.StartSolid) then kd, h = 2, j.top
+			elseif (trOut.Hit and not trOut.HitSky) then
+				h = trOut.HitPos.z
+				kd = bit.band(trOut.Contents or 0, WETMASK) ~= 0 and 3 or 1
+			end
+			j.k = j.k + 1
+			j.kind[j.k], j.h[j.k] = kd, h
+			if (SysTime() - t0 > budget) then break end
+		end
+		j.ms = j.ms + (SysTime() - t0) * 1000
+	end
+	local function mapColor(j, a)
+		local kd = j.kind[a]
+		if (kd == 0) then return 0, 0, 0 end
+		if (kd == 2) then return 52, 40, 18 end
+		if (kd == 3) then return 16, 38, 60 end
+		local rel = j.h[a] - j.z
+		if (rel > -150) then return 150, 78, 28 end
+		local f = math.floor(math.Clamp(-rel / 8000, 0, 1) * 6) / 6   -- (6 shades: long runs, few rectangles)
+		return math.floor(Lerp(f, 96, 30)), math.floor(Lerp(f, 72, 23)), math.floor(Lerp(f, 28, 9))
+	end
+	local function mapEdge(j, a, b2)
+		local ka, kb = j.kind[a], j.kind[b2]
+		if (ka ~= kb) then return true end
+		return (ka == 1 or ka == 3) and math.abs(j.h[a] - j.h[b2]) > 192
+	end
+	local function mapRow(j, r)
+		local n, px = MAPN, MAPPX
+		local y, base = r * px, r * n
+		local run, cr, cg, cb = 0, mapColor(j, base + 1)
+		for i = 1, n do   -- one rectangle per stretch of the same colour
+			local nr, ng, nb
+			if (i < n) then nr, ng, nb = mapColor(j, base + i + 1) end
+			if (i == n or nr ~= cr or ng ~= cg or nb ~= cb) then
+				if (cr + cg + cb > 0) then surface.SetDrawColor(cr, cg, cb, 255); surface.DrawRect(run * px, y, (i - run) * px, px) end
+				run, cr, cg, cb = i, nr, ng, nb
+			end
+		end
+		surface.SetDrawColor(185, 138, 52, 255)   -- steps: to the right and to the row above (drawn after both are filled)
+		for i = 0, n - 1 do
+			local a = base + i + 1
+			if (i < n - 1 and mapEdge(j, a, a + 1)) then surface.DrawRect((i + 1) * px - 1, y, 2, px) end
+			if (r > 0 and mapEdge(j, a, a - n)) then surface.DrawRect(i * px, y - 1, px, 2) end
+		end
+	end
+	local function mapBake(j, budget)
+		if (not j.slot) then j.slot, j.row = (MAP.front and MAP.front.slot == 1) and 2 or 1, 0 end
+		local rt, mat = mapTarget(j.slot)
+		local t0 = SysTime()
+		render.PushRenderTarget(rt)
+		if (j.row == 0) then render.Clear(0, 0, 0, 255, true, true) end
+		cam.Start2D()
+		while (j.row < MAPN) do
+			mapRow(j, j.row)
+			j.row = j.row + 1
+			if (SysTime() - t0 > budget) then break end
+		end
+		cam.End2D()
+		render.PopRenderTarget()
+		j.ms = j.ms + (SysTime() - t0) * 1000
+		if (j.row < MAPN) then return end
+		local cells = { 0, 0, 0, 0 }
+		for a = 1, MAPN * MAPN do cells[j.kind[a] + 1] = cells[j.kind[a] + 1] + 1 end
+		MAP.front = { slot = j.slot, mat = mat, ship = j.ship, c = j.c, half = j.half, top = j.top, z = j.z, h = j.h, kind = j.kind }
+		MAP.job = nil
+		MAP.builds = (MAP.builds or 0) + 1
+		MAP.last = { ms = j.ms, frames = j.frames, empty = cells[1], ground = cells[2], solid = cells[3], water = cells[4], retraced = not j.redraw }
+	end
+	-- the work, while a radar is on screen (fresh data: the pilot, the gunner or the open console get it)
+	hook.Add("HUDPaint", "AGP.HatakRadarMap", function()
+		local st = W.state
+		if (not st or not st.pos or CurTime() - st.time > 1.5 or not IsValid(st.ship)) then return end
+		local f, j = MAP.front, MAP.job
+		if (j and j.ship ~= st.ship) then MAP.job, j = nil, nil end
+		if (not j) then
+			if (not f or f.ship ~= st.ship or math.abs(f.half - st.range * 1.3) > 1 or (st.pos.x - f.c.x) ^ 2 + (st.pos.y - f.c.y) ^ 2 > (st.range * 0.25) ^ 2) then
+				mapStart(st)
+			elseif (math.abs(st.pos.z - f.z) > 400) then
+				mapStart(st, f); MAP.job.redraw = true
+			else return end
+			j = MAP.job
+		end
+		j.frames = j.frames + 1
+		if (j.k < MAPN * MAPN) then mapTrace(j, 0.0008) return end
+		j.z = j.z or st.pos.z
+		mapBake(j, 0.0008)
+	end)
+	-- the map part under the disc: each rim point is turned into the world (ship's frame -> world) and from there into the
+	-- picture (the same mapping as the contacts: the ship's front up, its left to the left)
+	local mapPoly = {}
+	local function drawMap(st, cx, cy, R)
+		local m = MAP.front
+		if (not m or m.ship ~= st.ship or not st.pos) then return end
+		local yaw = math.rad(st.yaw or 0)
+		local cs, sn, range, size = math.cos(yaw), math.sin(yaw), st.range or 15000, m.half * 2
+		local ox, oy = st.pos.x - m.c.x + m.half, st.pos.y - m.c.y + m.half
+		for k = 1, 48 do
+			local a = (k - 1) / 48 * math.pi * 2
+			local dx, dy = math.cos(a), math.sin(a)
+			local lx, ly = -dy * range, -dx * range
+			local v = mapPoly[k] or {}
+			mapPoly[k] = v
+			v.x, v.y = cx + dx * R, cy + dy * R
+			v.u, v.v = (ox + lx * cs - ly * sn) / size, (oy + lx * sn + ly * cs) / size
+		end
+		surface.SetMaterial(m.mat); surface.SetDrawColor(255, 255, 255, 255)
+		surface.DrawPoly(mapPoly)
+		draw.NoTexture()
+	end
+	-- height of a contact (3D radar): a line up (above the ship) or down (below) with an arrow tip, length by the radar's
+	-- own scale (clamped); the big console radar also writes the height
+	local function heightText(z) return math.abs(z) < 100 and "0" or ((z > 0 and "+" or "-") .. dist(math.abs(z), true)) end
+	local function drawHeight(t, px, py, s, R, range, big, col)
+		local z = t.z or 0
+		if (math.abs(z) < 100) then return end
+		local d = z > 0 and -1 or 1   -- screen up = above
+		local len = math.Clamp(math.abs(z) / range * R, 5, big and 28 or 16)
+		local y0, y1 = py + d * (s + 1), py + d * (s + 1 + len)
+		surface.SetDrawColor(col)
+		surface.DrawLine(px, y0, px, y1)
+		surface.DrawLine(px - 1, y0, px - 1, y1)
+		local w = big and 4 or 3
+		draw.NoTexture()
+		if (d < 0) then surface.DrawPoly({ { x = px, y = y1 - w }, { x = px + w, y = y1 + 1 }, { x = px - w, y = y1 + 1 } })
+		else surface.DrawPoly({ { x = px - w, y = y1 - 1 }, { x = px + w, y = y1 - 1 }, { x = px, y = y1 + w } }) end
+		if (big) then draw.SimpleText(heightText(z), "AGPHatakSmall", px + 6, y1, col, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER) end
+	end
+
+	-- the radar disc: ship in the middle (pyramid, nose up), the map behind, targets around it
 	local function drawRadar(st, cx, cy, R, big)
 		draw.NoTexture()
 		surface.SetDrawColor(0, 0, 0, 230)
 		local disc = {}
 		for k = 0, 47 do local a = k / 48 * math.pi * 2; disc[#disc + 1] = { x = cx + math.cos(a) * R, y = cy + math.sin(a) * R } end
 		surface.DrawPoly(disc)
+		drawMap(st, cx, cy, R)
 		for k = 1, 3 do surface.DrawCircle(cx, cy, R * k / 3, GOLD2.r, GOLD2.g, GOLD2.b, 140) end
 		surface.DrawCircle(cx, cy, R, GOLD.r, GOLD.g, GOLD.b, 255)
 		surface.SetDrawColor(GOLD2.r, GOLD2.g, GOLD2.b, 90)
@@ -3239,6 +3725,7 @@ if CLIENT then
 			local px, py = cx - t.y / range * R, cy - t.x / range * R   -- ship's +X up, +Y left
 			local col = t.crew and KIND.crew or KIND[t.kind] or GOLD
 			if (t.atk and (CurTime() * 4) % 2 < 1) then col = Color(255, 255, 255) end
+			drawHeight(t, px, py, big and 5 or 3, R, range, big, col)
 			marker(t.kind, px, py, big and 5 or 3, col)
 			if (t.ent == st.target) then   -- target brackets
 				surface.SetDrawColor(255, 255, 255)
@@ -3251,7 +3738,6 @@ if CLIENT then
 		end
 	end
 
-	local W = {}
 	local function cmd(c, fn)
 		if (not W.state or not IsValid(W.state.ship)) then return end
 		net.Start("AGP_HatakWeaponsCmd"); net.WriteEntity(W.state.ship); net.WriteString(c)
@@ -3265,33 +3751,39 @@ if CLIENT then
 			s.list[i] = { ent = net.ReadEntity(), name = net.ReadString(), kind = net.ReadString(), dist = net.ReadFloat(),
 				x = net.ReadFloat(), y = net.ReadFloat(), z = net.ReadFloat(), atk = net.ReadBool(), crew = net.ReadBool() }
 		end
+		s.pos, s.yaw = net.ReadVector(), net.ReadFloat()
 		W.state = s
 		if (s.purpose == 1) then return end   -- radar on the pilot's / gunner's screen only
-		if (IsValid(W.frame)) then W.frame:Refresh() return end
+		if (IsValid(W.frame)) then W.frame:Refresh(); if (s.purpose == 0) then HKW.Opened(W.frame) end return end
+		if (s.purpose == 2) then return end   -- (the answer to a closed window's last refresh: closed stays closed)
 		local fr = vgui.Create("DFrame")
 		W.frame = fr
-		fr:SetTitle(""); fr:SetSize(760, 500); fr:Center(); fr:MakePopup(); fr:ShowCloseButton(false)
-		fr.Paint = function(_, w, h)
+		fr:SetTitle(""); fr:SetSize(760, 500); fr:ShowCloseButton(false)
+		fr.Paint = function(self2, w, h)
 			plate(0, 0, w, h, 22, DARK, GOLD)
 			plate(6, 6, w - 12, h - 12, 18, Color(0, 0, 0, 0), GOLD2)
-			local tw = draw.SimpleText(AGP.L("agp_hk_weapons", "WEAPONS"), "AGPHatakTitle", 30, 14, GOLD)   -- (the glyphs after the title, however long it is in the player's language)
-			draw.SimpleText(AGP.L("agp_hk_staff_cannons", "STAFF CANNONS"), "AGPHatakGlyph", math.max(160, 30 + tw + 24), 20, GOLD2)
+			local tw = draw.SimpleText(AGP.L("agp_hk_weapons", "WEAPONS"), "AGPHatakTitle", 30, 14, GOLD)
 			local st = W.state
+			local rw, gw = 0, 0
 			if (st) then
-				draw.SimpleText(st.cool > 0 and AGP.L("agp_hk_charging", "CHARGING") or AGP.L("agp_hk_ready", "READY"), "AGPHatakText", w - 70, 18, st.cool > 0 and Color(255, 140, 60) or Color(120, 230, 120), TEXT_ALIGN_RIGHT)
-				draw.SimpleText(AGP.L("agp_hk_range", "range %s", dist(st.range)), "AGPHatakSmall", 30, h - 26, GOLD2)
+				rw = draw.SimpleText(st.cool > 0 and AGP.L("agp_hk_charging", "CHARGING") or AGP.L("agp_hk_ready", "READY"), "AGPHatakText", w - 70, 18, st.cool > 0 and Color(255, 140, 60) or Color(120, 230, 120), TEXT_ALIGN_RIGHT)
+				gw = draw.SimpleText(AGP.L("agp_hk_range", "range %s", dist(st.range)), "AGPHatakSmall", 30, h - 26, GOLD2)
 			end
+			-- (the glyphs after the title, however long it is in the player's language, cut off before READY)
+			glyphText(self2, AGP.L("agp_hk_staff_cannons", "STAFF CANNONS"), math.max(160, 30 + tw + 24), 20, w - 86 - rw)
+			mouseHint(self2, w - 30, h - 19, w - 80 - gw)
 		end
 		local close = vgui.Create("DButton", fr)
-		close:SetPos(fr:GetWide() - 50, 12); close:SetSize(30, 24); close:SetText("")
+		close:SetSize(30, 24); close:SetText("")
 		close.Paint = function(_, w, h) plate(0, 0, w, h, 6, Color(40, 30, 12), GOLD); draw.SimpleText("X", "AGPHatakText", w / 2, h / 2, GOLD, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER) end
 		close.DoClick = function() fr:Close() end
-		local radar = vgui.Create("DPanel", fr)
-		radar:SetPos(20, 52); radar:SetSize(410, 410)
+		local sc, cvs = hkScroll(fr)
+		local radar = vgui.Create("DPanel", cvs)
 		radar.Paint = function(_, w, h) if (W.state) then drawRadar(W.state, w / 2, h / 2, w / 2 - 26, true) end end
-		local list = vgui.Create("DListView", fr)
-		list:SetPos(446, 56); list:SetSize(292, 232); list:SetMultiSelect(false); list:SetHeaderHeight(20)
-		list:AddColumn(AGP.L("agp_ui_target", "Target")); list:AddColumn(AGP.L("agp_hk_type", "Type")):SetFixedWidth(52); list:AddColumn(unitName()):SetFixedWidth(58)
+		local list = vgui.Create("DListView", cvs)
+		list:SetMultiSelect(false); list:SetHeaderHeight(20)
+		list:AddColumn(AGP.L("agp_ui_target", "Target")); list:AddColumn(AGP.L("agp_hk_type", "Type")):SetFixedWidth(50); list:AddColumn(unitName()):SetFixedWidth(52)
+		list:AddColumn(AGP.L("agp_hk_height", "Height")):SetFixedWidth(62)
 		list.Paint = function(_, w, h) draw.RoundedBox(0, 0, 0, w, h, Color(0, 0, 0)); surface.SetDrawColor(GOLD2); surface.DrawOutlinedRect(0, 0, w, h, 1) end
 		for _, c in ipairs(list.Columns) do
 			c.Header:SetTextColor(GOLD)
@@ -3301,9 +3793,9 @@ if CLIENT then
 			if (fr.Filling) then return end
 			cmd("target", function() net.WriteEntity(line.Ent) end)
 		end
-		local function button(txt, x, y, w, fn)
-			local b = vgui.Create("DButton", fr)
-			b:SetPos(x, y); b:SetSize(w, 30); b:SetText(""); b.Label = txt
+		local function button(txt, fn)
+			local b = vgui.Create("DButton", cvs)
+			b:SetSize(94, 30); b:SetText(""); b.Label = txt
 			b.Paint = function(self2, bw, bh)
 				local on = self2.On and self2:On()
 				plate(0, 0, bw, bh, 7, on and Color(130, 95, 30) or (self2:IsHovered() and Color(60, 45, 18) or Color(32, 25, 10)), GOLD)
@@ -3312,24 +3804,58 @@ if CLIENT then
 			b.DoClick = fn
 			return b
 		end
+		local modes = {}
 		for m, name in pairs({ [0] = AGP.L("agp_hk_mode_off", "OFF"), AGP.L("agp_hk_mode_defend", "DEFEND"), AGP.L("agp_hk_mode_auto", "AUTO") }) do
-			local b = button(name, 446 + m * 99, 298, 94, function() cmd("mode", function() net.WriteUInt(m, 2) end) end)
+			local b = button(name, function() cmd("mode", function() net.WriteUInt(m, 2) end) end)
 			b.On = function() return W.state and W.state.mode == m end
+			modes[m] = b
 		end
-		local fire = button(AGP.L("agp_hk_fire", "FIRE"), 446, 336, 144, function() cmd("fire") end)
+		local fire = button(AGP.L("agp_hk_fire", "FIRE"), function() cmd("fire") end)
 		fire.On = function() return W.state and W.state.cool > 0 end
-		local hold = button(AGP.L("agp_hk_keep_firing", "KEEP FIRING"), 594, 336, 144, function() cmd("hold", function() net.WriteBool(not W.state.hold) end) end)
+		local hold = button(AGP.L("agp_hk_keep_firing", "KEEP FIRING"), function() cmd("hold", function() net.WriteBool(not W.state.hold) end) end)
 		hold.On = function() return W.state and W.state.hold end
-		button(AGP.L("agp_hk_manual", "MANUAL (GUNNER)"), 446, 374, 292, function() cmd("manual"); fr:Close() end)
-		local info = vgui.Create("DLabel", fr)
-		info:SetPos(446, 412); info:SetSize(292, 70); info:SetWrap(true); info:SetTextColor(GOLD2); info:SetFont("AGPHatakSmall")
-		info:SetText(AGP.L("agp_ui_radar_legend", "Diamond: players, circle: NPCs, triangle: ships. Green: crew, blinking: shot at us. %s fires only at attackers, %s also at NPCs and strangers.", AGP.L("agp_hk_mode_defend", "DEFEND"), AGP.L("agp_hk_mode_auto", "AUTO")))
+		local manual = button(AGP.L("agp_hk_manual", "MANUAL (GUNNER)"), function() cmd("manual"); fr:Close() end)
+		local info = wrapLabel(cvs, "AGPHatakSmall", GOLD2)
+		info.AGPText = AGP.L("agp_ui_radar_legend", "Diamond: players, circle: NPCs, triangle: ships. Green: crew, blinking: shot at us. %s fires only at attackers, %s also at NPCs and strangers.", AGP.L("agp_hk_mode_defend", "DEFEND"), AGP.L("agp_hk_mode_auto", "AUTO"))
+		-- the buttons and the legend of the right column (or under the radar), from y down; returns the height used
+		local function controls(x, y, rw)
+			local bw = math.floor((rw - 10) / 3)
+			for m, b in pairs(modes) do b:SetPos(x + m * (bw + 5), y); b:SetSize(bw, 30) end
+			local hw = math.floor((rw - 4) / 2)
+			fire:SetPos(x, y + 38); fire:SetSize(hw, 30)
+			hold:SetPos(x + rw - hw, y + 38); hold:SetSize(hw, 30)
+			manual:SetPos(x, y + 76); manual:SetSize(rw, 30)
+			return 114 + info:Place(x, y + 114, rw)
+		end
+		-- wide: the radar left, the list and the buttons right; narrow: one column under each other (it scrolls)
+		local function lay(_, wd, hh)
+			if (wd >= 560) then
+				local rw = math.Clamp(math.floor(wd * 0.42), 292, 420)
+				local cx = wd - rw
+				local ctrlH = controls(cx, 0, rw)
+				local lh = math.max(100, hh - 14 - ctrlH)
+				list:SetPos(cx, 4); list:SetSize(rw, lh)
+				controls(cx, 4 + lh + 10, rw)
+				local side = math.max(200, math.min(cx - 16, hh))
+				radar:SetPos(0, 0); radar:SetSize(side, side)
+				return math.max(side, 4 + lh + 10 + ctrlH)
+			end
+			local side = math.min(wd, 380)
+			radar:SetPos(math.floor((wd - side) / 2), 0); radar:SetSize(side, side)
+			list:SetPos(0, side + 10); list:SetSize(wd, 150)
+			return side + 170 + controls(0, side + 170, wd)
+		end
+		local function layout(self2)
+			local w, h = self2:GetSize()
+			close:SetPos(w - 50, 12)
+			hkFlow(sc, 20, 52, w - 40, h - 86, lay)
+		end
 		function fr:Refresh()
 			local st = W.state
 			self.Filling = true
 			list:Clear()
 			for _, t in ipairs(st.list) do
-				local line = list:AddLine(t.name, t.kind, dist(t.dist, true))
+				local line = list:AddLine(t.name, t.kind, dist(t.dist, true), heightText(t.z or 0))
 				line.Ent = t.ent
 				local col = t.crew and KIND.crew or KIND[t.kind] or GOLD
 				for _, c in ipairs(line.Columns) do c:SetTextColor(col) end   -- own colours: some skins draw list text white
@@ -3342,6 +3868,7 @@ if CLIENT then
 			self.Filling = nil
 		end
 		fr:Refresh()
+		hkWindow(fr, "agp_hk_weapons", 440, 380, 46, layout)
 		timer.Create("AGP_HatakWeaponsRefresh", 1, 0, function()
 			if (not IsValid(fr)) then timer.Remove("AGP_HatakWeaponsRefresh") return end
 			cmd("refresh")
@@ -3434,20 +3961,43 @@ if CLIENT then
 			s.g[gr[1]] = { slots = slots, power = net.ReadFloat() }
 		end
 		s.crew = net.ReadBool()
+		local refresh = net.ReadBool()
+		if (refresh and not IsValid(PW.frame)) then return end   -- (the answer to a closed window's last refresh: closed stays closed)
 		PW.state = s
-		if (IsValid(PW.frame)) then return end
+		if (IsValid(PW.frame)) then if (not refresh) then HKW.Opened(PW.frame) end return end
 		local fr = vgui.Create("DFrame")
 		PW.frame = fr
-		fr:SetTitle(""); fr:SetSize(640, 540); fr:Center(); fr:MakePopup(); fr:ShowCloseButton(false)
-		fr.Paint = function(_, w, h)
+		fr:SetTitle(""); fr:SetSize(640, 560); fr:ShowCloseButton(false)
+		fr.Paint = function(self2, w, h)
 			plate(0, 0, w, h, 22, DARK, GOLD)
 			plate(6, 6, w - 12, h - 12, 18, Color(0, 0, 0, 0), GOLD2)
 			local tw = draw.SimpleText(AGP.L("agp_hk_engineering", "ENGINEERING"), "AGPHatakTitle", 30, 14, GOLD)   -- (the glyphs after the title, however long it is in the player's language)
-			draw.SimpleText(AGP.L("agp_hk_power", "POWER"), "AGPHatakGlyph", math.max(210, 30 + tw + 24), 20, GOLD2)
+			glyphText(self2, AGP.L("agp_hk_power", "POWER"), math.max(210, 30 + tw + 24), 20, w - 70)
+			mouseHint(self2, w - 30, h - 19, w - 60)
+		end
+		local close = vgui.Create("DButton", fr)
+		close:SetSize(30, 24); close:SetText("")
+		close.Paint = function(_, w, h) plate(0, 0, w, h, 6, Color(40, 30, 12), GOLD); draw.SimpleText("X", "AGPHatakText", w / 2, h / 2, GOLD, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER) end
+		close.DoClick = function() fr:Close() end
+		local sc, cvs = hkScroll(fr)
+		-- the hub's texts (generators, fourth arm, hull), wrapped to the hub column
+		local function hubTexts(st)
+			local armTxt = ({ [0] = AGP.L("agp_hk_arm_free", "free (a ZPM or one more crystal)"), AGP.L("agp_hk_arm_crystal", "crystal (+15 %)"), AGP.L("agp_hk_arm_burnt", "burnt crystal"), AGP.L("agp_hk_arm_zpm", "ZPM %d %% - power 130 %%", math.Round(st.zpm)) })[st.arm]
+			return { { AGP.L("agp_hk_generators", "Naquadah generators: %d of %d running (+%d %%)", st.genOn, st.genAll, st.genOn * 15), "AGPHatakSmall", GOLD2 },
+				{ AGP.L("agp_hk_fourth_arm", "Fourth arm: %s", armTxt), "AGPHatakSmall", st.arm == 3 and Color(120, 200, 255) or GOLD2 },
+				{ AGP.L("agp_hk_hull", "HULL %d %%", math.ceil(st.hull * 100)), "AGPHatakText", powerCol(st.hull < 0.25 and 0 or (st.hull < 0.6 and 0.5 or 1)), 10 } }
+		end
+		local function hubTextsH(st, w)
+			local h = 0
+			for _, t in ipairs(hubTexts(st)) do h = h + (t[4] or 0) + #wrapLines(t[1], t[2], w) * (draw.GetFontHeight(t[2]) + 1) + 3 end
+			return h
+		end
+		local LY = {}   -- where the drawn parts go (set by lay)
+		cvs.Paint = function()
 			local st = PW.state
 			if (not st) then return end
 			-- the hub: core power ring with its 3 crystals, generators below
-			local cx, cy, R = 130, 170, 70
+			local cx, cy, R = LY.hx, LY.hy, 70
 			surface.DrawCircle(cx, cy, R + 8, GOLD2.r, GOLD2.g, GOLD2.b, 255)
 			local f = math.Clamp(st.core, 0, 1)
 			for k = 0, math.floor(f * 60) do
@@ -3463,48 +4013,72 @@ if CLIENT then
 				local a = (i - 1) / math.max(#core, 1) * math.pi * 2 - math.pi / 2
 				crystalIcon(cx + math.cos(a) * (R + 30), cy + math.sin(a) * (R + 30), sl[1], sl[2])
 			end
-			draw.SimpleText(AGP.L("agp_hk_generators", "Naquadah generators: %d of %d running (+%d %%)", st.genOn, st.genAll, st.genOn * 15), "AGPHatakSmall", 30, 290, GOLD2)
-			local armTxt = ({ [0] = AGP.L("agp_hk_arm_free", "free (a ZPM or one more crystal)"), AGP.L("agp_hk_arm_crystal", "crystal (+15 %)"), AGP.L("agp_hk_arm_burnt", "burnt crystal"), AGP.L("agp_hk_arm_zpm", "ZPM %d %% - power 130 %%", math.Round(st.zpm)) })[st.arm]
-			draw.SimpleText(AGP.L("agp_hk_fourth_arm", "Fourth arm: %s", armTxt), "AGPHatakSmall", 30, 308, st.arm == 3 and Color(120, 200, 255) or GOLD2)
-			draw.SimpleText(AGP.L("agp_hk_hull", "HULL %d %%", math.ceil(st.hull * 100)), "AGPHatakText", 30, 336, powerCol(st.hull < 0.25 and 0 or (st.hull < 0.6 and 0.5 or 1)))
+			local y = LY.ty
+			for _, t in ipairs(hubTexts(st)) do
+				y = y + (t[4] or 0)
+				for _, l in ipairs(wrapLines(t[1], t[2], LY.tw)) do draw.SimpleText(l, t[2], LY.tx, y, t[3]); y = y + draw.GetFontHeight(t[2]) + 1 end
+				y = y + 3
+			end
 			-- systems: crystals, power bar
-			local y = 64
+			local x0, bx, bw = LY.sx, LY.sx + 110, LY.bw
+			y = LY.sy
 			for _, gr in ipairs(GROUPS) do
 				if (gr[1] ~= "core") then
 					local g = st.g[gr[1]]
-					draw.SimpleText(gr[2], "AGPHatakText", 290, y, GOLD)
-					for i, sl in ipairs(g.slots) do crystalIcon(300 + (i - 1) * 26, y + 38, sl[1], sl[2]) end
+					draw.SimpleText(gr[2], "AGPHatakText", x0, y, GOLD)
+					for i, sl in ipairs(g.slots) do crystalIcon(x0 + 10 + (i - 1) * 26, y + 38, sl[1], sl[2]) end
 					if (gr[1] ~= "spare") then
 						local p = g.power
-						draw.RoundedBox(2, 400, y + 30, 160, 14, Color(40, 30, 12))
-						draw.RoundedBox(2, 400, y + 30, 160 * math.Clamp(p / 1.3, 0, 1), 14, powerCol(p))
-						surface.SetDrawColor(GOLD2); surface.DrawLine(400 + 160 / 1.3, y + 26, 400 + 160 / 1.3, y + 48)   -- 100 % mark
-						draw.SimpleText(p <= 0 and AGP.L("agp_hk_offline", "OFFLINE") or (math.Round(p * 100) .. " %"), "AGPHatakText", 570, y + 37, powerCol(p), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+						draw.RoundedBox(2, bx, y + 30, bw, 14, Color(40, 30, 12))
+						draw.RoundedBox(2, bx, y + 30, bw * math.Clamp(p / 1.3, 0, 1), 14, powerCol(p))
+						surface.SetDrawColor(GOLD2); surface.DrawLine(bx + bw / 1.3, y + 26, bx + bw / 1.3, y + 48)   -- 100 % mark
+						draw.SimpleText(p <= 0 and AGP.L("agp_hk_offline", "OFFLINE") or (math.Round(p * 100) .. " %"), "AGPHatakText", bx + bw + 10, y + 37, powerCol(p), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 					else
-						draw.SimpleText(AGP.L("agp_hk_recharge_here", "burnt crystals recharge here"), "AGPHatakSmall", 420, y + 37, GOLD2, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+						draw.SimpleText(AGP.L("agp_hk_recharge_here", "burnt crystals recharge here"), "AGPHatakSmall", x0 + 130, y + 37, GOLD2, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 					end
 					y = y + 72
 				end
 			end
 		end
-		local close = vgui.Create("DButton", fr)
-		close:SetPos(fr:GetWide() - 50, 12); close:SetSize(30, 24); close:SetText("")
-		close.Paint = function(_, w, h) plate(0, 0, w, h, 6, Color(40, 30, 12), GOLD); draw.SimpleText("X", "AGPHatakText", w / 2, h / 2, GOLD, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER) end
-		close.DoClick = function() fr:Close() end
 		local routes = { { "balanced", AGP.L("agp_hk_balanced", "BALANCED") }, { "weapons", AGP.L("agp_hk_weapons", "WEAPONS") }, { "hyperdrive", AGP.L("agp_hk_hyperdrive", "HYPERDRIVE") }, { "engines", AGP.L("agp_hk_engines", "ENGINES") }, { "shields", AGP.L("agp_hk_shields", "SHIELDS") } }
+		local rbtns, rw0 = {}, 90
 		for i, r in ipairs(routes) do
-			local b = vgui.Create("DButton", fr)
-			b:SetPos(30 + (i - 1) * 117, 444); b:SetSize(112, 30); b:SetText("")
+			local b = vgui.Create("DButton", cvs)
+			b:SetText("")
 			b.Paint = function(self2, bw, bh)
 				local on = PW.state and PW.state.route == r[1]
 				plate(0, 0, bw, bh, 7, on and Color(130, 95, 30) or (self2:IsHovered() and Color(60, 45, 18) or Color(32, 25, 10)), GOLD)
 				draw.SimpleText(r[2], "AGPHatakText", bw / 2, bh / 2, on and Color(255, 235, 180) or GOLD, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 			end
 			b.DoClick = function() powerCmd("route", function() net.WriteString(r[1]) end) end
+			b.Label = r[2]
+			rbtns[i] = b
+			rw0 = math.max(rw0, textW(r[2], "AGPHatakText") + 16)
 		end
-		local info = vgui.Create("DLabel", fr)
-		info:SetPos(30, 480); info:SetSize(580, 50); info:SetWrap(true); info:SetTextColor(GOLD2); info:SetFont("AGPHatakSmall")
-		info:SetText(AGP.L("agp_ui_power_route", "Route power: the chosen system gets 130 %, the others 85 %. E on a crystal pulls it, E at a free slot puts it in. Hits on the hull burn crystals out - swap them for spares."))
+		local info = wrapLabel(cvs, "AGPHatakSmall", GOLD2)
+		info.AGPText = AGP.L("agp_ui_power_route", "Route power: the chosen system gets 130 %, the others 85 %. E on a crystal pulls it, E at a free slot puts it in. Hits on the hull burn crystals out - swap them for spares.")
+		-- wide: the hub left, the systems right; narrow: the systems under the hub. Then the route buttons (as many in a row
+		-- as fit) and the help line
+		local function lay(_, wd)
+			local two = wd >= 580
+			LY.hx, LY.hy = 110, 122
+			LY.tx, LY.ty, LY.tw = 10, 242, two and 250 or (wd - 20)
+			local leftH = LY.ty + hubTextsH(PW.state, LY.tw) + 6
+			if (two) then LY.sx, LY.sy = 270, 16 else LY.sx, LY.sy = 10, leftH + 10 end
+			LY.bw = math.max(80, wd - LY.sx - 170)
+			local y = math.max(two and leftH or 0, LY.sy + 4 * 72 + 52) + 16
+			local per = math.Clamp(math.floor((wd + 5) / (rw0 + 5)), 1, #rbtns)
+			local bw = math.floor((wd - (per - 1) * 5) / per)
+			for i, b in ipairs(rbtns) do b:SetPos(((i - 1) % per) * (bw + 5), y + math.floor((i - 1) / per) * 36); b:SetSize(bw, 30) end
+			y = y + math.ceil(#rbtns / per) * 36
+			return y + info:Place(10, y, wd - 20) + 4
+		end
+		local function layout(self2)
+			local w, h = self2:GetSize()
+			close:SetPos(w - 50, 12)
+			hkFlow(sc, 20, 48, w - 40, h - 82, lay)
+		end
+		hkWindow(fr, "agp_hk_power", 420, 320, 46, layout)
 		timer.Create("AGP_HatakPowerRefresh", 1, 0, function()
 			if (not IsValid(fr)) then timer.Remove("AGP_HatakPowerRefresh") return end
 			powerCmd("refresh")
@@ -3521,7 +4095,7 @@ if CLIENT then
 	end
 	local function compButton(parent, txt, x, y, w, fn, on)
 		local b = vgui.Create("DButton", parent)
-		b:SetPos(x, y); b:SetSize(w, 30); b:SetText("")
+		b:SetPos(x, y); b:SetSize(w, 30); b:SetText(""); b.Label = txt   -- (Label: read by the self-test)
 		b.Paint = function(self2, bw, bh)
 			local lit = on and on()
 			plate(0, 0, bw, bh, 7, lit and Color(130, 95, 30) or (self2:IsHovered() and Color(60, 45, 18) or Color(32, 25, 10)), GOLD)
@@ -3577,25 +4151,43 @@ if CLIENT then
 			s.on, s.up, s.strength, s.power = net.ReadBool(), net.ReadBool(), net.ReadFloat(), net.ReadFloat()
 			s.auto, s.cloaked, s.cloakAllowed = net.ReadBool(), net.ReadBool(), net.ReadBool()
 		end
+		local refresh = net.ReadBool()
 		local old = CC.state
+		if (IsValid(CC.frame) and old and old.kind == s.kind) then
+			CC.state = s
+			if (CC.frame.Refresh) then CC.frame:Refresh() end
+			if (not refresh) then HKW.Opened(CC.frame) end
+			return
+		end
+		if (refresh) then return end   -- (the answer to a closed window's last refresh: closed stays closed)
 		CC.state = s
-		if (IsValid(CC.frame) and old and old.kind == s.kind) then if (CC.frame.Refresh) then CC.frame:Refresh() end return end
-		if (IsValid(CC.frame)) then CC.frame:Remove() end
+		if (IsValid(CC.frame)) then CC.frame:Close() end
 		local T = TITLES[s.kind]
 		local fr = vgui.Create("DFrame")
 		CC.frame = fr
-		fr:SetTitle(""); fr:SetSize(T[2], T[3]); fr:Center(); fr:MakePopup(); fr:ShowCloseButton(false)
-		fr.Paint = function(_, w, h)
+		fr:SetTitle(""); fr:SetSize(T[2], T[3]); fr:ShowCloseButton(false)
+		local glyphs = AGP.L("agp_hk_computer_core", "COMPUTER CORE")
+		fr.Paint = function(self2, w, h)
 			plate(0, 0, w, h, 22, DARK, GOLD)
 			plate(6, 6, w - 12, h - 12, 18, Color(0, 0, 0, 0), GOLD2)
-			draw.SimpleText(T[1], "AGPHatakTitle", 30, 14, GOLD)
-			draw.SimpleText(AGP.L("agp_hk_computer_core", "COMPUTER CORE"), "AGPHatakGlyph", w - 70, 20, GOLD2, TEXT_ALIGN_RIGHT)
-			if (not CC.state.crew) then draw.SimpleText(AGP.L("agp_hk_read_only", "read only - crew commands this console"), "AGPHatakSmall", 30, h - 26, Color(235, 120, 80)) end
+			local tw = draw.SimpleText(T[1], "AGPHatakTitle", 30, 14, GOLD)
+			surface.SetFont("AGPHatakGlyph")
+			glyphText(self2, glyphs, math.max(30 + tw + 24, w - 70 - surface.GetTextSize(glyphs)), 20, w - 70)
+			local ro = 0
+			if (not CC.state.crew) then ro = draw.SimpleText(AGP.L("agp_hk_read_only", "read only - crew commands this console"), "AGPHatakSmall", 30, h - 26, Color(235, 120, 80)) end
+			mouseHint(self2, w - 30, h - 19, w - 80 - ro)
 		end
-		compButton(fr, "X", fr:GetWide() - 50, 12, 30, function() fr:Close() end)
-		local W, H = T[2], T[3]
+		local xb = compButton(fr, "X", fr:GetWide() - 50, 12, 30, function() fr:Close() end)
+		local sc, cvs = hkScroll(fr)
+		local lay   -- lay(cvs, W, H): places the content, returns its height
+		local LY = {}
 		if (s.kind == "ship_log") then
-			local list = compList(fr, 20, 52, W - 40, H - 100, { { AGP.L("agp_hk_time", "Time"), 70 }, { AGP.L("agp_hk_event", "Event") } })
+			local list = compList(cvs, 0, 4, 100, 100, { { AGP.L("agp_hk_time", "Time"), 70 }, { AGP.L("agp_hk_event", "Event") } })
+			lay = function(_, wd, hh)
+				local lh = math.max(120, hh - 4)
+				list:SetPos(0, 4); list:SetSize(wd, lh)
+				return 4 + lh
+			end
 			function fr:Refresh()
 				list:Clear()
 				for _, l in ipairs(CC.state.log) do
@@ -3605,15 +4197,21 @@ if CLIENT then
 				end
 			end
 		elseif (s.kind == "database") then
-			local list = compList(fr, 20, 72, W - 40, H - 170, { { AGP.L("agp_hk_gate", "Gate") }, { AGP.L("agp_hk_address", "Address"), 110 }, { AGP.L("agp_hk_type", "Type"), 80 }, { unitName(), 70 } })
-			fr.PaintOver = function(_, w, h)
+			local list = compList(cvs, 0, 24, 100, 100, { { AGP.L("agp_hk_gate", "Gate") }, { AGP.L("agp_hk_address", "Address"), 110 }, { AGP.L("agp_hk_type", "Type"), 80 }, { unitName(), 70 } })
+			cvs.Paint = function()
 				local st = CC.state
-				draw.SimpleText(AGP.L("agp_hk_own_gate", "This ship's gate: %s", st.own ~= "" and st.own or "-") .. (st.busy and ("   " .. AGP.L("agp_hk_busy", "(busy)")) or ""), "AGPHatakText", 30, 48, GOLD2)
+				draw.SimpleText(AGP.L("agp_hk_own_gate", "This ship's gate: %s", st.own ~= "" and st.own or "-") .. (st.busy and ("   " .. AGP.L("agp_hk_busy", "(busy)")) or ""), "AGPHatakText", 10, 0, GOLD2)
 			end
-			compButton(fr, AGP.L("agp_hk_dial_room", "DIAL FROM THE GATE ROOM"), 20, H - 90, W - 40, function()
+			local dial = compButton(cvs, AGP.L("agp_hk_dial_room", "DIAL FROM THE GATE ROOM"), 0, 0, 100, function()
 				local _, line = list:GetSelectedLine()
 				if (line) then compCmd("dial", function() net.WriteUInt(line.Index, 8) end) end
 			end)
+			lay = function(_, wd, hh)
+				local lh = math.max(120, hh - 24 - 8 - 30)
+				list:SetPos(0, 24); list:SetSize(wd, lh)
+				dial:SetPos(0, 24 + lh + 8); dial:SetSize(wd, 30)
+				return 24 + lh + 8 + 30
+			end
 			function fr:Refresh()
 				local sel = list:GetSelectedLine()
 				list:Clear()
@@ -3624,50 +4222,101 @@ if CLIENT then
 				if (sel and list:GetLine(sel)) then list:SelectItem(list:GetLine(sel)) end
 			end
 		elseif (s.kind == "security") then
-			compButton(fr, function() return CC.state.alarm and AGP.L("agp_hk_alarm_off", "ALARM OFF") or AGP.L("agp_hk_alarm", "ALARM") end, 20, 56, 250, function() compCmd("alarm") end, function() return CC.state.alarm end)
-			compButton(fr, function() return CC.state.lockdown and AGP.L("agp_hk_lift_lockdown", "LIFT LOCKDOWN") or AGP.L("agp_hk_lockdown", "LOCKDOWN") end, 290, 56, 250, function() compCmd("lockdown") end, function() return CC.state.lockdown end)
-			local list = compList(fr, 290, 140, 250, H - 190, { { AGP.L("agp_hk_aboard", "Aboard") }, { "", 60 } })
-			fr.PaintOver = function(_, w, h)
+			local labels = { AGP.L("agp_hk_alarm_off", "ALARM OFF"), AGP.L("agp_hk_alarm", "ALARM"), AGP.L("agp_hk_lift_lockdown", "LIFT LOCKDOWN"), AGP.L("agp_hk_lockdown", "LOCKDOWN") }
+			local need = 0
+			for _, t in ipairs(labels) do need = math.max(need, textW(t, "AGPHatakText") + 24) end
+			local alarm = compButton(cvs, function() return CC.state.alarm and labels[1] or labels[2] end, 0, 0, 100, function() compCmd("alarm") end, function() return CC.state.alarm end)
+			local lock = compButton(cvs, function() return CC.state.lockdown and labels[3] or labels[4] end, 0, 0, 100, function() compCmd("lockdown") end, function() return CC.state.lockdown end)
+			local list = compList(cvs, 0, 0, 100, 100, { { AGP.L("agp_hk_aboard", "Aboard") }, { "", 60 } })
+			cvs.Paint = function(_, w, h)
 				local st = CC.state
-				draw.SimpleText(AGP.L("agp_hk_data_crystals", "DATA CRYSTALS"), "AGPHatakText", 30, 104, GOLD)
+				local y0 = LY.racks
+				draw.SimpleText(AGP.L("agp_hk_data_crystals", "DATA CRYSTALS"), "AGPHatakText", 10, y0, GOLD)
 				for i, n in ipairs(st.racks) do
-					local y = 136 + (i - 1) * 50
-					draw.SimpleText(SYSNAMES[i], "AGPHatakSmall", 30, y - 8, GOLD2)
-					for k = 1, 3 do crystalIcon(40 + (k - 1) * 24, y + 22, k <= n and 1 or 0, 0) end
-					draw.SimpleText(n >= 2 and AGP.L("agp_hk_online", "ONLINE") or AGP.L("agp_hk_offline", "OFFLINE"), "AGPHatakText", 130, y + 22, n >= 2 and Color(120, 230, 120) or Color(235, 70, 50), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+					local y = y0 + 32 + (i - 1) * 50
+					draw.SimpleText(SYSNAMES[i], "AGPHatakSmall", 10, y - 8, GOLD2)
+					for k = 1, 3 do crystalIcon(20 + (k - 1) * 24, y + 22, k <= n and 1 or 0, 0) end
+					draw.SimpleText(n >= 2 and AGP.L("agp_hk_online", "ONLINE") or AGP.L("agp_hk_offline", "OFFLINE"), "AGPHatakText", 110, y + 22, n >= 2 and Color(120, 230, 120) or Color(235, 70, 50), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 				end
-				draw.SimpleText(AGP.L("agp_hk_two_of_three", "a function needs 2 of its 3 crystals"), "AGPHatakSmall", 30, h - 46, GOLD2)
+				draw.SimpleText(AGP.L("agp_hk_two_of_three", "a function needs 2 of its 3 crystals"), "AGPHatakSmall", 10, y0 + 32 + 3 * 50 + 44, GOLD2)
+			end
+			-- wide: the crystal racks left, who is aboard right; narrow: the list under the racks
+			lay = function(_, wd, hh)
+				local half = math.floor((wd - 20) / 2)
+				local y = 8
+				if (half >= need) then
+					alarm:SetPos(0, y); alarm:SetSize(half, 30); lock:SetPos(wd - half, y); lock:SetSize(half, 30)
+					y = y + 30
+				else
+					alarm:SetPos(0, y); alarm:SetSize(wd, 30); lock:SetPos(0, y + 38); lock:SetSize(wd, 30)
+					y = y + 68
+				end
+				LY.racks = y + 18
+				local leftEnd = LY.racks + 32 + 3 * 50 + 64
+				if (wd >= 470) then
+					local ly = LY.racks + 36
+					local lh = math.max(120, math.max(hh, leftEnd) - ly)
+					list:SetPos(wd - half, ly); list:SetSize(half, lh)
+					return math.max(leftEnd, ly + lh)
+				end
+				local lh = math.max(140, hh - leftEnd - 10)
+				list:SetPos(0, leftEnd + 10); list:SetSize(wd, lh)
+				return leftEnd + 10 + lh
 			end
 			function fr:Refresh()
 				list:Clear()
 				for _, a in ipairs(CC.state.aboard) do list:AddGold(a[2] and KIND.crew or KIND.player, a[1], a[2] and AGP.L("agp_hk_crew", "crew") or AGP.L("agp_hk_stranger", "stranger")) end
 			end
 		elseif (s.kind == "self_destruct") then
-			fr.PaintOver = function(_, w, h)
+			cvs.Paint = function(_, w)
 				local st = CC.state
 				local left = st.at > 0 and math.max(0, st.at - CurTime()) or 0
-				draw.SimpleText(st.at > 0 and string.format("%d:%02d", math.floor(left / 60), left % 60) or AGP.L("agp_hk_safe", "SAFE"), "AGPHatakTitle", w / 2, 70,
+				draw.SimpleText(st.at > 0 and string.format("%d:%02d", math.floor(left / 60), left % 60) or AGP.L("agp_hk_safe", "SAFE"), "AGPHatakTitle", w / 2, 22,
 					st.at > 0 and Color(255, 60 + 60 * math.sin(CurTime() * 8), 40) or Color(120, 230, 120), TEXT_ALIGN_CENTER)
 			end
+			local arms = {}
 			for i, sec in ipairs({ 60, 120, 240 }) do
-				compButton(fr, string.format("ARM %d:%02d", sec / 60, sec % 60), 20 + (i - 1) * 150, 130, 140, function() compCmd("destruct", function() net.WriteUInt(sec, 10) end) end)
+				arms[i] = compButton(cvs, string.format("ARM %d:%02d", sec / 60, sec % 60), 0, 0, 100, function() compCmd("destruct", function() net.WriteUInt(sec, 10) end) end)
 			end
-			compButton(fr, AGP.L("agp_hk_abort", "ABORT"), 20, 180, 440, function() compCmd("abort") end, function() return CC.state.at > 0 end)
+			local abort = compButton(cvs, AGP.L("agp_hk_abort", "ABORT"), 0, 0, 100, function() compCmd("abort") end, function() return CC.state.at > 0 end)
+			lay = function(_, wd)
+				local bw = math.floor((wd - 20) / 3)
+				for i, b in ipairs(arms) do b:SetPos((i - 1) * (bw + 10), 82); b:SetSize(bw, 30) end
+				abort:SetPos(0, 132); abort:SetSize(wd, 30)
+				return 162
+			end
 		elseif (s.kind == "shields") then
-			fr.PaintOver = function(_, w, h)
+			cvs.Paint = function(_, w)
 				local st = CC.state
 				local col = st.up and Color(120, 200, 255) or (st.on and Color(235, 70, 50) or GOLD2)
-				draw.SimpleText(st.cloaked and AGP.L("agp_hk_cloaked", "CLOAKED") or (st.up and AGP.L("agp_hk_shields_up", "SHIELDS UP") or (st.on and (st.power <= 0 and AGP.L("agp_hatak_shields_nopower", "SHIELDS DOWN - no power") or AGP.L("agp_hk_shields_recharging", "SHIELDS DOWN - recharging")) or AGP.L("agp_hk_shields_off", "SHIELDS OFF"))), "AGPHatakTitle", w / 2, 56, st.cloaked and Color(170, 140, 255) or col, TEXT_ALIGN_CENTER)
-				draw.RoundedBox(3, 40, 100, w - 80, 18, Color(40, 30, 12))
-				draw.RoundedBox(3, 40, 100, (w - 80) * math.Clamp(st.strength / 100, 0, 1), 18, Color(120, 200, 255))
-				draw.SimpleText(AGP.L("agp_hk_strength", "strength %d %%     shield power %d %%", math.Round(st.strength), math.Round(st.power * 100)), "AGPHatakSmall", w / 2, 126, GOLD2, TEXT_ALIGN_CENTER)
+				local txt = st.cloaked and AGP.L("agp_hk_cloaked", "CLOAKED") or (st.up and AGP.L("agp_hk_shields_up", "SHIELDS UP") or (st.on and (st.power <= 0 and AGP.L("agp_hatak_shields_nopower", "SHIELDS DOWN - no power") or AGP.L("agp_hk_shields_recharging", "SHIELDS DOWN - recharging")) or AGP.L("agp_hk_shields_off", "SHIELDS OFF")))
+				local font = textW(txt, "AGPHatakTitle") <= w and "AGPHatakTitle" or "AGPHatakText"   -- (a narrow window: the smaller letters)
+				draw.SimpleText(txt, font, w / 2, 8, st.cloaked and Color(170, 140, 255) or col, TEXT_ALIGN_CENTER)
+				draw.RoundedBox(3, 20, 52, w - 40, 18, Color(40, 30, 12))
+				draw.RoundedBox(3, 20, 52, (w - 40) * math.Clamp(st.strength / 100, 0, 1), 18, Color(120, 200, 255))
+				draw.SimpleText(AGP.L("agp_hk_strength", "strength %d %%     shield power %d %%", math.Round(st.strength), math.Round(st.power * 100)), "AGPHatakSmall", w / 2, 78, GOLD2, TEXT_ALIGN_CENTER)
 			end
-			compButton(fr, function() return CC.state.on and AGP.L("agp_hk_lower_shields", "LOWER SHIELDS") or AGP.L("agp_hk_raise_shields", "RAISE SHIELDS") end, 20, 160, 215, function() compCmd("shield") end, function() return CC.state.on end)
-			compButton(fr, function() return CC.state.auto and AGP.L("agp_hk_auto_attack", "AUTO: ON ATTACK") or AGP.L("agp_hk_auto_off", "AUTO: OFF") end, 245, 160, 215, function() compCmd("shieldauto") end, function() return CC.state.auto end)
-			compButton(fr, function() return CC.state.cloakAllowed and (CC.state.cloaked and AGP.L("agp_hk_drop_cloak", "DROP CLOAK") or AGP.L("agp_hk_cloak", "CLOAK")) or AGP.L("agp_hk_cloak_off_server", "CLOAK (off on this server)") end, 20, 200, 440,
+			local b1 = compButton(cvs, function() return CC.state.on and AGP.L("agp_hk_lower_shields", "LOWER SHIELDS") or AGP.L("agp_hk_raise_shields", "RAISE SHIELDS") end, 0, 0, 100, function() compCmd("shield") end, function() return CC.state.on end)
+			local b2 = compButton(cvs, function() return CC.state.auto and AGP.L("agp_hk_auto_attack", "AUTO: ON ATTACK") or AGP.L("agp_hk_auto_off", "AUTO: OFF") end, 0, 0, 100, function() compCmd("shieldauto") end, function() return CC.state.auto end)
+			local b3 = compButton(cvs, function() return CC.state.cloakAllowed and (CC.state.cloaked and AGP.L("agp_hk_drop_cloak", "DROP CLOAK") or AGP.L("agp_hk_cloak", "CLOAK")) or AGP.L("agp_hk_cloak_off_server", "CLOAK (off on this server)") end, 0, 0, 100,
 				function() compCmd("cloak") end, function() return CC.state.cloaked end)
+			lay = function(_, wd)
+				local half = math.floor((wd - 10) / 2)
+				b1:SetPos(0, 112); b1:SetSize(half, 30)
+				b2:SetPos(wd - half, 112); b2:SetSize(half, 30)
+				b3:SetPos(0, 152); b3:SetSize(wd, 30)
+				return 182
+			end
 		end
 		if (fr.Refresh) then fr:Refresh() end
+		local function layout(self2)
+			local w, h = self2:GetSize()
+			xb:SetPos(w - 50, 12)
+			hkFlow(sc, 20, 48, w - 40, h - 82, lay)
+		end
+		local MINS = { ship_log = { 380, 260 }, database = { 420, 300 }, security = { 440, 320 }, self_destruct = { 380, 260 }, shields = { 420, 280 } }
+		local mn = MINS[s.kind] or { 380, 260 }
+		hkWindow(fr, "agp_hk_" .. s.kind, mn[1], mn[2], 46, layout)
 		timer.Create("AGP_HatakComputerRefresh", 1, 0, function()
 			if (not IsValid(fr)) then timer.Remove("AGP_HatakComputerRefresh") return end
 			compCmd("refresh")
@@ -3679,76 +4328,117 @@ if CLIENT then
 	-- cloak, alarm, lockdown, addresses, log, self-destruct). Opened at the command console or from the throne.
 	local CMD = {}
 	local function cmdSend(kind, arg) net.Start("AGP_HatakCommandOpen"); net.WriteEntity(CMD.ship); net.WriteString(kind); net.WriteString(arg or ""); net.SendToServer() end
+	-- buttons in two columns when every label fits half the width, else one under the other; returns the y under them
+	local function buttonGrid(parent, items, y, wd)
+		local need = 0
+		for _, it in ipairs(items) do need = math.max(need, textW(it[1], "AGPHatakText") + 24) end
+		local cols = (math.floor(wd / 2) - 6 >= need) and 2 or 1
+		local bw = (cols == 2) and (math.floor(wd / 2) - 6) or wd
+		for i, it in ipairs(items) do
+			compButton(parent, it[1], ((i - 1) % cols) * (wd - bw), y + math.floor((i - 1) / cols) * 40, bw, it[2], it[3])
+		end
+		return y + math.ceil(#items / cols) * 40 - 10
+	end
 	net.Receive("AGP_HatakCommand", function()
 		local st = { ship = net.ReadEntity(), crew = net.ReadBool(), pilot = net.ReadString(), hull = net.ReadFloat(), core = net.ReadFloat(),
 			shield = net.ReadBool(), cloak = net.ReadBool(), shieldUp = net.ReadBool(), alarm = net.ReadBool(), lockdown = net.ReadBool(), ls = net.ReadBool(), lsWhy = net.ReadString(), doors = {} }
 		for i = 1, net.ReadUInt(6) do st.doors[i] = { name = net.ReadString(), open = net.ReadBool(), locked = net.ReadBool() } end
+		local refresh = net.ReadBool()
 		local key = util.TableToJSON(st.doors) .. tostring(st.crew) .. st.pilot .. tostring(st.shield) .. tostring(st.shieldUp) .. tostring(st.cloak) .. tostring(st.alarm) .. tostring(st.lockdown) .. math.Round(st.hull * 100) .. math.Round(st.core * 100) .. tostring(st.ls) .. st.lsWhy
-		CMD.ship, CMD.st = st.ship, st
 		if (IsValid(CMD.frame)) then
+			CMD.ship, CMD.st = st.ship, st
 			if (key ~= CMD.key) then CMD.key = key; CMD.frame.AGPFill() end   -- rebuild only when something changed
+			if (not refresh) then HKW.Opened(CMD.frame) end
 			return
 		end
+		if (refresh) then return end   -- (the answer to a closed window's last refresh: closed stays closed)
+		if (CurTime() - HKW.swapT < 1) then return end   -- (that key 1 swapped the mouse of another open Ha'tak window)
+		CMD.ship, CMD.st = st.ship, st
 		CMD.key = key
 		local fr = vgui.Create("DFrame")
 		CMD.frame = fr
-		fr:SetTitle(""); fr:SetSize(math.min(ScrW() - 40, 760), math.min(ScrH() - 40, 560)); fr:Center(); fr:MakePopup(); fr:ShowCloseButton(false)
+		fr:SetTitle(""); fr:SetSize(math.min(ScrW() - 40, 760), math.min(ScrH() - 40, 560)); fr:ShowCloseButton(false)
 		local page = CMD.page or "ship"
-		fr.Paint = function(_, w, h)
+		fr.Paint = function(self2, w, h)
 			plate(0, 0, w, h, 22, DARK, GOLD)
 			plate(6, 6, w - 12, h - 12, 18, Color(0, 0, 0, 0), GOLD2)
 			draw.SimpleText("HA'TAK", "AGPHatakTitle", 30, 14, GOLD)
 			if (not CMD.st.crew) then draw.SimpleText(AGP.L("agp_hk_view_only", "not your ship: view only"), "AGPHatakText", 150, 20, Color(220, 120, 80)) end
+			mouseHint(self2, w - 30, h - 19, w - 60)
 		end
-		compButton(fr, "X", fr:GetWide() - 50, 12, 30, function() fr:Close() end)
-		local body = vgui.Create("DPanel", fr); body:SetPos(20, 96); body:SetSize(fr:GetWide() - 40, fr:GetTall() - 116); body.Paint = nil
+		local xb = compButton(fr, "X", fr:GetWide() - 50, 12, 30, function() fr:Close() end)
+		local sc, cvs = hkScroll(fr)
 		local tabs = { { "ship", AGP.L("agp_hk_tab_ship", "SHIP") }, { "doors", AGP.L("agp_hk_sys_doors", "DOORS") }, { "systems", AGP.L("agp_hk_tab_systems", "SYSTEMS") } }
+		local tabB = {}
 		for i, t in ipairs(tabs) do
-			compButton(fr, t[2], 20 + (i - 1) * 180, 52, 170, function() page = t[1]; CMD.page = page; fr.AGPFill() end, function() return page == t[1] end)
+			tabB[i] = compButton(fr, t[2], 0, 52, 170, function() page = t[1]; CMD.page = page; fr.AGPFill() end, function() return page == t[1] end)
 		end
-		local function line(y, txt, col) local l = vgui.Create("DLabel", body); l:SetPos(10, y); l:SetFont("AGPHatakText"); l:SetText(txt); l:SetTextColor(col or GOLD); l:SizeToContents() end
+		local function line(y, txt, col, wd)   -- a wrapped text line; returns the y under it
+			local l = wrapLabel(cvs, "AGPHatakText", col or GOLD)
+			l.AGPText = txt
+			return y + l:Place(10, y, wd - 10) + 5
+		end
 		local function on(b) return function() return b end end
-		fr.AGPFill = function()
-			body:Clear()
+		local function fill(_, wd)
+			cvs:Clear()
 			local s2 = CMD.st
-			local W = body:GetWide()
 			if (page == "ship") then
-				line(0, AGP.L("agp_hk_status1", "Hull %d %%     Power core %d %%", math.ceil(s2.hull * 100), math.Round(s2.core * 100)), s2.hull < 0.25 and Color(235, 70, 50) or GOLD)
-				line(24, AGP.L("agp_hk_status2", "Shields: %s     Alarm: %s     Lockdown: %s", s2.cloak and AGP.L("agp_hk_st_cloaked", "cloaked") or (s2.shieldUp and AGP.L("agp_hk_st_up", "up") or AGP.L("agp_hk_st_down", "down")), s2.alarm and AGP.L("agp_hk_st_on", "ON") or AGP.L("agp_hk_st_off", "off"), s2.lockdown and AGP.L("agp_hk_st_on", "ON") or AGP.L("agp_hk_st_off", "off")))
-				line(48, AGP.L("agp_hk_life_support", "Life support: %s", (s2.lsWhy == "no power" and AGP.L("agp_hatak_ls_nopower", "no power")) or (s2.lsWhy == "hull breached" and AGP.L("agp_hatak_ls_breach", "hull breached")) or (s2.lsWhy == "running" and AGP.L("agp_hk_ls_ok", "working")) or (s2.lsWhy == "off" and AGP.L("agp_hk_st_off", "off")) or s2.lsWhy), s2.ls and Color(140, 230, 140) or Color(235, 90, 60))
-				line(72, AGP.L("agp_hk_helm", "Helm: %s   (throne or pilot chair: W/S/A/D, Space/Ctrl, Shift, V camera, 1 this menu)", s2.pilot ~= "" and s2.pilot or AGP.L("agp_hk_nobody", "nobody")), GOLD2)
-				compButton(body, AGP.L("agp_hk_jump", "HYPERSPACE JUMP"), 0, 110, W / 2 - 6, function() cmdSend("jump") end)
-				compButton(body, AGP.L("agp_hk_weapons", "WEAPONS"), W / 2 + 6, 110, W / 2 - 6, function() cmdSend("weapons") end)
-				compButton(body, AGP.L("agp_hk_eng_power", "ENGINEERING - POWER"), 0, 150, W / 2 - 6, function() cmdSend("power") end)
-				compButton(body, AGP.L("agp_hk_addr_dial", "ADDRESSES - DIAL THE GATE"), W / 2 + 6, 150, W / 2 - 6, function() cmdSend("database") end)
+				local y = line(0, AGP.L("agp_hk_status1", "Hull %d %%     Power core %d %%", math.ceil(s2.hull * 100), math.Round(s2.core * 100)), s2.hull < 0.25 and Color(235, 70, 50) or GOLD, wd)
+				y = line(y, AGP.L("agp_hk_status2", "Shields: %s     Alarm: %s     Lockdown: %s", s2.cloak and AGP.L("agp_hk_st_cloaked", "cloaked") or (s2.shieldUp and AGP.L("agp_hk_st_up", "up") or AGP.L("agp_hk_st_down", "down")), s2.alarm and AGP.L("agp_hk_st_on", "ON") or AGP.L("agp_hk_st_off", "off"), s2.lockdown and AGP.L("agp_hk_st_on", "ON") or AGP.L("agp_hk_st_off", "off")), nil, wd)
+				y = line(y, AGP.L("agp_hk_life_support", "Life support: %s", (s2.lsWhy == "no power" and AGP.L("agp_hatak_ls_nopower", "no power")) or (s2.lsWhy == "hull breached" and AGP.L("agp_hatak_ls_breach", "hull breached")) or (s2.lsWhy == "running" and AGP.L("agp_hk_ls_ok", "working")) or (s2.lsWhy == "off" and AGP.L("agp_hk_st_off", "off")) or s2.lsWhy), s2.ls and Color(140, 230, 140) or Color(235, 90, 60), wd)
+				y = line(y, AGP.L("agp_hk_helm", "Helm: %s   (throne or pilot chair: W/S/A/D, Space/Ctrl, Shift, V camera, 1 this menu)", s2.pilot ~= "" and s2.pilot or AGP.L("agp_hk_nobody", "nobody")), GOLD2, wd)
+				return buttonGrid(cvs, { { AGP.L("agp_hk_jump", "HYPERSPACE JUMP"), function() cmdSend("jump") end }, { AGP.L("agp_hk_weapons", "WEAPONS"), function() cmdSend("weapons") end },
+					{ AGP.L("agp_hk_eng_power", "ENGINEERING - POWER"), function() cmdSend("power") end }, { AGP.L("agp_hk_addr_dial", "ADDRESSES - DIAL THE GATE"), function() cmdSend("database") end } }, y + 14, wd)
 			elseif (page == "doors") then
-				compButton(body, AGP.L("agp_hk_doors_open", "ALL DOORS OPEN"), 0, 0, W / 2 - 6, function() cmdSend("doors_open") end)
-				compButton(body, AGP.L("agp_hk_doors_closed", "ALL DOORS CLOSED"), W / 2 + 6, 0, W / 2 - 6, function() cmdSend("doors_close") end)
-				local sc = vgui.Create("DScrollPanel", body); sc:SetPos(0, 40); sc:SetSize(W, body:GetTall() - 40)
-				for i, d in ipairs(s2.doors) do
-					local row = sc:Add("DPanel"); row:Dock(TOP); row:SetTall(36); row:DockMargin(0, 0, 0, 4)
+				local y = buttonGrid(cvs, { { AGP.L("agp_hk_doors_open", "ALL DOORS OPEN"), function() cmdSend("doors_open") end }, { AGP.L("agp_hk_doors_closed", "ALL DOORS CLOSED"), function() cmdSend("doors_close") end } }, 0, wd) + 10
+				local bw = 110
+				for _, d in ipairs(s2.doors) do
+					local name = (d.name:gsub("^%l", string.upper))
+					local stT = d.locked and AGP.L("agp_hk_locked", "LOCKED") or (d.open and AGP.L("agp_hk_d_open", "open") or AGP.L("agp_hk_d_closed", "closed"))
+					local stC = d.locked and Color(235, 90, 60) or (d.open and Color(140, 230, 140) or GOLD2)
+					-- one line when the name, the state and both buttons fit; else the buttons go under the name
+					local one = wd >= 12 + textW(name, "AGPHatakText") + 16 + textW(stT, "AGPHatakText") + 16 + 2 * bw + 10
+					local row = vgui.Create("DPanel", cvs)
+					row:SetPos(0, y); row:SetSize(wd, one and 36 or 72)
 					row.Paint = function(_, w, h)
 						plate(0, 0, w, h, 6, Color(24, 18, 8, 230), GOLD2)
-						draw.SimpleText(d.name:gsub("^%l", string.upper), "AGPHatakText", 12, h / 2, GOLD, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-						draw.SimpleText(d.locked and AGP.L("agp_hk_locked", "LOCKED") or (d.open and AGP.L("agp_hk_d_open", "open") or AGP.L("agp_hk_d_closed", "closed")), "AGPHatakText", w - 330, h / 2, d.locked and Color(235, 90, 60) or (d.open and Color(140, 230, 140) or GOLD2), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+						draw.SimpleText(name, "AGPHatakText", 12, one and h / 2 or 18, GOLD, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+						draw.SimpleText(stT, "AGPHatakText", one and (w - 2 * bw - 26) or (w - 12), one and h / 2 or 18, stC, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 					end
-					compButton(row, d.open and AGP.L("agp_hk_close", "CLOSE") or AGP.L("agp_hk_open", "OPEN"), W - 240, 3, 110, function() cmdSend("door", d.name) end)
-					compButton(row, d.locked and AGP.L("agp_hk_unlock", "UNLOCK") or AGP.L("agp_hk_lock", "LOCK"), W - 124, 3, 110, function() cmdSend("doorlock", d.name) end, on(d.locked))
+					local by = one and 3 or 39
+					compButton(row, d.open and AGP.L("agp_hk_close", "CLOSE") or AGP.L("agp_hk_open", "OPEN"), wd - 2 * bw - 10, by, bw, function() cmdSend("door", d.name) end)
+					compButton(row, d.locked and AGP.L("agp_hk_unlock", "UNLOCK") or AGP.L("agp_hk_lock", "LOCK"), wd - bw - 4, by, bw, function() cmdSend("doorlock", d.name) end, on(d.locked))
+					y = y + row:GetTall() + 4
 				end
-			else
-				compButton(body, s2.shield and AGP.L("agp_hk_lower_shields", "LOWER SHIELDS") or AGP.L("agp_hk_raise_shields", "RAISE SHIELDS"), 0, 0, W / 2 - 6, function() cmdSend("shield") end, on(s2.shield))
-				compButton(body, s2.cloak and AGP.L("agp_hk_drop_cloak", "DROP CLOAK") or AGP.L("agp_hk_cloak", "CLOAK"), W / 2 + 6, 0, W / 2 - 6, function() cmdSend("cloak") end, on(s2.cloak))
-				compButton(body, s2.alarm and AGP.L("agp_hk_alarm_off", "ALARM OFF") or AGP.L("agp_hk_alarm", "ALARM"), 0, 40, W / 2 - 6, function() cmdSend("alarm") end, on(s2.alarm))
-				compButton(body, s2.lockdown and AGP.L("agp_hk_lift_lockdown", "LIFT LOCKDOWN") or AGP.L("agp_hk_lockdown", "LOCKDOWN"), W / 2 + 6, 40, W / 2 - 6, function() cmdSend("lockdown") end, on(s2.lockdown))
-				compButton(body, AGP.L("agp_hk_shields_details", "SHIELDS + CLOAK DETAILS"), 0, 80, W / 2 - 6, function() cmdSend("shields") end)
-				compButton(body, AGP.L("agp_hk_security_details", "SECURITY DETAILS"), W / 2 + 6, 80, W / 2 - 6, function() cmdSend("security") end)
-				compButton(body, AGP.L("agp_hk_ship_log", "SHIP LOG"), 0, 120, W / 2 - 6, function() cmdSend("ship_log") end)
-				compButton(body, AGP.L("agp_hk_self_destruct", "SELF-DESTRUCT"), W / 2 + 6, 120, W / 2 - 6, function() cmdSend("self_destruct") end)
-				compButton(body, s2.lsWhy == "off" and AGP.L("agp_hk_ls_on", "LIFE SUPPORT ON") or AGP.L("agp_hk_ls_off", "LIFE SUPPORT OFF"), 0, 160, W / 2 - 6, function() cmdSend("lifesupport") end, on(s2.ls))
+				return y
 			end
+			return buttonGrid(cvs, {
+				{ s2.shield and AGP.L("agp_hk_lower_shields", "LOWER SHIELDS") or AGP.L("agp_hk_raise_shields", "RAISE SHIELDS"), function() cmdSend("shield") end, on(s2.shield) },
+				{ s2.cloak and AGP.L("agp_hk_drop_cloak", "DROP CLOAK") or AGP.L("agp_hk_cloak", "CLOAK"), function() cmdSend("cloak") end, on(s2.cloak) },
+				{ s2.alarm and AGP.L("agp_hk_alarm_off", "ALARM OFF") or AGP.L("agp_hk_alarm", "ALARM"), function() cmdSend("alarm") end, on(s2.alarm) },
+				{ s2.lockdown and AGP.L("agp_hk_lift_lockdown", "LIFT LOCKDOWN") or AGP.L("agp_hk_lockdown", "LOCKDOWN"), function() cmdSend("lockdown") end, on(s2.lockdown) },
+				{ AGP.L("agp_hk_shields_details", "SHIELDS + CLOAK DETAILS"), function() cmdSend("shields") end },
+				{ AGP.L("agp_hk_security_details", "SECURITY DETAILS"), function() cmdSend("security") end },
+				{ AGP.L("agp_hk_ship_log", "SHIP LOG"), function() cmdSend("ship_log") end },
+				{ AGP.L("agp_hk_self_destruct", "SELF-DESTRUCT"), function() cmdSend("self_destruct") end },
+				{ s2.lsWhy == "off" and AGP.L("agp_hk_ls_on", "LIFE SUPPORT ON") or AGP.L("agp_hk_ls_off", "LIFE SUPPORT OFF"), function() cmdSend("lifesupport") end, on(s2.ls) } }, 0, wd)
 		end
-		fr.AGPFill()
-		fr.Think = function() if ((fr.NextRefresh or 0) < CurTime()) then fr.NextRefresh = CurTime() + 2; cmdSend("refresh") end end
+		-- (a refresh keeps the scroll position of the page)
+		fr.AGPFill = function()
+			local vb = sc:GetVBar()
+			local keep = vb:GetScroll()
+			hkFlow(sc, 20, 96, fr:GetWide() - 40, fr:GetTall() - 130, fill)
+			if (keep > 0) then vb:SetScroll(keep) end
+		end
+		local function layout(self2)
+			local w = self2:GetWide()
+			xb:SetPos(w - 50, 12)
+			local tw = math.min(170, math.floor((w - 60) / 3))
+			for i, b in ipairs(tabB) do b:SetPos(20 + (i - 1) * (tw + 10), 52); b:SetSize(tw, 30) end
+			self2.AGPFill()
+		end
+		fr.AGPThink = function() if ((fr.NextRefresh or 0) < CurTime()) then fr.NextRefresh = CurTime() + 2; cmdSend("refresh") end end
+		hkWindow(fr, "agp_hk_command", 420, 320, 46, layout)
 	end)
 
 	-- aboard a ship with the alarm on: klaxon + red flash at the screen edge; self-destruct countdown on the HUD

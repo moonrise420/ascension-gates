@@ -113,6 +113,9 @@ converted to Source formats.
 - The Goa'uld hand device as worn in third person (models/agp/w_hdevice_fit): the device of CAP's first-person model
   (models/weapons/v_models/v_hdevice: geometry, UVs, materials unchanged) carried joint by joint onto the player
   skeleton's right hand.
+- The "Wormhole X-Treme!" gate and its ramp (models/agp/gates/agp_wxt_*, materials/models/agp/gates/agp_wxt_*): the
+  set gate of the show-within-the-show from SG-1 5x12 "Wormhole X-Treme!", MGM's design, modelled and textured anew
+  for Ascension Gates after the series' production drawings ("Wormhole Portal Device").
 
 ## Own models (Ascension Gates, CC BY-NC-SA 4.0 like the pack)
 - Ha'tak interior (models/agp/hatak/agp_hatak_interior2), Goa'uld door panels (models/agp/hatak/props/door_*),
@@ -181,6 +184,19 @@ converted to Source formats.
 - CAP originals missing from CAP's resource pack, recovered unchanged from the map items rp_stargate_planets (Workshop 2980690118),
   Stargate Project Map (3333236467) and 489460336, which ship them: iziraider/minigate/dark_grey, iziraider/gatebearing/whiteon
   (+ normals), models/dedalus/blanc + sol1 (control chair base), models/props/metal (Destiny bar, Boba Fett).
+- Orlin gate ramp and brace in full size (models/agp/gates/agp_orlin_ramp_full, materials/models/agp/gates/agp_orlin_ramp_full*):
+  ZsDaniel's minigate ramp (CAP team, models/zsdaniel/minigate-ramp) scaled to fit a normal Stargate, its texture
+  enlarged and sharpened; the brace's inner ends trimmed to the bigger gate's opening.
+- City DHD with Milky Way glyphs (materials/models/agp/dhd/agp_city_mw_buttons*): ZsDaniel's City DHD button atlas (CAP team)
+- DHD (Pegasus concept) (models/agp/dhd/agp_dhd_sga_concept*, agp_sga_concept_*): design after James Robbins' concept art "Atlantean DHD" for Stargate Atlantis (MGM); glyph art from ZsDaniel's City DHD button atlas and leg pattern from Madman07's Pegasus gate textures (CAP team), recoloured; model and remaining textures by Ascension Gates
+- Destiny (walk-in) inside (models/agp/destiny/int_*, materials/models/agp/destiny/int_*): rooms designed after Stargate Universe (MGM); room models, textures and code by Ascension Gates. In the rooms stand CAP's props: the Universe Stargate (stargate_universe: Iziraider, The_Sniper_9) on the SGU ramp (Boba Fett), the Destiny dial console and countdown clocks (destiny_console, destiny_timer: Iziraider), the kino dispenser (Iziraider) and kino (Boba Fett), the Destiny doors (Madman07), the bridge's cog door (CryptAlchemy) and the shield emitter (Madman07). The FTL jump sounds (eap/hyperespace/destiny_ftl_jump_in/out.wav) are from the series.
+  with each Pegasus glyph replaced by the Milky Way glyph of the same address letter, taken from MarkJaw's DHD button
+  art (CAP team); glyph designs from Stargate SG-1 (MGM).
+- Points of origin on the SG-1 ring (models/agp/gates/agp_ring_sg1_poo): Madman07's ring_sg1 (CAP team) with its Earth
+  piece made a choice; the Antarctic, P7J-989 and Phoenix planet symbols modelled by Ascension Gates after the series
+  (designs MGM). Point-of-origin buttons of the SG-1, Infinity/Virgo and concept DHDs (materials/models/agp/dhd/agp_dhd_*):
+  MarkJaw's DHD button art (CAP team) with the symbols redrawn after the series (MGM). City DHD centre button variants
+  (materials/models/agp/dhd/agp_city_mw_buttons_*): ZsDaniel's City DHD atlas (CAP team) with Milky Way symbols (MGM).
 
 ## Fonts (resource/fonts)
 All fonts are Ascension Gates' own (CC BY 4.0):

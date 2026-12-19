@@ -121,6 +121,7 @@ ENT.ChevronPositionsGalaxy2 = {
 --################# Gets the button, a player is aiming at @aVoN
 function ENT:GetCurrentButton(p, multi)
     local e = self.Entity
+    if self.AGPConceptCheck then self:AGPConceptCheck() end
 
     if (self.Entity:GetNetworkedBool("SG_GROUP_SYSTEM")) then
         self.ChevronPositions2 = self.ChevronPositionsGroup2
@@ -174,6 +175,67 @@ function ENT:GetCurrentButton(p, multi)
     end
 
     return btn
+end
+
+-- AGP: the planetside Atlantean DHD stand (SetAGPConceptLook, server part below) has buttons of its own in a stepped
+-- hexagon: where each key's button lies (middle of its top face), for aiming and the letters on both sides
+local AGP_CONCEPT_POS = {
+    [1] = Vector(5.422, -9.073, 38.150),
+    [2] = Vector(14.083, -9.073, 36.450),
+    [3] = Vector(11.917, -5.323, 38.150),
+    [4] = Vector(7.587, -5.323, 38.150),
+    [5] = Vector(11.917, 2.177, 38.150),
+    [6] = Vector(7.587, 9.677, 38.150),
+    [7] = Vector(11.917, 9.677, 38.150),
+    [8] = Vector(7.587, 17.177, 36.450),
+    [9] = Vector(11.917, 17.177, 36.450),
+    [0] = Vector(20.578, 2.177, 36.450),
+    A = Vector(-7.568, -9.073, 36.450),
+    B = Vector(-11.898, -1.573, 36.450),
+    C = Vector(-11.898, 5.927, 36.450),
+    D = Vector(-14.063, 2.177, 36.450),
+    E = Vector(-7.568, 13.427, 36.450),
+    F = Vector(-5.403, -12.823, 36.450),
+    G = Vector(-5.403, -5.323, 38.150),
+    H = Vector(-5.403, 2.177, 38.150),
+    I = Vector(-7.568, -1.573, 38.150),
+    J = Vector(-7.568, 5.927, 38.150),
+    K = Vector(-5.403, 9.677, 38.150),
+    L = Vector(-5.403, 17.177, 36.450),
+    M = Vector(7.587, -12.823, 36.450),
+    N = Vector(-1.073, -12.823, 36.450),
+    O = Vector(1.092, -9.073, 38.150),
+    P = Vector(-1.073, -5.323, 38.150),
+    Q = Vector(-1.073, 9.677, 38.150),
+    R = Vector(5.422, 13.427, 38.150),
+    S = Vector(1.092, 13.427, 38.150),
+    T = Vector(-1.073, 17.177, 36.450),
+    U = Vector(11.917, -12.823, 36.450),
+    V = Vector(14.083, -1.573, 38.150),
+    W = Vector(18.413, -1.573, 36.450),
+    X = Vector(18.413, 5.927, 36.450),
+    Y = Vector(14.083, 5.927, 38.150),
+    Z = Vector(14.083, 13.427, 36.450),
+    DIAL = Vector(3.257, 2.177, 39.850),
+}
+ENT.AGPConceptPositions = AGP_CONCEPT_POS
+-- the stand's look is a networked flag: the client takes the stand's button places as soon as it sees it
+function ENT:AGPConceptCheck()
+    if self:GetNWBool("AGPConceptLook", false) then
+        if self.ChevronPositionsGroup2 ~= AGP_CONCEPT_POS then
+            self.ChevronPositionsGroup2 = AGP_CONCEPT_POS
+            self.ChevronPositionsGalaxy2 = AGP_CONCEPT_POS
+        end
+    elseif self.ChevronPositionsGroup2 == AGP_CONCEPT_POS then
+        self.ChevronPositionsGroup2 = nil   -- (back to the class's own tables)
+        self.ChevronPositionsGalaxy2 = nil
+    end
+end
+if CLIENT then
+    function ENT:Draw()
+        self:AGPConceptCheck()
+        baseclass.Get("dhd_base").Draw(self)
+    end
 end
 
 if SERVER then
@@ -317,6 +379,113 @@ if SERVER then
             self:SetNWBool("HasEnergy", false)
         end
     end
+
+    -- AGP (a player's wish): the City DHD with Milky Way glyphs instead of Pegasus ones - the same DHD, only its glyph
+    -- textures swapped (the console's button field, material 6 "buttons", and each lit button's buttons /
+    -- buttons_on, materials 0 and 1). Spawn entry "DHD (City, Milky Way)" (dhd_city_mw); kept in dupes and saves.
+    local MW_BUTTONS = "models/agp/dhd/agp_city_mw_buttons"
+
+    -- The centre (point of origin) button follows the gate's point of origin (StarGate.AGPDHDShowPoO): Earth Alpha by
+    -- default, else the atlas copy with that symbol in the centre (agp_city_mw_buttons_<origin>).
+    local function applyMW(self)
+        local on = self.AGPMilkyWayGlyphs
+        local base = MW_BUTTONS
+        if on and self.AGPPoOCentre then base = MW_BUTTONS .. "_" .. self.AGPPoOCentre end
+        self:SetSubMaterial(6, on and base or "")
+        for _, c in pairs(self.Chevron or {}) do
+            if IsValid(c) then
+                c:SetSubMaterial(0, on and base or "")
+                c:SetSubMaterial(1, on and (base .. "_on") or "")
+            end
+        end
+    end
+
+    function ENT:SetAGPPoOCentre(name)
+        if name and not file.Exists("materials/" .. MW_BUTTONS .. "_" .. name .. ".vmt", "GAME") then name = nil end
+        if self.AGPPoOCentre == name then return end
+        self.AGPPoOCentre = name
+        if self.AGPMilkyWayGlyphs then applyMW(self) end
+    end
+
+    function ENT:SetAGPMilkyWayGlyphs(on)
+        if on and self.AGPConceptLook then return end   -- (the concept stand keeps its own glyphs)
+        self.AGPMilkyWayGlyphs = on and true or false
+        self:SetNWBool("AGPMilkyWayGlyphs", self.AGPMilkyWayGlyphs)
+        if self.AGPMilkyWayGlyphs then
+            duplicator.StoreEntityModifier(self, "AGP_DHDMilkyWayGlyphs", { on = true })
+        else
+            duplicator.ClearEntityModifier(self, "AGP_DHDMilkyWayGlyphs")
+        end
+        applyMW(self)
+    end
+
+    function ENT:SpawnChevron(...)
+        local r = baseclass.Get("dhd_base").SpawnChevron(self, ...)
+        if self.AGPMilkyWayGlyphs then applyMW(self) end
+        return r
+    end
+
+    duplicator.RegisterEntityModifier("AGP_DHDMilkyWayGlyphs", function(_, ent, data)
+        if IsValid(ent) and ent.SetAGPMilkyWayGlyphs then ent:SetAGPMilkyWayGlyphs(data and data.on) end
+    end)
+
+    -- AGP (a player's wish): the planetside Atlantean DHD after James Robbins' concept art for the Atlantis pilot -
+    -- the same City DHD (so it dials exactly like it), on a stand of its own: three curved legs with the Pegasus gate's
+    -- pattern, a gold-rimmed hexagon, a blue crystal as the centre (DIAL) button and the glyphs in the art's grey
+    -- and blue. The stand is built in the buttons' own frame, so the buttons sit in its tray; the whole DHD leans back
+    -- AGPConceptPitch degrees so the panel faces the player, as in the art. Spawn entry "DHD (Pegasus concept)"
+    -- (dhd_city_concept); kept in dupes and saves.
+    local CONCEPT_BODY = "models/agp/dhd/agp_dhd_sga_concept.mdl"
+    local CONCEPT_DIAL = "models/agp/dhd/agp_sga_concept_dial.mdl"
+    local CONCEPT_BUTTON = "models/agp/dhd/agp_sga_concept_b"   -- b1..b36: each shows the glyph of CAP's button of that number
+    ENT.AGPConceptPitch = 12
+    -- (as tall as the other DHDs or a little taller: 9, was 19 - its buttons reached 58.6 above the ground, level with
+    -- a standing player's eye; now 48.6, the SG-1 style DHD's 44.9 GROUND)
+    ENT.AGPConceptGround = 9   -- the entity's origin stands this far above the ground (its slab sunk 1 unit)
+
+    local function applyConcept(self)
+        local on = self.AGPConceptLook
+        local body = on and CONCEPT_BODY or self.Model
+        if self:GetModel() ~= body then
+            self:SetModel(body)
+            self:PhysicsInit(SOLID_VPHYSICS)
+            self:SetMoveType(MOVETYPE_VPHYSICS)
+            self:SetSolid(SOLID_VPHYSICS)
+            local ph = self:GetPhysicsObject()
+            if IsValid(ph) then ph:EnableMotion(false) end
+        end
+        for i, c in pairs(self.Chevron or {}) do
+            if IsValid(c) then
+                local m = self.ChevronModel[i]
+                if on then m = (i == self.ChevronNumber["DIAL"]) and CONCEPT_DIAL or (CONCEPT_BUTTON .. i .. ".mdl") end
+                if c:GetModel() ~= m then c:SetModel(m) end
+            end
+        end
+        self:AGPConceptCheck()
+    end
+
+    function ENT:SetAGPConceptLook(on)
+        self.AGPConceptLook = on and true or false
+        self:SetNWBool("AGPConceptLook", self.AGPConceptLook)
+        if self.AGPConceptLook then
+            if self.AGPMilkyWayGlyphs then self:SetAGPMilkyWayGlyphs(false) end
+            duplicator.StoreEntityModifier(self, "AGP_DHDConceptLook", { on = true })
+        else
+            duplicator.ClearEntityModifier(self, "AGP_DHDConceptLook")
+        end
+        applyConcept(self)
+    end
+
+    local spawnChevronMW = ENT.SpawnChevron
+    function ENT:SpawnChevron(...)
+        local r = spawnChevronMW(self, ...)
+        if self.AGPConceptLook then applyConcept(self) end
+        return r
+    end
+
+    duplicator.RegisterEntityModifier("AGP_DHDConceptLook", function(_, ent, data)
+        if IsValid(ent) and ent.SetAGPConceptLook then ent:SetAGPConceptLook(data and data.on) end
+    end)
 
     if (StarGate and StarGate.CAP_GmodDuplicator) then
         duplicator.RegisterEntityClass("dhd_city", StarGate.CAP_GmodDuplicator, "Data")

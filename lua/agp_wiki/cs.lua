@@ -54,6 +54,11 @@ pages = {
 2. Napiš adresu nebo ji vyber ze seznamu.
 3. Klikni na **Dial**. **Abort Dialling / Close Gate** to zastaví.
 - V tomto menu nastavíš také vlastní adresu brány, skupinu, jméno a soukromí.
+# Nastavení brány: menu [C]
+1. Podívej se na bránu, drž [C] a klikni na bránu pravým tlačítkem.
+2. Vyber položku. Každý typ brány má své vlastní, např. **Typ horizontu událostí**, **Barva horizontu událostí**, automatické zavření.
+- **Bod původu** (brány s prstencem SG-1): domovský symbol brány, např. **Země (antarktická brána)**, Abydos, P7J-989, **Planeta Fénix**.
+> Antarktická brána je bod původu, ne skupina. Adresa, skupina a jméno: [E] na bránu.
 # Clona
 - Nástroj **Clona**: levý klik na bránu. Klávesy: numerická [2] ji přepíná.
 - **Počítač clony** (Brány a Kruhy): přiložíš ho k bráně s clonou, [E] = menu (kódy, automatické zavření).

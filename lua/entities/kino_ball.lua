@@ -41,11 +41,13 @@ if SERVER then
     -----------------------------------INIT----------------------------------
     function ENT:Initialize()
         self.Entity:SetName("Kino")
+        -- AGP: the model first, then the physics (PhysicsInit before SetModel gave a kino spawned without a model set
+        -- beforehand a static, unmovable physics object: the remote could not fly it)
+        util.PrecacheModel("models/Boba_Fett/kino/kino.mdl")
+        self.Entity:SetModel("models/Boba_Fett/kino/kino.mdl")
         self.Entity:PhysicsInit(SOLID_VPHYSICS)
         self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
         self.Entity:SetSolid(SOLID_VPHYSICS)
-        util.PrecacheModel("models/Boba_Fett/kino/kino.mdl")
-        self.Entity:SetModel("models/Boba_Fett/kino/kino.mdl")
         self.Phys = self.Entity:GetPhysicsObject()
 
         if IsValid(self.Phys) then
@@ -359,6 +361,25 @@ if SERVER then
         -- ("invisible wall"). Follow the pilot's view every tick.
         if self.IsControlled and IsValid(self.Player) then
             self.AnglesSwep = self.Player:EyeAngles()
+            -- AGP: a kino at rest falls asleep, and a sleeping body gets no PhysicsUpdate, so the remote's keys did
+            -- nothing. Keep it awake and movable while someone flies it.
+            if IsValid(self.Phys) and not self.KillKino and not self.Phys:IsMotionEnabled() then self.Phys:EnableMotion(true) end
+            if IsValid(self.Phys) and self.Phys:IsAsleep() then self.Phys:Wake() end
+            -- AGP: where the engine keeps its physics frozen anyway (a walk-in ship's inside, parked in free map space
+            -- beyond the map's world) the kino is moved by hand: same speed, stops at walls
+            local now = CurTime()
+            local dt = math.Clamp(now - (self.AGPHandMoveT or now), 0, 0.1)
+            self.AGPHandMoveT = now
+            if IsValid(self.Phys) and not self.KillKino and not self.Phys:IsMotionEnabled() and dt > 0 then
+                local v = (self.AccSwep or Vector(0, 0, 0)) * 40
+                if v:LengthSqr() > 1 then
+                    local from = self:GetPos()
+                    local tr = util.TraceHull({ start = from, endpos = from + v * dt, mins = Vector(-10, -10, -10), maxs = Vector(10, 10, 10), filter = self })
+                    self:SetPos(tr.HitPos)
+                end
+                local want = Angle(self.AnglesSwep.p, self.AnglesSwep.y, 0)
+                self:SetAngles(LerpAngle(math.min(dt * 8, 1), self:GetAngles(), want))
+            end
             self:NextThink(CurTime())
             return true
         end

@@ -54,6 +54,11 @@ pages = {
 2. Adresi yaz veya listeden seç.
 3. **Dial** düğmesine tıkla. **Abort Dialling / Close Gate** durdurur.
 - Aynı menüde kapının kendi adresini, grubunu, adını ve özel olup olmadığını ayarlarsın.
+# Kapı ayarları: [C] menüsü
+1. Kapıya bak, [C] tuşunu basılı tut ve kapıya sağ tıkla.
+2. Bir seçenek seç. Her kapı türünün kendi seçenekleri var, ör. **Olay ufku türü**, **Olay Ufku Rengi**, otomatik kapanma.
+- **Çıkış noktası sembolü** (SG-1 halkalı kapılar): kapının ev sembolü, ör. **Dünya (Antarktika geçidi)**, Abydos, P7J-989, **Anka gezegeni**.
+> Antarktika geçidi bir çıkış noktası sembolüdür, grup değildir. Adres, grup ve ad: kapıya [E].
 # Iris
 - **Iris** aracı: kapıya sol tık. Tuşlar: sayısal tuş takımındaki [2] açıp kapatır.
 - **Iris Bilgisayarı** (Stargate ve Halkalar): irisli bir kapıya dokundur, [E] = menü (kodlar, otomatik kapanma).

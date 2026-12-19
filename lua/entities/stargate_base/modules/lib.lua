@@ -238,6 +238,14 @@ function ENT:HaveEnergy(check,iris,first)
     return energy;
 end
 
+-- AGP: where a gate counts from for dialling range and energy - a gate aboard a walk-in ship's interior parked
+-- somewhere on the map (AGPDialFrom = the ship, the walk-in Destiny) counts from the ship
+function AGPDialPos(e)
+	local f = e.AGPDialFrom;
+	if (IsValid(f)) then return f:GetPos() end
+	return e:GetPos();
+end
+
 function ENT:CheckEnergy(dhd, no_consume)
 	if (self.Charged) then return true end
 	if (not self.HasRD) then return true end -- without RD always have energy
@@ -247,7 +255,10 @@ function ENT:CheckEnergy(dhd, no_consume)
 	local en = self:GetResource("energy");
 	if (dhd or self.LastEnergy==0) then self.LastEnergy = en; else en = self.LastEnergy end
 	local distance = 100;
-	if(IsValid(self.Target) and self.Target!=self.Entity) then distance = (self:GetPos() - self.Target:GetPos()):Length(); end;
+	-- AGP: a gate aboard a walk-in ship's parked interior (AGPDialFrom = the ship) costs what the ship's place costs
+	if(IsValid(self.Target) and self.Target!=self.Entity) then
+		distance = (AGPDialPos(self.Entity) - AGPDialPos(self.Target)):Length();
+	end;
 	local consume = distance/2 * self.EnergyConsume;
 	if (self.ConnectionSGU) then consume = consume + self.SGUAdd; elseif (self.ConnectionGalaxy) then consume = consume + self.GalaxyAdd; else consume = consume + self.ChevAdd; end
 	if(not self.ConnectionSGU and not self.ConnectionGalaxy)then consume = consume / self.ChevConsumption end;
@@ -781,7 +792,7 @@ function ENT:FindGate(no_target,addr)
 					local address = v:GetGateAddress();
 					local group = v:GetGateGroup();
 					local locale = v:GetLocale();
-					local range = (self.Entity:GetPos() - v.Entity:GetPos()):Length();
+					local range = (AGPDialPos(self.Entity) - AGPDialPos(v.Entity)):Length(); -- AGP: a gate in a parked ship interior counts from the ship
 					local c_range = GetConVar("stargate_sgu_find_range"):GetInt();
 					local caddress = false;
 					if (address:find(a[1]) and address:find(a[2]) and address:find(a[3]) and address:find(a[4]) and address:find(a[5]) and address:find(a[6]) and not self.Virus and not self.ChevDestroyed and not v.ChevDestroyed) then
@@ -905,7 +916,7 @@ function ENT:FindGateGalaxy(no_target,addr)
 				if(v ~= self.Entity) then
 					local address = v:GetGateAddress();
 					local galaxy = v:GetGalaxy();
-					local range = (self.Entity:GetPos() - v.Entity:GetPos()):Length();
+					local range = (AGPDialPos(self.Entity) - AGPDialPos(v.Entity)):Length(); -- AGP: a gate in a parked ship interior counts from the ship
 					local c_range = GetConVar("stargate_sgu_find_range"):GetInt();
 					local caddress = false;
 					if (address:find(a[1]) and address:find(a[2]) and address:find(a[3]) and address:find(a[4]) and address:find(a[5]) and address:find(a[6]) and not self.Virus and not self.ChevDestroyed and not v.ChevDestroyed) then

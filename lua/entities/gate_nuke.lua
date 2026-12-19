@@ -131,7 +131,7 @@ if SERVER then
         self.LastDamagedShields = 0
     end
 
-    ENT.GateList = {"stargate_sg1", "stargate_alteran", "stargate_atlantis", "stargate_universe", "stargate_orlin", "stargate_movie", "stargate_tollan", "stargate_infinity"}
+    ENT.GateList = {"stargate_sg1", "stargate_alteran", "stargate_wormholex", "stargate_atlantis", "stargate_universe", "stargate_orlin", "stargate_movie", "stargate_tollan", "stargate_infinity"}
 
     ENT.DHDList = {"dhd_sg1", "dhd_atlantis", "dhd_universe", "dhd_infinity"}
 

@@ -308,9 +308,12 @@ function ENT:Hit(strength,normal,pos,fireFrequency,factor)
 		self.Strength = math.Clamp(self.Strength-2*math.Clamp(strength,1,20)*(factor or 1)/(self.StrengthMultiplier[1]*self.StrengthConfigMultiplier*divisor),0,100);
 	end
 	
-	if(StarGate.CFG:Get("shield","apply_force",false)) then
+	-- AGP: a generator without physics of its own (parented to a hull, e.g. SpaceGrid's shield module) is not pushed: its cached
+	-- physics object is NULL then and every hit errored
+	local ph = self:GetPhysicsObject();
+	if(StarGate.CFG:Get("shield","apply_force",false) and IsValid(ph) and not IsValid(self:GetParent())) then
 		-- Make us bounce around
-		self.Phys:ApplyForceOffset(-1*normal*strength*100*self.Phys:GetMass()/self.StrengthMultiplier[1],pos);
+		ph:ApplyForceOffset(-1*normal*strength*100*ph:GetMass()/self.StrengthMultiplier[1],pos);
 	end
 end
 

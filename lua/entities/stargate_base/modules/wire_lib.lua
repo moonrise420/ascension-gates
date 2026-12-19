@@ -241,7 +241,7 @@ function ENT:WireGetAddresses()
 						local locale = v:GetLocale();
 						local ent = self.Entity;
 						if(address != "" and group != "" and IsValid(ent) and (not locale and not ent:GetLocale() or (ent:GetGateGroup() == group or v.IsUniverseGate and ent.IsUniverseGate)) and (address!=ent:GetGateAddress() or group!=ent:GetGateGroup())) then
-							local range = (ent:GetPos() - v:GetPos()):Length();
+							local range = ((AGPDialPos and AGPDialPos(ent) or ent:GetPos()) - (AGPDialPos and AGPDialPos(v) or v:GetPos())):Length(); -- AGP: a ship's gate measures from the ship
 							local c_range = ent:GetNetworkedInt("SGU_FIND_RANDE"); -- GetConVar("stargate_sgu_find_range"):GetInt();
 							if (ent:GetGateGroup() != group and (not v.IsUniverseGate or not ent.IsUniverseGate) or c_range > 0 and range>c_range and ent:GetGateGroup():len()==3) then
 								if (locale or ent:GetLocale()) then	continue end
@@ -271,7 +271,7 @@ function ENT:WireGetAddresses()
 						local group = v:GetGateGroup();
 						local ent = self.Entity;
 						if(address != "" and group != "" and IsValid(ent) and (address!=ent:GetGateAddress() or group!=ent:GetGateGroup())) then
-							local range = (ent:GetPos() - v:GetPos()):Length();
+							local range = ((AGPDialPos and AGPDialPos(ent) or ent:GetPos()) - (AGPDialPos and AGPDialPos(v) or v:GetPos())):Length(); -- AGP: a ship's gate measures from the ship
 							local c_range = ent:GetNetworkedInt("SGU_FIND_RANDE"); -- GetConVar("stargate_sgu_find_range"):GetInt();
 							if ((ent:GetGateGroup() == group or v.IsUniverseGate and ent.IsUniverseGate) and (range<=c_range and ent:GetGateGroup():len()==3 or ent:GetGateGroup():len()==2 or c_range == 0 and ent:GetGateGroup():len()==3)) then
 								local name = v:GetGateName();
@@ -292,7 +292,7 @@ function ENT:WireGetAddresses()
 				    local address = v:GetGateAddress();
 				    local g = self.Entity;
 					if(address ~= "") then
-						local range = (g:GetPos() - v:GetPos()):Length();
+						local range = ((AGPDialPos and AGPDialPos(g) or g:GetPos()) - (AGPDialPos and AGPDialPos(v) or v:GetPos())):Length(); -- AGP: a ship's gate measures from the ship
 						local c_range = g:GetNetworkedInt("SGU_FIND_RANDE");
 					    if(v:GetGalaxy() or g:GetGalaxy() or
 						   v.IsUniverseGate and g.IsUniverseGate and

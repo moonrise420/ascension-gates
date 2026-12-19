@@ -378,8 +378,13 @@ function ENT:PhysicsSimulate( phys, deltatime )--############## Flight code@ Ron
 		end
 		FlightPhys.deltatime = deltatime;
 		FlightPhys.pos = self:GetPos()+(FWD*self.Accel.FWD)+(UP*self.Accel.UP)+(RIGHT*self.Accel.RIGHT);
+		-- AGP (physgate2: a Death Glider at full speed hit a Stargate's ring, was knocked nose-down and the
+		-- controller, aiming a second ahead, pulled it through the ground; it blew up under the map): the point it is
+		-- pulled to stays on this side of the map's walls and ground - the hull still hits them at full speed (and crashes)
+		local c = self:WorldSpaceCenter();
+		local wall = util.TraceLine({ start = c, endpos = c + (FlightPhys.pos - pos), mask = MASK_SOLID_BRUSHONLY });
+		if (wall.Hit and not wall.StartSolid) then FlightPhys.pos = pos + (FlightPhys.pos - pos) * wall.Fraction; end
 
-		
 		phys:ComputeShadowControl(FlightPhys);
 	end
 	if (not self.Inflight and self.HoverAlways and self.AGPFlown) then -- AGP: a new ship stays on the ground until someone has flown it
@@ -571,7 +576,12 @@ function SGVehBaseCalcView(Player, Origin, Angles, FieldOfView)
 
 	if((self)and(self:IsValid()) and self.IsSGVehicle and not self.IsSGVehicleCustomView and self.FirstPerson) then
 		-- AGP: the view key (1) switched FirstPerson on the big ships, but no camera used it ("change view does nothing").
-		-- Bridge view: from the front top of the hull, looking where the pilot aims; the ship stays visible.
+		-- Bridge view: from the front top of the hull, looking where the pilot aims; the ship stays visible. AGP: a
+		-- ship with a cockpit inside (the walk-in Destiny) looks out from there (ENT:AGPCockpitView)
+		if (self.AGPCockpitView) then
+			local o, a = self:AGPCockpitView(aimVec)
+			if (o) then view.origin, view.angles = o, a; return view end
+		end
 		local mn, mx = self:OBBMins(), self:OBBMaxs()
 		view.origin = self:LocalToWorld(Vector(mx.x * 0.7, 0, mx.z * 0.85 + 20))
 		view.angles = aimVec:Angle()

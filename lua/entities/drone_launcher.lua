@@ -251,8 +251,10 @@ if SERVER then
             if (self.DroneCount >= (game.SinglePlayer() and StarGate.CFG:Get("drone", "max_drones_sp", 50) or self.MaxDrones)) then return end -- AGP: single player has its own, bigger limit (Stargate settings > Drone launcher); unlimited could freeze the game
 
             -- AGP: on a StarCore ship the drones are paid like every ship weapon (agp_ship_power: the ship's stores,
-            -- else the ship's own power; ship_weapons.lua) - an unlinked launcher asked its own empty network
-            if (StarGate.WeaponShip and StarGate.WeaponShip(self.Entity)) then
+            -- else the ship's own power; ship_weapons.lua) - an unlinked launcher asked its own empty network AGP:
+            -- every launcher pays by agp_weapon_energy (StarGate.WeaponEnergy: free at 0, the ship's power on a ship) - with
+            -- "free" set, a launcher on a ship asked its own empty store and never fired
+            if (StarGate.WeaponEnergy) then
                 if (not StarGate.WeaponEnergy(self.Entity, self.energy_drain)) then self.Launched = false return end
             elseif (energy < self.energy_drain) then
                 self.Launched = false
@@ -293,7 +295,9 @@ if SERVER then
             next_think = self.reloadtime
         end
 
-        self.DronesLeft = math.Clamp(self.MaxDrones - self.DroneCount, 0, math.floor((energy / self.energy_drain)))
+        local byEnergy = math.floor(energy / self.energy_drain)
+        if (StarGate.WeaponEnergyUsed and not StarGate.WeaponEnergyUsed(self.Entity)) then byEnergy = self.MaxDrones end -- (free energy: only the drone limit counts)
+        self.DronesLeft = math.Clamp(self.MaxDrones - self.DroneCount, 0, byEnergy)
         -- ######################## Handle wire
         self:SetWire("Drones Remaining", self.DronesLeft)
         self:ShowOutput()

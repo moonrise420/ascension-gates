@@ -56,8 +56,29 @@ S.sg_vehicle_alkesh = capital("goauld", { "agp_hud_n_alkesh", "Al'kesh" }, "Alke
 	keys = { FLY, UPDOWN, BOOST, ROLL, FIRE, K("BOMB", "agp_hud_k_bomb", "Drop bombs (bombing run)"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT } })
 S.sg_vehicle_aurora = capital("ancient", { "agp_hud_n_aurora", "Aurora" }, "Aurora", {   -- AGP: Mouse1 drones go to the crosshair
 	keys = { FLY, UPDOWN, BOOST, ROLL, K("FIRE", "agp_hud_k_dronesaim", "Drones at the crosshair"), K("TRACK", "agp_hud_k_turretvolley", "Turret volley at the crosshair"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT } })
+local DST_TURRETS = K("TRACK", "agp_hud_k_sideturrets", "Turrets at the crosshair (hold)")
+local DST_KEYS = { FLY, UPDOWN, BOOST, ROLL, FIRE, DST_TURRETS, SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT }
+-- AGP: the walk-in Destiny (Destiny 2.0): 1 = the ship menu, the noclip key (V) = the cockpit view from the command
+-- chair
+local function dstWalkKeys()
+	local view = input.GetKeyCode(input.LookupBinding("noclip") or "v")
+	return { K(KEY_1, "agp_hud_k_shipmenu", "Ship menu (again: mouse to the ship / back)"), FLY, UPDOWN, BOOST, ROLL, FIRE, DST_TURRETS, SHIELD, DHD, HYPER,
+		LAND, K(view and view > 0 and view or KEY_V, "agp_hud_k_cockpit", "Cockpit view / outside view"), CAM, BOOM, K("EXIT", "agp_hud_k_exit_chair", "Get up (beside the chair)") }
+end
 S.sg_vehicle_destiny = capital("destiny", { "agp_hud_n_destiny", "Destiny" }, "Destiny", {
-	keys = { FLY, UPDOWN, BOOST, ROLL, FIRE, K("TRACK", "agp_hud_k_sideturrets", "Turrets at the crosshair (hold)"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT } })
+	keys = function(e) if (e:GetNWBool("AGPWalkInside")) then return dstWalkKeys() end return DST_KEYS end,
+	marker = function(e) if (e:GetNWBool("AGPWalkInside") and e.FirstPerson) then return "center" end return "aim" end,
+	-- the menu key at the bottom middle (the walk-in Destiny)
+	extra = function(e, th)
+		if (not e:GetNWBool("AGPWalkInside")) then return end
+		local txt = L("agp_hud_menu_hint", "Ship menu")
+		surface.SetFont("AGPHudTitle")
+		local w = surface.GetTextSize(txt) + 60
+		local x, y = ScrW() / 2 - w / 2, ScrH() - 20 - 32
+		HUD.Panel(x, y, w, 32, th, 10)
+		draw.SimpleText(txt, "AGPHudTitle", x + 12, y + 16, Color(235, 240, 250), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		draw.SimpleText("[1]", "AGPHudKey", x + w - 16, y + 16, th.line, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+	end })
 -- AGP: the seed ship sets Stargates down (B): its factory row (on board / coming out / lowering / building); when ready, how
 -- high the belly is over the ground in the player's own unit, green inside the range the ship builds in
 --

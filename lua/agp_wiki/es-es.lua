@@ -54,6 +54,11 @@ pages = {
 2. Escribe la dirección o elígela de la lista.
 3. Haz clic en **Dial**. **Abort Dialling / Close Gate** lo detiene.
 - En el mismo menú ajustas la dirección, el grupo y el nombre de la puerta, y si es privada.
+# Ajustes de la puerta: el menú [C]
+1. Mira la puerta, mantén [C] y haz clic derecho en la puerta.
+2. Elige una opción. Cada tipo de puerta tiene las suyas, p. ej. **Tipo de horizonte de sucesos**, **Color del horizonte de sucesos**, cierre automático.
+- **Punto de origen** (puertas con el anillo SG-1): el símbolo de origen de la puerta, p. ej. **Tierra (portal de la Antártida)**, Abydos, P7J-989, **Planeta Fénix**.
+> El portal de la Antártida es un punto de origen, no un grupo. Dirección, grupo y nombre: [E] en la puerta.
 # Iris
 - Herramienta **Iris**: clic izquierdo en una puerta. Tecla: [2] del teclado numérico la activa o desactiva.
 - **Iris Computer** (Portales y anillos): acércalo a una puerta con iris, [E] = menú (códigos, cierre automático).

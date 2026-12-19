@@ -276,7 +276,7 @@ function ENT:SpawnFunction(p,t)
 	e:SetAngles(ang);
 	e:SetGateGroup("U@#");
 	e:SetLocale(true);
-	e:CartersRamps(t); -- put gate on carters ramps
+	if (not e:CartersRamps(t)) then e:StandOnGround(t, p) end; -- put gate on carters ramps; AGP: not on a ramp: on the ground (stargate_base)
 	e:SetWire("Dialing Mode",-1);
 	return e;
 end

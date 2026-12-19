@@ -195,6 +195,8 @@ StarGate.Ramps.Anim = {
 StarGate.Ramps.NonAnimDefault = "models/iziraider/ramp1/ramp1.mdl"
 
 StarGate.Ramps.NonAnim = {
+    ["models/agp/gates/agp_wxt_ramp.mdl"] = {}, -- AGP: the Wormhole X-Treme! ramp in the ramp tool
+    ["models/agp/gates/agp_orlin_ramp_full.mdl"] = {}, -- AGP: the Orlin gate's ramp and brace in full size, for normal gates
     ["models/iziraider/ramp1/ramp1.mdl"] = {},
     ["models/iziraider/ramp2/ramp2.mdl"] = {},
     ["models/iziraider/ramp3/ramp3.mdl"] = {Vector(0, 0, 0), Angle(0, 270, 0)},
@@ -246,6 +248,8 @@ StarGate.RampOffset = {} -- Remove old array if reload, idk if this needed, just
 -- For StarGates
 StarGate.RampOffset.Gates = {
     ["models/zup/ramps/sgc_ramp.mdl"] = {Vector(0, 0, 0)},
+    ["models/agp/gates/agp_wxt_ramp.mdl"] = {Vector(0, 0, 138)}, -- AGP: the Wormhole X-Treme! gate on its own ramp
+    ["models/agp/gates/agp_orlin_ramp_full.mdl"] = {Vector(0, 0, 0)}, -- AGP: a normal gate in the full-size Orlin brace (its centre at the ramp's origin)
     ["models/zup/ramps/brick_01.mdl"] = {Vector(0, 0, -10)},
     ["models/iziraider/sguramp/sgu_ramp.mdl"] = {Vector(-105, 0, 96)},
     ["models/iziraider/ramp1/ramp1.mdl"] = {Vector(-240, 0, 128)},

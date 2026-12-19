@@ -200,6 +200,12 @@ converted to Source formats.
 - Stargate (Alteran) (stargate_alteran): own models and code, a remaster of the Alteran gate's form (own Ancient-style glyphs)
   on CAP's Stargate SG1 gate (aVoN, Madman07, Llapp,
   Rafael De Jongh, AlexALX).
+- Stargate (Wormhole X-Treme!) (stargate_wormholex): own models and code, built after the series' production drawings of the
+  Wormhole X-Treme! set gate and ramp (MGM), on CAP's Stargate Atlantis gate (aVoN, Madman07, Llapp, Rafael De Jongh, AlexALX).
+- Orlin gate ramp in full size (ramp tool): ZsDaniel's minigate ramp and brace (CAP team), scaled to fit a normal Stargate.
+- City DHD with Milky Way glyphs: ZsDaniel's City DHD textures with MarkJaw's Milky Way glyph art (CAP team; glyphs MGM).
+- Points of origin (Antarctic, P7J-989, Phoenix planet): Madman07's SG-1 ring and MarkJaw's DHD buttons (CAP team), symbols
+  modelled after the series (MGM).
 - Wraith enzyme and tretonin (wraith_enzyme, tretonine): own models and code, designed after the series;
   Half-Life 2's injection sound.
 - Goa'uld healing device (goauld_healing_device): own model and code, designed after the series; Half-Life 2's health charger hum.

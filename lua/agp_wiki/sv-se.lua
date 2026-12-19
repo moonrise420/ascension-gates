@@ -54,6 +54,11 @@ pages = {
 2. Skriv adressen eller välj den i listan.
 3. Klicka **Dial**. **Abort Dialling / Close Gate** stoppar.
 - I samma meny ställer du in portens egen adress, grupp och namn, och om den är privat.
+# Portinställningar: menyn [C]
+1. Titta på porten, håll [C] och högerklicka på porten.
+2. Välj en post. Varje porttyp har sina egna, t.ex. **Typ av händelsehorisont**, **Händelsehorisontens färg**, automatisk stängning.
+- **Ursprungssymbol** (portar med SG-1-ringen): portens hemsymbol, t.ex. **Jorden (Antarktisporten)**, Abydos, P7J-989, **Fenixplaneten**.
+> Antarktisporten är en ursprungssymbol, inte en grupp. Adress, grupp och namn: [E] på porten.
 # Iris
 - Verktyget **Iris**: vänsterklick på en port. Tangent: numpad [2] växlar den.
 - **Iris Computer** (Stjärnportar och ringar): rör den vid en port med iris, [E] = meny (koder, automatisk stängning).

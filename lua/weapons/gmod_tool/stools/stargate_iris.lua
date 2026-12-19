@@ -27,7 +27,7 @@ TOOL.ClientConVar["activate"] = KEY_B;
 TOOL.ClientConVar["deactivate"] = KEY_C;
 -- The default model for the GhostPreview
 TOOL.ClientConVar["model"] = "models/zup/Stargate/iris.mdl";
-TOOL.GhostExceptions = {"stargate_atlantis","stargate_sg1","stargate_alteran","stargate_tollan","stargate_infinity","stargate_universe","stargate_ori"}; -- Add your entity class to this, to stop drawing the GhostPreview on this
+TOOL.GhostExceptions = {"stargate_atlantis","stargate_sg1","stargate_alteran","stargate_wormholex","stargate_tollan","stargate_infinity","stargate_universe","stargate_ori"}; -- Add your entity class to this, to stop drawing the GhostPreview on this
 -- Holds modles for a selection in the tooltab and allows individual Angle and Position offsets {Angle=Angle(1,2,3),Position=Vector(1,2,3} for the GhostPreview
 TOOL.List = "StargateIrisModels"; -- The listname of garrys "List" Module we use for models
 list.Set(TOOL.List,"models/zup/Stargate/iris.mdl",{});

@@ -7,9 +7,9 @@ Ascension Gates is based on Carter's Addon Pack and CAP Enhanced. It adds bug fi
 ## Install
 **Steam Workshop (easiest):** subscribe to [Ascension Gates](https://steamcommunity.com/sharedfiles/filedetails/?id=3840679305) - Steam brings everything it needs with it.
 
-**By hand:** download four zips and unpack them into `garrysmod/addons/`: `ascension_gates-1.0.9.zip` (the code) from
+**By hand:** download four zips and unpack them into `garrysmod/addons/`: `ascension_gates-1.1.0.zip` (the code) from
 the [latest release](../../releases/latest), and `ascension_gates_res1`, `_res2`, `_res3` (models, sounds, maps and
-materials, 2.9 GB together) from [release 1.0.9](../../releases/tag/v1.0.9) - the content has not changed since,
+materials, 2.9 GB together) from [release 1.1.0](../../releases/tag/v1.1.0) - the content has not changed since,
 so it is needed only once. It also needs
 [PowerGrid](https://github.com/moonrise420/powergrid) and [Wiremod](https://github.com/wiremod/wire).
 
@@ -41,12 +41,16 @@ Please use [Issues](../../issues): pick *Bug report* or *Wish or idea*. On the S
 ## What's inside
 
 ### Stargates and rings
-- Milky Way (SG-1), Pegasus (Atlantis), Universe, Supergate, Movie, Infinity, Orlin, Tollan, Alteran and Virgo gates
-- DHDs, iris and Goa'uld iris, iris computer, GDO, mobile DHD
+- Milky Way (SG-1), Pegasus (Atlantis), Universe, Supergate, Movie, Infinity, Orlin, Tollan, Alteran, Virgo and Wormhole X-Treme! gates. They stand set in the ground with the opening at ground level, as in the series.
+- Whether a ship or build fits through is decided by physics: the ring stops what is too wide, the rest goes through whole. Whatever comes out is set down on free ground in front of the gate.
+- Points of origin: Earth, Abydos, Earth's Antarctic gate, P7J-989 and the Phoenix planet, shown on the ring and on the DHD
+- DHDs (also a City DHD with Milky Way glyphs and the Pegasus concept DHD), iris and Goa'uld iris, iris computer, GDO, mobile DHD
+- Ramps for the gates, among them the Orlin ramp in full size
 - Ring transporters with panels and a hand-held ring caller
 
 ### Ships
 - **Ha'tak** you can walk through (where the map has room for it): five decks, pel'tak, gate room, glider bay, barracks, sarcophagus. Power crystals feed every system - pull one and that system gets weaker. Strangers can steal the ship with the control crystal, unless the server switches that off.
+- **Destiny 2.0** you can walk through: gate room with its Stargate, bridge, observation deck, kino room, interface chair, mess hall, infirmary, crew quarters and shield room. Dial its gate to get aboard, fly it from the bridge chair, jump to FTL and dive through a star to refill its power. Ship menu with key 1 in a seat.
 - Death Glider, Al'kesh, Tel'tak, Puddle Jumper, F-302, Daedalus, Wraith Dart
 - Aurora, Destiny, O'Neill, Prometheus, Ori Mothership, Wraith Cruiser, Replicator Mothership, Traveler, Gate Seeder
 - Hyperspace windows, shields, cloaks

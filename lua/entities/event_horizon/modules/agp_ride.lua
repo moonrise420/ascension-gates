@@ -467,10 +467,20 @@ if (SERVER) then
 					if (d < need) then k:SetPos(k:GetPos() + fwd * (need - d)) end
 				end
 			end
-			-- a player or NPC steps out on the ground in front of the gate
+			-- a player or NPC steps out on the floor in front of the gate. (a player came out of the Destiny's gate in its
+			-- ramp's floor: the spot was a fixed 80 below the gate's middle, the ramp stands higher. Now the floor is
+			-- looked for, and what is still in something is moved out: ENT:AGPArriveFree.)
 			if (IsValid(k) and (k:IsPlayer() or k:IsNPC())) then
-				local g = (cfd and self or self.Target):GetParent()
-				k:SetPos(g:GetPos() + g:GetForward() * 30 + g:GetUp() * -80)
+				local eh = cfd and self or self.Target
+				local g = eh:GetParent()
+				k:SetPos(self:AGPFloorInFront(k, eh) or (g:GetPos() + g:GetForward() * 30 + g:GetUp() * -80))
+				self:AGPArriveFree({ [k] = true }, eh)
+			end
+			-- a ship moved out above, or anything else still in a floor or wall: free
+			if (IsValid(k) and not k:IsPlayer() and not k:IsNPC()) then
+				local list = { [k] = true }
+				for _, v in ipairs(istable(attached) and attached.Attached or {}) do if (IsValid(v)) then list[v] = true end end
+				self:AGPArriveFree(list, cfd and self or self.Target)
 			end
 		end
 		if (IsValid(k) and not block) then hook.Run("StarGate.Arrived", k, (cfd and self or self.Target):GetParent()) end

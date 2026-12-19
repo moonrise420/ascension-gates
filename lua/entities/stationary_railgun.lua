@@ -135,6 +135,12 @@ if SERVER then
         end
 
         local ballpos = ent1:WorldToLocal(data.Pos)
+        -- AGP: the hinge in the turntable's frame and the muzzle in the barrel's frame, measured once here: on the server
+        -- the attachments of a part that is moved by SetPos (a SpaceGrid ship's rider) stay where they were (60+ units
+        -- behind in flight). PlaceParts and the shooting take them from here.
+        self.BallLocal = ballpos
+        local fire = ent2:GetAttachment(ent2:LookupAttachment("FIRE"))
+        if (fire and fire.Pos) then self.FireLocal = ent2:WorldToLocal(fire.Pos) end
         constraint.NoCollide(self.Entity, ent1, 0, 0)
         constraint.NoCollide(ent1, ent2, 0, 0)
         constraint.NoCollide(self.Entity, ent2, 0, 0)
@@ -243,20 +249,38 @@ if SERVER then
     end
 
     -----------------------------------PHYSIC----------------------------------
+    -- AGP: turntable and barrel put on their places about their own axes - the turntable turns about the stand's up
+    -- axis, the barrel about its hinge on the turntable. Used while the barrel is frozen (a SpaceGrid ship's rider, or
+    -- frozen by hand): the axes (ballsockets) cannot hold frozen parts, and the shadow control turned the barrel about its
+    -- mass centre, 53 units from its hinge - it slid off the turntable (4.6 units in ptrail's flight).
+    function ENT:PlaceParts(cannAng)
+        local st, tn, cn = self.Stand, self.Turn, self.Cann
+        if not (IsValid(st) and IsValid(tn) and IsValid(cn)) then return end
+        -- (a pasted gun: the hinge from the barrel, which sits 10.25 beside it on its pitch axis - SpawnRest)
+        self.BallLocal = self.BallLocal or tn:WorldToLocal(cn:LocalToWorld(Vector(0, 10.25, 0)))
+        local turnPos, turnAng = st:GetPos(), st:LocalToWorldAngles(Angle(0, self.Yaw, 0))
+        local hinge = LocalToWorld(self.BallLocal, angle_zero, turnPos, turnAng)
+        tn:SetPos(turnPos)
+        tn:SetAngles(turnAng)
+        cn:SetAngles(cannAng)
+        cn:SetPos(hinge + cannAng:Right() * 10.25)
+    end
+
     function ENT:PhysicsUpdate(phys, deltatime)
         if (not IsValid(self.Cann)) then return end
-        local data = self.Cann:GetAttachment(self.Cann:LookupAttachment("FIRE"))
-        if (not (data and data.Pos)) then return end
-        self.ShootPos = data.Pos - self.Cann:GetForward() * 5
+        if (not self.FireLocal) then
+            local data = self.Cann:GetAttachment(self.Cann:LookupAttachment("FIRE"))
+            if (not (data and data.Pos)) then return end
+            self.FireLocal = self.Cann:WorldToLocal(data.Pos)
+        end
+        self.ShootPos = self.Cann:LocalToWorld(self.FireLocal) - self.Cann:GetForward() * 5
 
         if (self.Active and IsValid(self.Driver)) then
             if (self.Control == 1) then
-                local ang = self.Driver:GetAimVector():Angle()
-                local angstand = self.Stand:GetAngles()
-                local a = math.NormalizeAngle(ang.Pitch)
-                local b = math.NormalizeAngle(ang.Yaw)
-                local c = -1 * (a - angstand.Pitch)
-                local d = b - angstand.Yaw
+                -- (AGP: the aim in the stand's own frame - a world angle minus the stand's was only right on a level stand)
+                local ang = self.Stand:WorldToLocalAngles(self.Driver:GetAimVector():Angle())
+                local c = -1 * math.NormalizeAngle(ang.Pitch)
+                local d = math.NormalizeAngle(ang.Yaw)
                 local e = math.ApproachAngle(self.Pitch, c, 0.5)
                 local f = math.ApproachAngle(self.Yaw, d, 0.5)
                 self.Pitch = math.Clamp(e, 15, 85)
@@ -301,7 +325,7 @@ if SERVER then
                 end
 
                 if (TargetPos) then
-                    local ShootAngle = (TargetPos - self.ShootPos):Angle() - self.Stand:GetAngles()
+                    local ShootAngle = self.Stand:WorldToLocalAngles((TargetPos - self.ShootPos):Angle())
                     local a = -1 * math.NormalizeAngle(ShootAngle.Pitch)
                     local b = math.NormalizeAngle(ShootAngle.Yaw + 180)
                     local c = math.ApproachAngle(self.Pitch, a, 0.5)
@@ -314,11 +338,19 @@ if SERVER then
 
         if (IsValid(self.Cann) and IsValid(self.Cann:GetPhysicsObject())) then
             local Cannon = self.Cann:GetPhysicsObject()
+            -- AGP: the barrel's angles in the stand's own frame. Stand angles + Angle(pitch, yaw, 0) was only right on a level
+            -- stand: on a ship that pitched and rolled the barrel turned away from its aim by itself (ptrail).
+            local cannAng = self.Stand:LocalToWorldAngles(Angle(self.Pitch, self.Yaw, 0))
+            -- (the wake also keeps this gun's PhysicsUpdate running while all its parts are frozen)
             Cannon:Wake()
+            if (not Cannon:IsMotionEnabled()) then
+                self:PlaceParts(cannAng)
+                return
+            end
 
             self.CannPhys = {
                 secondstoarrive = 0.2,
-                angle = self.Stand:GetAngles() + Angle(self.Pitch, self.Yaw, 0),
+                angle = cannAng,
                 maxangular = 1000000,
                 maxangulardamp = 100000000,
                 dampfactor = 0.8,
@@ -536,6 +568,8 @@ if SERVER then
         if dupeInfo.CannID then
             self.Cann = CreatedEntities[dupeInfo.CannID]
         end
+
+        self.BallLocal, self.FireLocal = nil, nil   -- (measured anew from the pasted parts: PlaceParts, PhysicsUpdate)
 
         self.Driver = NULL
         self.Pitch = 15

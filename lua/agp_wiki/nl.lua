@@ -54,6 +54,11 @@ pages = {
 2. Typ het adres of kies het uit de lijst.
 3. Klik op **Dial**. **Abort Dialling / Close Gate** stopt het.
 - In hetzelfde menu stel je het adres, de groep en de naam van de gate in, en of ze privé is.
+# Gate-instellingen: het menu [C]
+1. Kijk naar de gate, houd [C] ingedrukt en klik met rechts op de gate.
+2. Kies een item. Elk soort gate heeft zijn eigen, bijv. **Type waarnemingshorizon**, **Kleur van de waarnemingshorizon**, automatisch sluiten.
+- **Oorsprongssymbool** (gates met de SG-1-ring): het thuissymbool van de gate, bijv. **Aarde (Antarctische poort)**, Abydos, P7J-989, **Feniksplaneet**.
+> De Antarctische poort is een oorsprongssymbool, geen groep. Adres, groep en naam: [E] op de gate.
 # Iris
 - Gereedschap **Iris**: linksklik op een gate. Toets: [2] op het cijferblok schakelt hem om.
 - **Iris Computer** (Poorten en ringen): houd hem tegen een gate met iris, [E] = menu (codes, automatisch sluiten).

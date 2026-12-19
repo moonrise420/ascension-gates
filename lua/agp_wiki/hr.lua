@@ -54,6 +54,11 @@ pages = {
 2. Upiši adresu ili je odaberi s popisa.
 3. Klikni **Dial**. **Abort Dialling / Close Gate** to zaustavlja.
 - U istom izborniku postavljaš adresu vrata, grupu, ime i jesu li privatna.
+# Postavke vrata: izbornik [C]
+1. Pogledaj vrata, drži [C] i klikni desnom tipkom na vrata.
+2. Odaberi stavku. Svaka vrsta vrata ima svoje, npr. **Vrsta horizonta događaja**, **Boja horizonta događaja**, automatsko zatvaranje.
+- **Točka ishodišta** (vrata s prstenom SG-1): početni simbol vrata, npr. **Zemlja (antarktička vrata)**, Abydos, P7J-989, **Planet Feniks**.
+> Antarktička vrata su točka ishodišta, ne grupa. Adresa, grupa i ime: [E] na vratima.
 # Irisa
 - Alat **Irisa**: lijevi klik na vrata. Tipke: numerička [2] je prebacuje.
 - **Računalo irise** (Zvjezdana vrata i prstenje): prisloni ga na vrata s irisom, [E] = izbornik (kodovi, automatsko zatvaranje).

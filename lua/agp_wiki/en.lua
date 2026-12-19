@@ -54,6 +54,11 @@ pages = {
 2. Type the address or pick it from the list.
 3. Click **Dial**. **Abort Dialling / Close Gate** stops it.
 - In the same menu you set the gate's own address, group and name, and if it is private.
+# Gate settings: the [C] menu
+1. Look at the gate, hold [C] and right-click the gate.
+2. Pick an entry. Each gate type has its own, e.g. **Event horizon type**, **Event Horizon Colour**, auto-close.
+- **Point of origin** (gates with the SG-1 ring): the gate's home symbol, e.g. **Earth (Antarctic gate)**, Abydos, P7J-989, **Phoenix planet**.
+> The Antarctic gate is a point of origin, not a group. Address, group and name: [E] on the gate.
 # Iris
 - Tool **Iris**: left click on a gate. Keys: numpad [2] toggles it.
 - **Iris Computer** (StarGates and Rings): touch it to a gate with an iris, [E] = menu (codes, auto close).

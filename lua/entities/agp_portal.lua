@@ -282,7 +282,7 @@ if CLIENT then
 	-- should this doorway show the other side for a camera at pos? In front of it, or inside its box behind the plane
 	-- (the eye has crossed, the server moves us over in a moment)
 	local function wants(P, pos)
-		if (not P:Linked() or P:IsDormant()) then return false end
+		if (not (P.Linked and P:Linked()) or P:IsDormant()) then return false end
 		local fs = P:GetFrameSelf()
 		if (IsValid(fs) and fs:GetNWBool("AGPCloaked")) then return false end   -- a cloaked ship shows no doorways
 		if (P:GetPos():DistToSqr(pos) > DRAWDIST * DRAWDIST) then return false end
@@ -306,7 +306,7 @@ if CLIENT then
 	local cross, crossO
 	net.Receive("AGP_PortalCross", function()
 		local P, E, na = net.ReadEntity(), net.ReadEntity(), net.ReadAngle()
-		if (not IsValid(P) or not IsValid(E) or not P:Linked() or not E:Linked()) then cross = nil crossO = nil return end
+		if (not IsValid(P) or not IsValid(E) or not (P.Linked and P:Linked()) or not (E.Linked and E:Linked())) then cross = nil crossO = nil return end
 		crossO = { P = P, E = E, till = CurTime() + 0.5 }
 		local oa = E:CarryAng(na)   -- the same view on the old side
 		if (math.abs(math.AngleDifference(oa.y, na.y)) < 3 and math.abs(math.AngleDifference(oa.p, na.p)) < 3) then cross = nil return end   -- frames face the same way
@@ -331,7 +331,7 @@ if CLIENT then
 		-- the real position jumped through a doorway: a crossing, also when the server's message is not in yet
 		if (not crossO and lastNetEye and eye:DistToSqr(lastNetEye) > 300 * 300) then
 			for _, P in ipairs(ents.FindByClass("agp_portal")) do
-				if (P:Linked() and not P:GetViewOnly() and near(P, lastNetEye) and near(P:GetExit(), eye)) then
+				if ((P.Linked and P:Linked()) and not P:GetViewOnly() and near(P, lastNetEye) and near(P:GetExit(), eye)) then
 					crossO = { P = P, E = P:GetExit(), till = CurTime() + 0.5 }
 					break
 				end
@@ -379,7 +379,7 @@ if CLIENT then
 		local st = camState
 		if (st and (not IsValid(st.P) or CurTime() - st.seen > 0.5)) then st = nil; camState = nil end
 		for _, P in ipairs(ents.FindByClass("agp_portal")) do
-			if (P:Linked() and not P:GetViewOnly() and P:GetPos():DistToSqr(anchor) < 4000 * 4000) then
+			if ((P.Linked and P:Linked()) and not P:GetViewOnly() and P:GetPos():DistToSqr(anchor) < 4000 * 4000) then
 				frames[P:GetFrameSelf()] = true; frames[P:GetFrameExit()] = true; any = true
 				local la, lo = P:WorldToLocal(anchor), P:WorldToLocal(origin)
 				local w, h = P:GetPortalWidth() / 2, P:GetPortalHeight() / 2
@@ -424,7 +424,7 @@ if CLIENT then
 		local pos = ve:GetPos()
 		if (ve == lastVE and lastVEPos and pos:DistToSqr(lastVEPos) > 300 * 300) then
 			for _, P in ipairs(ents.FindByClass("agp_portal")) do
-				if (P:Linked() and not P:GetViewOnly() and P:CarryPos(lastVEPos):DistToSqr(pos) < 400 * 400) then
+				if ((P.Linked and P:Linked()) and not P:GetViewOnly() and P:CarryPos(lastVEPos):DistToSqr(pos) < 400 * 400) then
 					local a = P:CarryAng(ply:EyeAngles()); a.r = 0
 					ply:SetEyeAngles(a)
 					turnedFrame, turnedAng = FrameNumber(), a

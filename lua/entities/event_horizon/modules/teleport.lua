@@ -235,8 +235,8 @@ function ENT:PrepareTeleport(t)
 	local dir = g[2]:GetForward();
 	local trace = util.QuickTrace(p[3]-20*dir,-4096*dir,g[2]:GetTraceIgnoredEntities()); -- The -20*dir is a sort of "grace"-offset to make sure it does not collide really with anything
 	ret.Entity.Position.New = ret.Entity.Position.New + dir*math.Clamp(lenght - (1-trace.Fraction)*4096,0,4096);
-	
-		
+	ret.ExitEH = g[2]; -- AGP: the horizon it comes out of (ENT:AGPArriveFree)
+
 	return ret;
 end
 
@@ -468,6 +468,7 @@ function ENT:Teleport(e,block,attached)
 				ent.__StargateTeleport = immunity;
 				if (IsValid(ent)) then out[ent] = true end
 			end
+			self:AGPArriveFree(out, entities.ExitEH or self.Target);
 			self:AGPExitPush(out);
 		end
 	end
@@ -518,6 +519,123 @@ function ENT:AGPExitPush(list)
 		end
 		if (not busy) then timer.Remove(id) end
 	end);
+end
+
+--################# AGP: what comes out of a gate stands in free space. The far side was placed by the height
+-- over the ground on this side; the far gate's ring and what it stands on were not looked at: from a gate set into
+-- the ground to the Destiny's gate on its ramp a player came out in the ring and the ramp's floor and could not
+-- move. Whatever comes out inside the world, the ring or a fixed thing is moved up / forward to the nearest free spot
+-- in front of the gate that is reached from the opening (never through a floor or a wall), all of a contraption alike.
+local FREE_F = { 0, 4, 8, 16, 24, 32, 48, 64, 96, 128, 160, 200 };
+local FREE_U = { 0, 2, 4, 8, 12, 18, 24, 32, 40, 48, 56, 64, 80, 96, 128, 160 };
+local FREE_STEPS = {};
+for _, f in ipairs(FREE_F) do for _, u in ipairs(FREE_U) do
+	if (f + u > 0) then FREE_STEPS[#FREE_STEPS + 1] = { f, u, math.sqrt(f * f + u * u) } end
+end end
+table.sort(FREE_STEPS, function(a, b) if (a[3] ~= b[3]) then return a[3] < b[3] end return a[2] > b[2] end);
+
+-- what is in the way of an arrival: the world, the gate's ring and iris, fixed and big things. Not: what arrives,
+-- the horizons, players and NPCs (they move apart), small loose props (physics pushes them away).
+function StarGate.AGPArrivalFilter(moving, gate)
+	return function(x)
+		if (moving[x]) then return false end
+		if (x:GetClass() == "event_horizon" or x:IsPlayer() or x:IsNPC()) then return false end
+		if (x == gate or x.IsStargate or (IsValid(gate) and x == gate.Iris)) then return true end
+		local ph = x:GetPhysicsObject();
+		if (IsValid(ph) and ph:IsMoveable() and not IsValid(x:GetParent()) and x:BoundingRadius() < 60) then return false end
+		return true;
+	end
+end
+
+-- e (players and NPCs by their walking box, the rest by its own collision) overlaps something at its place + off
+function StarGate.AGPArrivalStuck(e, off, filter)
+	local pos = e:GetPos() + off;
+	local tr;
+	if (e:IsPlayer() or e:IsNPC()) then
+		local mn, mx;
+		if (e:IsPlayer()) then
+			if (e:Crouching()) then mn, mx = e:GetHullDuck() else mn, mx = e:GetHull() end
+		else
+			mn, mx = e:OBBMins(), e:OBBMaxs();
+		end
+		tr = util.TraceHull({ start = pos, endpos = pos, mins = mn, maxs = mx, mask = e:IsPlayer() and MASK_PLAYERSOLID or MASK_NPCSOLID, filter = filter });
+	else
+		tr = util.TraceEntity({ start = pos, endpos = pos, mask = MASK_SOLID, filter = filter }, e);
+	end
+	return tr.StartSolid or tr.Hit;
+end
+
+-- list: { [entity] = true } that just came out of horizon eh. Returns the offset it was moved by (or nil).
+function ENT:AGPArriveFree(list, eh)
+	if (not IsValid(eh) or not list or not next(list)) then return end
+	local gate = eh:GetParent();
+	local moving, movers = {}, {};
+	for e in pairs(list) do
+		if (IsValid(e)) then
+			moving[e] = true;
+			for _, c in ipairs(e:GetChildren()) do moving[c] = true end
+		end
+	end
+	for e in pairs(list) do
+		if (IsValid(e) and not IsValid(e:GetParent()) and not e.AGPReplicator and not self:AGPIsShot(e) and e:IsSolid()) then
+			movers[#movers + 1] = e;
+		end
+	end
+	if (#movers == 0) then return end
+	table.sort(movers, function(a, b) return a:BoundingRadius() > b:BoundingRadius() end);
+	while (#movers > 40) do table.remove(movers) end
+	local filter = StarGate.AGPArrivalFilter(moving, gate);
+	local function anyStuck(off)
+		for _, e in ipairs(movers) do if (StarGate.AGPArrivalStuck(e, off, filter)) then return e end end
+	end
+	local who = anyStuck(vector_origin);
+	if (not who) then return end
+	-- forward is out of the horizon; up is against gravity (a gate tilted back still lifts things up, not into it)
+	local fwd, up = eh:GetForward(), Vector(0, 0, 1);
+	local from = eh:GetPos();
+	local base = movers[1];
+	local found;
+	for _, st in ipairs(FREE_STEPS) do
+		local off = fwd * st[1] + up * st[2];
+		if (not anyStuck(off)) then
+			-- reached from the opening: nothing solid between the horizon's middle and the spot
+			local tr = util.TraceLine({ start = from, endpos = base:WorldSpaceCenter() + off, mask = MASK_SOLID, filter = filter });
+			if (not tr.Hit) then found = off break end
+		end
+	end
+	eh.AGPLastArriveFree = { who = who:GetClass(), off = found, at = CurTime() };
+	if (not found) then return end
+	for e in pairs(list) do
+		if (IsValid(e) and not IsValid(e:GetParent())) then
+			e:SetPos(e:GetPos() + found);
+			local n = e:GetPhysicsObjectCount();
+			if (n > 1 and not e:IsVehicle()) then -- a ragdoll: every bone with it
+				for i = 0, n - 1 do
+					local b = e:GetPhysicsObjectNum(i);
+					if (IsValid(b)) then b:SetPos(b:GetPos() + found) end
+				end
+			end
+		end
+	end
+	return found;
+end
+
+-- AGP: the floor in front of a gate for a player / NPC stepping out of it (the wormhole ride): a box the size of its
+-- walking box goes down from the opening's middle, 30 in front of the horizon, to the first thing it stands on - the
+-- ground, a ramp, the ring's lower edge. nil when the gate is not upright or there is nothing below.
+function ENT:AGPFloorInFront(e, eh)
+	if (not IsValid(eh)) then return end
+	local fwd = eh:GetForward();
+	if (math.abs(fwd.z) > 0.5) then return end
+	local mn, mx;
+	if (e:IsPlayer()) then mn, mx = e:GetHull() else mn, mx = e:OBBMins(), e:OBBMaxs() end
+	local moving = { [e] = true };
+	for _, c in ipairs(e:GetChildren()) do moving[c] = true end
+	local top = eh:GetPos() + fwd * 30 - Vector(0, 0, (mx.z - mn.z) / 2);
+	local tr = util.TraceHull({ start = top, endpos = top - Vector(0, 0, eh:BoundingRadius() + 120), mins = mn, maxs = mx,
+		mask = e:IsPlayer() and MASK_PLAYERSOLID or MASK_NPCSOLID, filter = StarGate.AGPArrivalFilter(moving, eh:GetParent()) });
+	if (tr.StartSolid or not tr.Hit) then return end
+	return tr.HitPos + Vector(0, 0, 1);
 end
 
 --################# The entity which should get teleported has been destroyed: Shield blocked or wrong side entered? @aVoN

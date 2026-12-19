@@ -12,7 +12,7 @@ end
 local NICE = { -- readable names for the list
     stargate_sg1 = "Stargate (SG-1)", stargate_movie = "Stargate (Movie)", stargate_atlantis = "Stargate (Atlantis)",
     stargate_universe = "Stargate (Universe)", stargate_infinity = "Stargate (Infinity)", stargate_tollan = "Stargate (Tollan)",
-    stargate_orlin = "Stargate (Orlin)", stargate_supergate = "Supergate", stargate_alteran = "Stargate (Alteran)",
+    stargate_orlin = "Stargate (Orlin)", stargate_supergate = "Supergate", stargate_alteran = "Stargate (Alteran)", stargate_wormholex = "Stargate (Wormhole X-Treme!)",
     stargate_virgo = "Stargate (Virgo)", stargate_iris = "Iris", goauld_iris = "Goa'uld iris", mobile_dhd = "Mobile DHD",
 }
 local function nice(c)

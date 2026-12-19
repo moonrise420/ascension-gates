@@ -54,6 +54,11 @@ pages = {
 2. Kirjuta aadress või vali loendist.
 3. Klõpsa **Dial**. **Abort Dialling / Close Gate** peatab.
 - Samas menüüs sead värava enda aadressi, grupi ja nime ning selle, kas see on privaatne.
+# Värava seaded: menüü [C]
+1. Vaata väravat, hoia [C] all ja paremklõpsa väraval.
+2. Vali kirje. Igal väravatüübil on omad, nt **Sündmuste horisondi tüüp**, **Sündmuste horisondi värv**, automaatne sulgemine.
+- **Lähtepunkt** (SG-1 rõngaga väravad): värava kodusümbol, nt **Maa (Antarktika värav)**, Abydos, P7J-989, **Fööniksi planeet**.
+> Antarktika värav on lähtepunkt, mitte grupp. Aadress, grupp ja nimi: [E] väraval.
 # Iris
 - Tööriist **Iris**: vasak klõps väravale. Klahv: numpad [2] lülitab seda.
 - **Iris Computer** (Väravad ja ringitransporterid): puuduta sellega iirisega väravat, [E] = menüü (koodid, automaatne sulgemine).

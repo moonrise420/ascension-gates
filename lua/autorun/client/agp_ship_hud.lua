@@ -310,13 +310,23 @@ function HUD.SmoothMarker(pos)
 	return mx, my
 end
 local function drawMarker(e, spec, th)
-	if (not spec.marker) then return end
+	local mk = spec.marker
+	if (isfunction(mk)) then mk = mk(e) end -- AGP: a marker by the view (the walk-in Destiny's cockpit: "center")
+	if (not mk) then return end
 	local hit
-	if (spec.marker == "aim" and AGP.ShipAimHit) then
+	if (mk == "center") then
+		local c = th.line
+		local x, y = ScrW() / 2, ScrH() / 2
+		surface.DrawCircle(x, y, 10, c.r, c.g, c.b, 220)
+		surface.SetDrawColor(c)
+		surface.DrawRect(x - 1, y - 1, 2, 2)
+		return
+	end
+	if (mk == "aim" and AGP.ShipAimHit) then
 		hit = AGP.ShipAimHit -- AGP: the point the guns aim at (lua/autorun/agp_ship_aim.lua)
 	else
-		local dir = spec.marker == "aim" and EyeAngles():Forward() or e:GetForward()
-		local start = spec.marker == "aim" and EyePos() or e:GetPos() -- "aim": along the view from the camera (the guns aim there)
+		local dir = mk == "aim" and EyeAngles():Forward() or e:GetForward()
+		local start = mk == "aim" and EyePos() or e:GetPos() -- "aim": along the view from the camera (the guns aim there)
 		-- AGP: never on the craft itself (its shield bubble and parts parented deeper held the mark on the hull)
 		hit = util.TraceLine({ start = start, endpos = start + dir * 30000, filter = function(x) return x ~= LocalPlayer() and not (AGP.ShipPart and AGP.ShipPart(e, x) or x == e or x:GetParent() == e) end }).HitPos
 	end

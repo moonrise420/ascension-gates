@@ -22,6 +22,7 @@ ENT.DialSlowDelay = 2.0
 ENT.StargateRingRotate = true
 ENT.StargateHasSGCType = true
 ENT.StargateTwoPoO = true
+ENT.AGPPoOGlyphs = true -- AGP: the SG-1 ring, so the extra points of origin can be shown (stargate_base/init.lua)
 ENT.StargateHas9ChevSpecial = true
 
 function ENT:GetRingAng()

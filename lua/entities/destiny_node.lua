@@ -16,7 +16,10 @@ ENT.AGPKind = "node"
 ENT.AGPModel = "models/agp_power/agp_node_destiny.mdl"
 ENT.AGPCapacity = 0
 ENT.AGPRate = 0
-ENT.AGPSurface = { pos = Vector(-16.91, 0, 13.05), w = 40.8, h = 15.2, tilt = 20 }
+-- the screen was drawn 0.05 in front of the model's screen face: two surfaces almost in one plane fight for the depth
+-- (z-fighting). It now stands 0.45 in front of it (along its normal, tilted back 20 degrees); a picture or inlay is
+-- always at least 0.4 proud.
+ENT.AGPSurface = { pos = Vector(-16.53, 0, 13.19), w = 40.8, h = 15.2, tilt = 20 }
 list.Set("CAP.Entity", ENT.PrintName, ENT)
 
 if SERVER then

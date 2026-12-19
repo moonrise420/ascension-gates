@@ -54,6 +54,11 @@ pages = {
 2. Tippe die Adresse oder wähle sie aus der Liste.
 3. Klicke **Dial**. **Abort Dialling / Close Gate** stoppt es.
 - Im selben Menü stellst du Adresse, Gruppe und Namen des Gates ein, und ob es privat ist.
+# Gate-Einstellungen: das Menü [C]
+1. Sieh das Gate an, halte [C] und klicke mit rechts auf das Gate.
+2. Wähle einen Eintrag. Jede Gate-Art hat ihre eigenen, z. B. **Art des Ereignishorizonts**, **Farbe des Ereignishorizonts**, automatisches Schließen.
+- **Ursprungssymbol** (Gates mit dem SG-1-Ring): das Heimatsymbol des Gates, z. B. **Erde (Antarktis-Tor)**, Abydos, P7J-989, **Phönix-Planet**.
+> Das Antarktis-Tor ist ein Ursprungssymbol, keine Gruppe. Adresse, Gruppe und Name: [E] auf das Gate.
 # Iris
 - Werkzeug **Iris**: Linksklick auf ein Gate. Taste: Ziffernblock [2] schaltet sie um.
 - **Iris Computer** (Gates und Ringe): Berühre damit ein Gate mit Iris, [E] = Menü (Codes, automatisch schließen).

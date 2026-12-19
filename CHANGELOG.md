@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.1.0
+**New**
+- Destiny 2.0 (spawn menu, Bigger Motherships): the Destiny you can walk through. Gate room with the Destiny's Stargate on its ramp, a kino and countdown clocks; corridors to the kino room, the interface chair room, the bridge behind its cog door and the observation deck; mess hall, infirmary (its beds heal), crew quarters and shield room; 20 doors that open a step in front of you. Dial its gate to get aboard, fly it from the bridge chair, FTL with the streaks in the windows, star dive with the shield up to refill the reserve. Ship menu (key 1 in a seat): status, FTL, star dive, master code, interface chair, crew, kino, admin settings. The window can be moved and resized and the ship keeps flying while it is open. The flyable Destiny stays in Fleet.
+- Stargate (Wormhole X-Treme!), the set gate from the show inside SG-1, with its ramp: chevron lamps, number plates and ramp lights as in the series' drawings. Dials every gate type.
+- The Orlin gate's ramp and brace in full size for normal gates (ramp tool); every ring gate snaps into the brace.
+- DHD (City, Milky Way): the City DHD with Milky Way glyphs and Earth's symbol on its centre button. DHD (Pegasus concept): the planetside Atlantean DHD from the Atlantis pilot's concept art.
+- More points of origin for the SG-1, movie, Infinity and Virgo gates: Earth's Antarctic gate, P7J-989 and the Phoenix planet (right-click menu and Wire), shown on the ring and on the DHD's button.
+- Spawn menu: StarGates and Rings in sections (Ramps, Stargates, DHDs, Rings, Gate devices); every ramp is a spawn icon with its own picture; the new parts have icons.
+- The Ha'tak's destruction: fireballs burst from the hull from bow to stern, then one orange fireball with a shock ring. The blast burns whoever it kills, its shock wave throws loose props and breaks map glass.
+- Ha'tak radar: Wire outputs (contacts, attackers, nearest contact, contact list) and the map drawn from above behind the contacts.
+- Server settings agp_destiny_ship_power and agp_destiny_recharge_nostar (Destiny 2.0's shield power and slow recharge on maps without a star).
+
+**Changed**
+- Stargates from the spawn menu stand set in the ground with the lower edge of the opening at ground level, as in the series, and stay that way when moved with the physgun.
+- Whether something fits through a gate is decided by physics: the ring stops what is too wide, the rest goes through whole; what is still in the horizon when the gate shuts dissolves. Welded builds can no longer be pulled through piece by piece. Props held with the physgun, gravity gun or hands go through like thrown ones.
+- The Orlin gate burns out about 3 seconds after a trip.
+- Every Ha'tak window (master menu, weapons, engineering, hyperspace, rings, computer core) can be moved and resized, and the ship can be flown while one is open; key 1 swaps the mouse between window and ship.
+- The in-game help explains the gate's right-click menu (hold C, right-click the gate) and the points of origin.
+- The DHD (Pegasus concept) is about as tall as the other DHDs.
+
+**Fixed**
+- Nothing that comes out of a Stargate is left stuck in a floor, ramp, ring or wall: players, NPCs, vehicles and props are set down on free ground in front of the gate.
+- A flown ship (a Death Glider hitting a ring, for example) can no longer be pulled through the ground; the Destiny no longer sinks into the map floor when spawned; the stationary railgun stays on its hinge on a moving ship; the flying Ha'tak's hull has no more gaps where things get inside.
+- Alteran and Wormhole X-Treme! rings: no slits in their collision.
+- A Stargate lying on the ground (toppled or dropped tilted) was taken for one standing in the ground: R would not unfreeze it and letting go of it with the physgun threw it up. It now lies on the ground and behaves like any prop.
+- The physgun no longer holds a gate right at the player's eye when aimed exactly along the gate's middle.
+- A prop let go at the event horizon can no longer be picked up again while it goes through; a ship lying in front of a gate no longer sinks under the map.
+- Destiny 2.0: no flicker on light strips, panels and screens when the view turns; a star dive with the shield up no longer damages the ship on maps whose stars hurt; loose things aboard go back to the hull when the ship is removed.
+- A shield generator without physics of its own (parented to a hull, as in SpaceGrid's shield module) no longer gives a Lua error on every hit.
+- A drone launcher on a ship with weapon energy set to free never fired; it now follows the energy setting everywhere.
+- A gate sound whose file is missing is replaced at the moment it plays, not only when the gate is spawned.
+
+New content zips (models, sounds and materials of the new parts).
+
 ## 1.0.9
 **Changed**
 - Milky Way and Pegasus gates close with the series-style wormhole collapse sound instead of the short one. The sound file was a 32 kHz WAV, which the game refuses to play; it is now 44.1 kHz. New content zips (Resources 1 changed).

@@ -54,6 +54,11 @@ pages = {
 2. Tape l'adresse ou choisis-la dans la liste.
 3. Clique sur **Dial**. **Abort Dialling / Close Gate** l'arrête.
 - Dans le même menu, tu règles l'adresse, le groupe et le nom de la porte, et si elle est privée.
+# Réglages de la porte : le menu [C]
+1. Regarde la porte, maintiens [C] et fais un clic droit sur la porte.
+2. Choisis une entrée. Chaque type de porte a les siennes, p. ex. **Type d'horizon des événements**, **Couleur de l'horizon des événements**, fermeture automatique.
+- **Point d'origine** (portes avec l'anneau SG-1) : le symbole d'origine de la porte, p. ex. **Terre (porte de l'Antarctique)**, Abydos, P7J-989, **Planète du Phénix**.
+> La porte de l'Antarctique est un point d'origine, pas un groupe. Adresse, groupe et nom : [E] sur la porte.
 # Iris
 - Outil **Iris** : clic gauche sur une porte. Touche : [2] du pavé numérique l'active ou la coupe.
 - **Iris Computer** (Portes et anneaux) : pose-le contre une porte avec iris, [E] = menu (codes, fermeture auto).

@@ -54,6 +54,11 @@ pages = {
 2. Írd be a címet, vagy válaszd ki a listából.
 3. Kattints a **Dial** gombra. **Abort Dialling / Close Gate** leállítja.
 - Ugyanebben a menüben beállítod a kapu saját címét, csoportját és nevét, és hogy privát-e.
+# Kapubeállítások: a [C] menü
+1. Nézz a kapura, tartsd lenyomva a [C] gombot, és kattints jobb gombbal a kapura.
+2. Válassz egy bejegyzést. Minden kaputípusnak megvannak a sajátjai, pl. **Eseményhorizont típusa**, **Eseményhorizont színe**, automatikus bezárás.
+- **Kiindulási pont** (SG-1 gyűrűs kapuk): a kapu otthoni szimbóluma, pl. **Föld (antarktiszi kapu)**, Abydos, P7J-989, **Főnix-bolygó**.
+> Az antarktiszi kapu kiindulási pont, nem csoport. Cím, csoport és név: [E] a kapun.
 # Iris
 - Eszköz **Iris**: bal kattintás egy kapura. Billentyű: numpad [2] ki-be kapcsolja.
 - **Iris Computer** (Kapuk és Gyűrűk): érintsd egy irises kapuhoz, [E] = menü (kódok, automatikus zárás).

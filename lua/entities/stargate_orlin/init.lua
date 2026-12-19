@@ -160,10 +160,49 @@ function ENT:Sparks()
     self.SparkEnt:Fire("StartSpark", "", 0);
 end
 
+--################# AGP: a trip through the gate burns it out 3 s later. Its close timer is pulled forward to then,
+-- never pushed back (the first trip counts, an earlier close stays); the close, the dial-fail sound and the 60 s
+-- burnt-out time are LowThink's, as for the timer. A trip either way counts: sent out of this gate's horizon, or
+-- arrived in it (the gate's timers, jamming and burn-out have always run the same for both). Nothing is stored: a
+-- dupe or save of the gate is not touched by it.
+--
+local AGP_BURN = 3
+local AGPSending = setmetatable({}, { __mode = "k" }) -- horizon -> its own Teleport, wrapped
+function ENT:AGPTripBurn()
+	local close = self.Entity:GetNWInt("closetimer", 0);
+	local at = math.ceil(CurTime() + AGP_BURN);
+	if (self.Entity.IsOpen and close > 0 and at < close) then self.Entity:SetNWInt("closetimer", at) end
+end
+function ENT:AGPWatchTrips()
+	local eh = self.EventHorizon;
+	if (not IsValid(eh)) then return end
+	-- out: the horizon's teleport of something that really went (ENT:Teleport in event_horizon/modules/teleport.lua
+	-- marks it: __TARGET, __LastTeleport now; a blocked one is destroyed instead)
+	if (AGPSending[eh] == nil or eh.Teleport ~= AGPSending[eh]) then
+		local send = eh.Teleport;
+		local gate = self;
+		AGPSending[eh] = function(h, e, block, attached)
+			local r = send(h, e, block, attached);
+			local m = IsValid(e) and e.__StargateTeleport;
+			if (not block and m and m.__LastTeleport == CurTime() and IsValid(gate)) then gate:AGPTripBurn() end
+			return r;
+		end
+		eh.Teleport = AGPSending[eh];
+	end
+	-- in: something just come out of this horizon (sent here by the far gate's)
+	if (not IsValid(eh.Target)) then
+		for _, v in ipairs(ents.FindInSphere(eh:GetPos(), eh:BoundingRadius() * 2 + 100)) do
+			local m = v.__StargateTeleport;
+			if (m and m.__TARGET == eh and CurTime() - (m.__LastTeleport or 0) < 0.5) then self:AGPTripBurn() break end
+		end
+	end
+end
+
 --################# @Llapp
 function ENT:LowThink()
     local tim = CurTime();
     if(self.Entity.IsOpen)then
+		self:AGPWatchTrips(); -- (AGP: a trip burns it out 3 s later)
 		if(self.Entity:GetNetworkedInt("timer")==0)then
 		    self.Entity:SetNWInt("timer",math.Round(tim)+50);
 			self.Entity:SetNWInt("closetimer",math.Round(tim)+60);

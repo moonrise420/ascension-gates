@@ -862,9 +862,21 @@ function StarGate.ShapeNear(e,pos,r)
 	if (not s:IsSolid() or s:GetSolid() ~= SOLID_VPHYSICS or s:BoundingRadius() <= r) then return true end
 	return boxHits(s,pos,r*0.85);
 end
-function ENT:AGPReallyTouches(e)
+-- AGP: nothing is measured here. A thing goes when all of it came out at the back (ENT:EndTouch, as ever: what went
+-- through first is clipped behind the horizon and waits in its buffer); what is too big meets the ring, which stays
+-- solid to what is in the horizon (modules/collision.lua), and is never sent - if it backs out, all of it comes back.
+-- A shutting (or flickering) wormhole destroys what is in it - of a ship stuck at the ring the parts in it
+-- (ENT:Shutdown, BUFFER:Touch). (SpaceGrid's keel passes Stargate rings and asks these for its own size rule: kept
+-- for it)
+--
+--
+--
+StarGate.FitOpening = 1.05;
+StarGate.FitCorner = 1.2;
+StarGate.FitGateRadius = StarGate.FitGateRadius or {stargate_orlin=48,stargate_supergate=2236};
+local function shapeTouches(self,e)
 	local s = shapeOf(e);
-	if (e:IsPlayer() or e:IsNPC() or e.IsJumper or e.IsSGVehicle) then return true end
+	if (e.IsJumper or e.IsSGVehicle) then return true end
 	if (not s:IsSolid() or s:GetSolid() ~= SOLID_VPHYSICS or s:BoundingRadius() <= self:BoundingRadius()) then return true end
 	local c, right, up = self:GetPos(), self:GetRight(), self:GetUp();
 	-- (the opening, three quarters of the model's half width: a gate stands a little in its floor)
@@ -876,6 +888,10 @@ function ENT:AGPReallyTouches(e)
 		end
 	end
 	return false;
+end
+function ENT:AGPReallyTouches(e)
+	if (e:IsPlayer() or e:IsNPC()) then return true end
+	return shapeTouches(self,e);
 end
 
 --################# The most important part - Recognizes entering props and teleports them @RononDex
@@ -918,6 +934,130 @@ function ENT:StartTouch(e)
 	end
 end
 
+-- AGP (and at the start gate "whatever is backside the gate instead of instant to travel when in the hoorizon. if its
+-- thrown its working"): a thing held by a player - physgun, gravity gun, carried in the hands, or a contraption
+-- held by one of its parts - that went in from the front is let go the moment the middle of the touching part
+-- crosses the horizon's plane, and goes on through at least as fast as a throw: from here on the horizon does with it
+-- what it does with a thrown thing (sent at the start gate, destroyed at the target gate). Players and NPCs are
+-- not touched by this; what is too big for the opening meets the ring before its middle gets there.
+--
+--
+local function heldParts(e)
+	if ((e.AGPHeldT or 0) > CurTime()) then return e.AGPHeldList end
+	local list = {};
+	for _, v in pairs(constraint.GetAllConstrainedEntities(e) or { e }) do
+		if (IsValid(v) and v:IsPlayerHolding()) then list[#list + 1] = v end
+	end
+	e.AGPHeldT, e.AGPHeldList = CurTime() + 0.2, list;
+	return list;
+end
+function ENT:AGPLetGoAtPlane(e)
+	if (not IsValid(e) or e:IsPlayer() or e:IsNPC() or e.___EventHorizon ~= self.Entity or e.dir ~= 1) then return end
+	local held = heldParts(e);
+	if (#held == 0 or self:WorldToLocal(e:WorldSpaceCenter()).x > 0) then return end
+	for _, v in ipairs(held) do v:ForcePlayerDrop(); DropEntityIfHeld(v); end
+	e.AGPHeldT = nil;
+	-- (it goes on as a thrown thing: all of it has to come out behind - sent, or destroyed at a horizon that leads nowhere,
+	-- ENT:EndTouch - and the ring stops what is too wide behind; for 3 s it keeps a throw's speed into the gate - a slow
+	-- push stopped in the target gate's horizon, whole)
+	local go = { eh = self.Entity, t = CurTime() + 3 };
+	for _, v in pairs(constraint.GetAllConstrainedEntities(e) or { e }) do
+		if (IsValid(v)) then v.AGPLetGo = go; self:AGPLetGoPush(v); end
+	end
+end
+function ENT:AGPLetGoPush(v)
+	local go = v.AGPLetGo;
+	if (not go or go.eh ~= self.Entity or CurTime() > go.t) then v.AGPLetGo = nil; return end
+	local ph = v:GetPhysicsObject();
+	if (IsValid(ph) and ph:IsMoveable()) then
+		local fwd = self:GetForward();
+		local into = -ph:GetVelocity():Dot(fwd);
+		if (into < 200) then ph:AddVelocity(-fwd * (200 - into)); end
+		ph:Wake();
+	end
+end
+-- AGP (a thing too big for the gate "cant travel", welded builds shaking at the ring; hunt1216g wall_welded5: five
+-- welded plates, the outer two on the ring, the middle three in the opening - the welds gave, the outer plates were
+-- dragged through the ring and the build came out of the far gate): a welded build is one body. When one of its parts
+-- presses on the gate's ring, no part of it goes on into the gate faster than that part does - as if the welds were
+-- rigid; the ring's own collision decides, nothing is measured. Only builds near the ring, once a tick per build.
+-- (only a contact on the ring's face counts, one that holds it back along the gate's way through; not the inside of the
+-- ring a build slides over - the gate stands in the ground, the opening's lower edge is the floor: heldgate, a welded
+-- pair pushed in along the ground stalled there)
+local function onRing(v,gate,n)
+	local ph = v:GetPhysicsObject();
+	if (not IsValid(ph)) then return end
+	for _,c in ipairs(ph:GetFrictionSnapshot() or {}) do
+		local o = c.Other and c.Other:IsValid() and c.Other:GetEntity();
+		if (IsValid(o) and (o == gate or o:GetParent() == gate) and (not c.Normal or math.abs(c.Normal:Dot(n)) > 0.5)) then return ph end
+	end
+end
+function ENT:AGPRigidAtRing(e)
+	if (not IsValid(e) or e:IsPlayer() or e:IsNPC() or e.AGPRigidT == CurTime()) then return end
+	if (not constraint.HasConstraints(e)) then return end
+	local gate = self:GetParent();
+	if (not IsValid(gate)) then return end
+	-- (the build's parts, gathered at most every 0.5 s)
+	local parts = e.AGPRigidList;
+	if (not parts or (e.AGPRigidListT or 0) < CurTime()) then
+		parts = constraint.GetAllConstrainedEntities(e) or {};
+		for _,v in pairs(parts) do if (IsValid(v)) then v.AGPRigidList, v.AGPRigidListT = parts, CurTime() + 0.5 end end
+	end
+	local gp, gr = gate:GetPos(), gate:BoundingRadius();
+	local n = self:GetForward();
+	local lim;
+	for _,v in pairs(parts) do
+		if (IsValid(v)) then
+			v.AGPRigidT = CurTime();
+			if (v == gate or v.IsStargate) then return end -- (a gate built onto it: as before)
+			if (v:GetPos():DistToSqr(gp) < (gr + v:BoundingRadius())^2) then
+				local ph = onRing(v,gate,n);
+				if (ph) then local into = math.max(0,-ph:GetVelocity():Dot(n)); lim = math.min(lim or into,into) end
+			end
+		end
+	end
+	if (not lim) then return end
+	for _,v in pairs(parts) do
+		local ph = IsValid(v) and v:GetPhysicsObject();
+		if (IsValid(ph) and ph:IsMoveable()) then
+			local vel = ph:GetVelocity();
+			local into = -vel:Dot(n);
+			if (into > lim) then ph:SetVelocity(vel + n*(into-lim)) end
+		end
+	end
+end
+-- ... and what a player still held when it left the horizon (moved through quicker than a tick, or held behind it): when
+-- he lets go of it, close behind the horizon, it is sent or destroyed then (ENT:EndTouch again, as CAP meant)
+function StarGate.AGPHeldLetGo(ply, e)
+	if (not IsValid(e)) then return end
+	timer.Simple(0, function()
+		if (not IsValid(e) or e:IsPlayerHolding()) then return end
+		for _, eh in ipairs(ents.FindByClass("event_horizon")) do
+			if (IsValid(eh) and eh.Holding and eh.Holding[e]) then
+				eh.Holding[e] = nil;
+				local l = eh:WorldToLocal(e:WorldSpaceCenter());
+				local ext = (eh:OBBMaxs() - eh:OBBMins()) / 2;
+				local r = math.max(ext.y, ext.z) + e:BoundingRadius();
+				if (l.x < 0 and l.x > -(300 + e:BoundingRadius()) and math.abs(l.y) < r and math.abs(l.z) < r) then eh:EndTouch(e); end
+			end
+		end
+	end);
+end
+hook.Add("PhysgunDrop", "AGP.EHHeldLetGo", StarGate.AGPHeldLetGo);
+hook.Add("GravGunOnDropped", "AGP.EHHeldLetGo", StarGate.AGPHeldLetGo);
+hook.Add("OnPlayerPhysicsDrop", "AGP.EHHeldLetGo", StarGate.AGPHeldLetGo);
+-- AGP (heldgate, a welded pair carried into the target gate with the physgun, 4 of 10 runs): let go at the plane, it
+-- was taken again a quarter second later behind the plane by the same physgun (its button still held); the horizon
+-- waited for the held part, the other part left the horizon meanwhile and stayed floating behind the gate (its gravity
+-- off), never destroyed. What was let go at the plane cannot be taken again while it goes through (its push, 3 s)
+local function letGoBusy(ply, e)
+	local go = IsValid(e) and e.AGPLetGo;
+	if (go and CurTime() <= go.t and IsValid(go.eh)) then return false end
+end
+hook.Add("PhysgunPickup", "AGP.EHLetGoNoRegrab", letGoBusy);
+hook.Add("GravGunPickupAllowed", "AGP.EHLetGoNoRegrab", letGoBusy);
+hook.Add("AllowPlayerPickup", "AGP.EHLetGoNoRegrab", letGoBusy);
+
 --################# Keeps clipping plane up to date @RononDex
 function ENT:Touch(e)
 	if (self.AGPNear and self.AGPNear[e]) then
@@ -933,6 +1073,9 @@ function ENT:Touch(e)
 		if not table.HasValue(BUFFER.ClipIgnore,e:GetClass()) then
 			BUFFER:Touch(self.Entity,e)
 		end
+		self:AGPLetGoAtPlane(e); -- (AGP: held with the physgun, gravity gun or hands)
+		if (e.AGPLetGo) then self:AGPLetGoPush(e); end
+		self:AGPRigidAtRing(e); -- (AGP: a welded build that presses on the ring)
 		if(not self:GetParent().IsSupergate) then
 			if(class=="puddle_jumper" and not self.ShuttingDown) then
 				if(not IsValid(self.Target)) then
@@ -1226,7 +1369,8 @@ function ENT:EndTouch(e)
 		end
 	end
 	-- Makes the prop getting teleported as soon as the player stops holding it
-	if(e:IsPlayerHolding()) then
+	local held = e:IsPlayerHolding(); -- (AGP: kept on the list below; its let-go runs this again, AGPHeldLetGo)
+	if(held) then
 		self.Holding[e] = true;
 	else
 		--################# Is our receiving gate blocked?
@@ -1353,7 +1497,7 @@ function ENT:EndTouch(e)
 			end
 		);
 	end
-	self.Holding[e] = nil;
+	if (not held) then self.Holding[e] = nil; end
 end
 
 -- AGP: is something still going through, so the gate must stay open?
@@ -1466,6 +1610,44 @@ end
 local KeyValue1 = {"xfriction","yfriction","zfriction","forcelimit","torquelimit"};
 local MaxValue = {"xmax","ymax","zmax"};
 local MinValue = {"xmin","ymin","zmin"};
+-- AGP (physgate2: a Death Glider knocked down at the ring lay on the ground in front of the gate, its tail in the
+-- horizon, thrust on, creeping in at ~20 a second: the world did not collide with it while it touched the horizon and it
+-- sank through the ground and under the map): the world is let through only for a thing that goes into the opening -
+-- its middle inside the ring and either moving into the horizon at a walk or faster (50) or already behind its plane. One
+-- that lies, creeps or slides in front of it, or moves out of it, collides with the world again (checked every 0.2 s
+-- while it touches).
+function BUFFER.AGPWantsWorldThrough(EventHorizon,e)
+	local l = EventHorizon:WorldToLocal(e:WorldSpaceCenter()) - EventHorizon:OBBCenter();
+	local ext = (EventHorizon:OBBMaxs()-EventHorizon:OBBMins())/2;
+	if (math.sqrt(l.y*l.y+l.z*l.z) > math.max(ext.y,ext.z)) then return false end
+	if (l.x < 0) then return true end
+	local into = (EventHorizon:GetVelocity()-e:GetVelocity()):Dot(EventHorizon:GetForward());
+	return into > 50;
+end
+function BUFFER.AGPWorldNoCollide(EventHorizon,e,on)
+	if (not on) then
+		if (IsValid(e.EventHorizonNoCollide)) then e.EventHorizonNoCollide:Remove() end
+		e.EventHorizonNoCollide = nil;
+		return;
+	end
+	if (IsValid(e.EventHorizonNoCollide)) then return end
+	if(IsValid(e:GetPhysicsObject()) and IsValid(game.GetWorld():GetPhysicsObject())) then -- fix: a NULL physics object is not nil
+		e.EventHorizonNoCollide = ents.Create("phys_ragdollconstraint");
+		e.EventHorizonNoCollide:SetKeyValue("spawnflags",3);
+		for _,v in pairs(MaxValue) do
+			e.EventHorizonNoCollide:SetKeyValue(v, 180 );
+		end
+		for _,v in pairs(MinValue) do
+			e.EventHorizonNoCollide:SetKeyValue(v, -180 );
+		end
+		for _,v in pairs(KeyValue1) do
+			e.EventHorizonNoCollide:SetKeyValue(v,0);
+		end
+		e.EventHorizonNoCollide:SetPhysConstraintObjects(game.GetWorld():GetPhysicsObject(),e:GetPhysicsObject());
+		e.EventHorizonNoCollide:Spawn();
+		e.EventHorizonNoCollide:Activate();
+	end
+end
 --############### What happens when we first touch the EH? Clip maybe? @RononDex
 function BUFFER:StartTouch(EventHorizon,e)
 	if(not IsValid(e) or self:ClipShouldIgnore(e,true)) then return end; -- Not valid or ignore
@@ -1477,9 +1659,17 @@ function BUFFER:StartTouch(EventHorizon,e)
 	if (EventHorizon.AllBuffer[e:EntIndex()]) then return end
 
 	local dir = (e:GetPos()-EventHorizon:GetPos()):GetNormalized();
+	local behind = EventHorizon:GetForward():DotProduct(dir) < 0;
+	-- AGP (heldgate, a punted barrel at 1470 a second: its first touch came 2 units behind the plane, it counted as coming
+	-- from behind and flew on behind the gate, not sent): a thing that moves into the horizon from the front and is no
+	-- further behind the plane than it travels in two ticks came in from the front
+	if (behind) then
+		local fwd = EventHorizon:GetForward();
+		local into = (EventHorizon:GetVelocity()-e:GetVelocity()):Dot(fwd);
+		if (into > 0 and -(e:GetPos()-EventHorizon:GetPos()):Dot(fwd) <= into*engine.TickInterval()*2+4) then behind = false end
+	end
 
-
-	if(EventHorizon:GetForward():DotProduct(dir) < 0 and e.___dir==nil) then
+	if(behind and e.___dir==nil) then
 		e.dir = -1;
 	else
 		e.dir = 1;
@@ -1527,22 +1717,8 @@ function BUFFER:StartTouch(EventHorizon,e)
 		end
 	end
 
-	if(IsValid(e:GetPhysicsObject()) and IsValid(game.GetWorld():GetPhysicsObject())) then -- fix: a NULL physics object is not nil
-		e.EventHorizonNoCollide = ents.Create("phys_ragdollconstraint");
-		e.EventHorizonNoCollide:SetKeyValue("spawnflags",3);
-		for _,v in pairs(MaxValue) do
-			e.EventHorizonNoCollide:SetKeyValue(v, 180 );
-		end
-		for _,v in pairs(MinValue) do
-			e.EventHorizonNoCollide:SetKeyValue(v, -180 );
-		end
-		for _,v in pairs(KeyValue1) do
-			e.EventHorizonNoCollide:SetKeyValue(v,0);
-		end
-		e.EventHorizonNoCollide:SetPhysConstraintObjects(game.GetWorld():GetPhysicsObject(),e:GetPhysicsObject());
-		e.EventHorizonNoCollide:Spawn();
-		e.EventHorizonNoCollide:Activate();
-	end
+	BUFFER.AGPWorldNoCollide(EventHorizon,e,BUFFER.AGPWantsWorldThrough(EventHorizon,e)); -- (AGP: only for one going in)
+	e.AGPWorldThroughT = CurTime() + 0.2;
 end
 
 function BUFFER:Touch(EventHorizon,e)
@@ -1555,6 +1731,11 @@ function BUFFER:Touch(EventHorizon,e)
 	if(e:IsPlayer()) then return end
 	if (e.___LastCurTime!=nil and e.___LastCurTime==CurTime()) then return end -- PREVENT FUCKING DISCONNECT ON PAUSE IN SP WHEN SOMETHING TOUCH EH!!! Damn it...
 	e.___LastCurTime = CurTime();
+	-- AGP: the world through only while it goes in (BUFFER.AGPWantsWorldThrough)
+	if ((e.AGPWorldThroughT or 0) < CurTime() and EventHorizon.AllBuffer and EventHorizon.AllBuffer[e:EntIndex()]) then
+		e.AGPWorldThroughT = CurTime() + 0.2;
+		BUFFER.AGPWorldNoCollide(EventHorizon,e,BUFFER.AGPWantsWorldThrough(EventHorizon,e));
+	end
 
 	-- Draw the enter effect every 20th frame, @Deathmaker
 	if (e.___DrawEnterEffectTime!=nil and e.___DrawEnterEffectTime>20) then
