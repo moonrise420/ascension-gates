@@ -63,6 +63,8 @@ wp_goauld_zatarc = Goa'uldi Zatarc
 key_malp_control = Lõpeta juhtimine
 vis_wormhole = Ussiaugu reisi animatsioon
 vis_wormhole_desc = Näitab ussiaugu tunnelit, kui reisid läbi värava (ainult kui server kasutab ussiaugu jada). Väljas = kohene reis.
+vis_eh_hd = HD sündmuste horisondid
+vis_eh_hd_desc = Iga värav näitab oma tavalise horisondi HD-versiooni (ainult sinu ekraanil). Väljas = tavalised horisondid, nõrgemale arvutile kergemad.
 stargate_c_tool_21_atl = Atlantis (klassikaline)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

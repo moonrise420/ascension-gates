@@ -63,6 +63,8 @@ wp_goauld_zatarc = Goa'uld-Zatarc
 key_malp_control = Sluta styra
 vis_wormhole = Animation för maskhålsresa
 vis_wormhole_desc = Visar maskhålstunneln när du reser genom en port (bara om servern använder maskhålssekvensen). Av = direkt resa.
+vis_eh_hd = Händelsehorisonter i HD
+vis_eh_hd_desc = Varje port visar HD-versionen av sin vanliga horisont (bara på din skärm). Av = de vanliga horisonterna, skonsammare för svagare datorer.
 stargate_c_tool_21_atl = Atlantis (klassisk)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

@@ -63,6 +63,8 @@ wp_goauld_zatarc = Goa'uld-Zatarc
 key_malp_control = Steuerung beenden
 vis_wormhole = Wurmloch-Reiseanimation
 vis_wormhole_desc = Zeigt den Wurmloch-Tunnel bei der Reise durch ein Tor (nur wenn der Server die Wurmloch-Sequenz nutzt). Aus = sofortige Reise.
+vis_eh_hd = HD-Ereignishorizonte
+vis_eh_hd_desc = Jedes Tor zeigt die HD-Version seines Standard-Horizonts (nur bei dir). Aus = die normalen Horizonte, schont schwächere PCs.
 stargate_c_tool_21_atl = Atlantis (klassisch)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

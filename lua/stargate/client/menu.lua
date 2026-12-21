@@ -1036,6 +1036,8 @@ function StarGate.MiscVisualSettings(Panel)
     Panel:CheckBox(SGLanguage.GetMessage("vis_stargate_eff"), "cl_stargate_effects"):SetToolTip(SGLanguage.GetMessage("vis_stargate_eff_desc", medium))
     -- our own: wormhole travel animation on/off (only used when the server has doWormholeSequence on)
     Panel:CheckBox(SGLanguage.GetMessage("vis_wormhole"), "cl_stargate_wormhole"):SetToolTip(SGLanguage.GetMessage("vis_wormhole_desc"))
+    -- AGP: HD event horizons (event_horizon/cl_init.lua); not tied to the "Draw Effects" switch
+    Panel:CheckBox(SGLanguage.GetMessage("vis_eh_hd"), "cl_stargate_eh_hd"):SetToolTip(SGLanguage.GetMessage("vis_eh_hd_desc"))
     -- Stargate Universe
     Panel:Help(SGLanguage.GetMessage("stargate_universe"))
     table.insert(disable, Panel:CheckBox(SGLanguage.GetMessage("vis_dyn_light"), "cl_stargate_un_dynlights"))

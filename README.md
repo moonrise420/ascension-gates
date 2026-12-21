@@ -7,9 +7,9 @@ Ascension Gates is based on Carter's Addon Pack and CAP Enhanced. It adds bug fi
 ## Install
 **Steam Workshop (easiest):** subscribe to [Ascension Gates](https://steamcommunity.com/sharedfiles/filedetails/?id=3840679305) - Steam brings everything it needs with it.
 
-**By hand:** download four zips and unpack them into `garrysmod/addons/`: `ascension_gates-1.1.1.zip` (the code) from
+**By hand:** download four zips and unpack them into `garrysmod/addons/`: `ascension_gates-1.1.2.zip` (the code) from
 the [latest release](../../releases/latest), and `ascension_gates_res1`, `_res2`, `_res3` (models, sounds, maps and
-materials, 2.9 GB together) from [release 1.1.1](../../releases/tag/v1.1.1) - the content has not changed since,
+materials, 2.9 GB together) from [release 1.1.2](../../releases/tag/v1.1.2) - the content has not changed since,
 so it is needed only once. It also needs
 [PowerGrid](https://github.com/moonrise420/powergrid) and [Wiremod](https://github.com/wiremod/wire).
 
@@ -45,7 +45,7 @@ Please use [Issues](../../issues): pick *Bug report* or *Wish or idea*. On the S
 - Whether a ship or build fits through is decided by physics: the ring stops what is too wide, the rest goes through whole. Whatever comes out is set down on free ground in front of the gate.
 - Points of origin: Earth, Abydos, Earth's Antarctic gate, P7J-989 and the Phoenix planet, shown on the ring and on the DHD
 - DHDs (also a City DHD with Milky Way glyphs and the Pegasus concept DHD), iris and Goa'uld iris, iris computer, GDO, mobile DHD
-- HD event horizons to choose for every gate type, next to the standard ones
+- HD event horizons on every gate (setting in Misc Visuals), the standard ones still to choose
 - Ramps for the gates, among them the Orlin ramp in full size
 - Ring transporters with panels and a hand-held ring caller
 

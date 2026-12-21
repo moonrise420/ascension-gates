@@ -63,6 +63,8 @@ wp_goauld_zatarc = Goa'uld Zatarc
 key_malp_control = Prekini upravljanje
 vis_wormhole = Animacija putovanja crvotočinom
 vis_wormhole_desc = Prikazuje tunel crvotočine kad putuješ kroz vrata (samo ako server koristi sekvencu crvotočine). Isključeno = trenutno putovanje.
+vis_eh_hd = HD horizonti događaja
+vis_eh_hd_desc = Svaka vrata prikazuju HD inačicu svog uobičajenog horizonta (samo na tvom zaslonu). Isključeno = uobičajeni horizonti, lakši za slabija računala.
 stargate_c_tool_21_atl = Atlantis (klasični)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

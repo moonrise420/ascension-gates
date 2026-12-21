@@ -72,8 +72,34 @@ function ENT:Think()
 end
 
 --################# Draw (for the EH being translucent from behind) @aVoN
+--################# HD event horizons (AGP): a client setting; on = each gate's standard horizon is drawn with its HD twin
+-- (only on this player's screen; the gate's horizon type, kawoosh, light and sounds stay as they are)
+local cvHD = CreateClientConVar("cl_stargate_eh_hd", "1", true, false, "Ascension Gates: draw the HD version of each gate's standard event horizon (1) or the standard one (0)", 0, 1)
+local HD_OF = { new_sg1 = "sg1_hd", old_sg1 = "sg1_classic_hd", new_sga = "sga_hd", atlantis = "atlantis_hd", infinity = "infinity_hd", universe = "universe_hd" }
+local hdMats = {}
+local function bare(s) return (string.lower(s or ""):gsub("%.vmt$", "")) end
+local function HDMaterial(self)
+	if (not cvHD:GetBool()) then return end
+	local p = self:GetParent()
+	if (not IsValid(p) or p:GetClass() == "stargate_supergate") then return end
+	local t = p:GetNWString("EventHorizonType", "")
+	local hd = HD_OF[t]
+	local types = StarGate.EventHorizonTypes or {}
+	local d, hdd = types[t], hd and types[hd]
+	if (not d or not hdd or not hdd.Material or hdd.Material == "") then return end
+	-- only while it shows the standard look (an unstable horizon keeps its flicker material)
+	if (bare(self:GetMaterial()) ~= bare(d.Material)) then return end
+	local m = hdMats[hd]
+	if (not m) then m = Material(bare(hdd.Material)); hdMats[hd] = m end
+	if (m:IsError()) then return end
+	return m
+end
+
 function ENT:Draw()
+	local hdm = HDMaterial(self)
+	if (hdm) then render.MaterialOverride(hdm) end
 	self.BaseClass.Draw(self);
+	if (hdm) then render.MaterialOverride(nil) end
 	local alpha = self.Entity:GetColor().a;
 	--if((LocalPlayer():GetShootPos()-self.Entity:GetPos()):DotProduct(self.Entity:GetForward()) < 0) then -- Behind
 	if ((EyePos()-self.Entity:GetPos()):DotProduct(self.Entity:GetForward()) < 0) then

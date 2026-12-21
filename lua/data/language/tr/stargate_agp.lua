@@ -63,6 +63,8 @@ wp_goauld_zatarc = Goa'uld Zatarc
 key_malp_control = Kontrolü bırak
 vis_wormhole = Solucan deliği yolculuk animasyonu
 vis_wormhole_desc = Bir geçitten geçerken solucan deliği tünelini gösterir (yalnızca sunucu solucan deliği sekansını kullanıyorsa). Kapalı = anında yolculuk.
+vis_eh_hd = HD olay ufukları
+vis_eh_hd_desc = Her geçit kendi standart ufkunun HD sürümünü gösterir (yalnızca senin ekranında). Kapalı = standart ufuklar, zayıf bilgisayarlar için daha hafif.
 stargate_c_tool_21_atl = Atlantis (klasik)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

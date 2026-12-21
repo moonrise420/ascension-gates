@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2
+**Changed**
+- Every gate now shows its event horizon in HD. New setting "HD event horizons" (Q menu, Ascension Gates tab, Config, Misc Visuals), on by default: each gate's standard horizon is drawn with its HD version, only on that player's screen. The gate's horizon type, kawoosh, light and sounds stay as they are, and the Supergate keeps its own horizon. Turn it off for the standard horizons, easier on weaker PCs.
+- The HD types can still be picked in the gate's menu (hold C and right-click the gate), as in 1.1.1.
+
+Content zips uploaded again under this version (no changes since 1.1.1).
+
 ## 1.1.1
 **New**
 - HD event horizons, as extra types to choose in the gate's menu (hold C and right-click the gate): SG-1 HD, Standard (SG-1) HD, SGA HD, Atlantis (classic) HD, Infinity HD and Universe HD. Each is a 1024 x 1024 animation made to the colours, glints and movement of the horizon it belongs to: the same look from a normal distance, sharp up close. Every gate's standard horizon stays as it was.

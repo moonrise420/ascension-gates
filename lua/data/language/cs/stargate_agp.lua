@@ -63,6 +63,8 @@ wp_goauld_zatarc = Goa'uldský Zatarc
 key_malp_control = Ukončit ovládání
 vis_wormhole = Animace cesty červí dírou
 vis_wormhole_desc = Zobrazí tunel červí díry při cestě branou (jen pokud server používá sekvenci červí díry). Vypnuto = okamžitá cesta.
+vis_eh_hd = HD horizonty událostí
+vis_eh_hd_desc = Každá brána ukazuje HD verzi svého běžného horizontu (jen na tvé obrazovce). Vypnuto = běžné horizonty, šetrnější ke slabším PC.
 stargate_c_tool_21_atl = Atlantis (klasický)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

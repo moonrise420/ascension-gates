@@ -63,6 +63,8 @@ wp_goauld_zatarc = Zatarc Goa'uld
 key_malp_control = Dejar de controlar
 vis_wormhole = Animación del viaje por el agujero de gusano
 vis_wormhole_desc = Muestra el túnel del agujero de gusano al viajar por una puerta (solo si el servidor usa la secuencia del agujero de gusano). Desactivado = viaje instantáneo.
+vis_eh_hd = Horizontes de sucesos HD
+vis_eh_hd_desc = Cada puerta muestra la versión HD de su horizonte estándar (solo en tu pantalla). Desactivado = los horizontes estándar, más ligeros para PC menos potentes.
 stargate_c_tool_21_atl = Atlantis (clásico)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

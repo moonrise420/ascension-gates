@@ -63,6 +63,8 @@ wp_goauld_zatarc = Goa'uld Zatarc
 key_malp_control = Stop controlling
 vis_wormhole = Wormhole travel animation
 vis_wormhole_desc = Shows the wormhole tunnel when you travel through a gate (only if the server uses the wormhole sequence). Off = instant travel.
+vis_eh_hd = HD event horizons
+vis_eh_hd_desc = Every gate shows the HD version of its standard horizon (only on your screen). Off = the standard horizons, easier on weaker PCs.
 stargate_c_tool_21_atl = Atlantis (classic)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

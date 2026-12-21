@@ -63,6 +63,8 @@ wp_goauld_zatarc = Zatarc Goa'uld
 key_malp_control = Arrêter le contrôle
 vis_wormhole = Animation du voyage dans le vortex
 vis_wormhole_desc = Affiche le tunnel du vortex quand tu traverses une porte (seulement si le serveur utilise la séquence du vortex). Désactivé = voyage instantané.
+vis_eh_hd = Horizons des événements HD
+vis_eh_hd_desc = Chaque porte affiche la version HD de son horizon standard (seulement sur ton écran). Désactivé = les horizons standard, plus légers pour les PC modestes.
 stargate_c_tool_21_atl = Atlantis (classique)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

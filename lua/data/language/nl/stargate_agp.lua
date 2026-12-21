@@ -63,6 +63,8 @@ wp_goauld_zatarc = Goa'uld-Zatarc
 key_malp_control = Besturing stoppen
 vis_wormhole = Wormgat-reisanimatie
 vis_wormhole_desc = Toont de wormgattunnel als je door een gate reist (alleen als de server de wormgatsequentie gebruikt). Uit = direct reizen.
+vis_eh_hd = HD-waarnemingshorizonten
+vis_eh_hd_desc = Elke gate toont de HD-versie van zijn standaardhorizon (alleen op jouw scherm). Uit = de standaardhorizonten, lichter voor zwakkere pc's.
 stargate_c_tool_21_atl = Atlantis (klassiek)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD

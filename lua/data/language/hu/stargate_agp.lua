@@ -63,6 +63,8 @@ wp_goauld_zatarc = Goa'uld Zatarc
 key_malp_control = Irányítás befejezése
 vis_wormhole = Féregjárat-utazás animáció
 vis_wormhole_desc = Megmutatja a féregjárat alagútját, amikor átutazol egy kapun (csak ha a szerver használja a féregjárat-szekvenciát). Ki = azonnali utazás.
+vis_eh_hd = HD eseményhorizontok
+vis_eh_hd_desc = Minden kapu a szokásos horizontja HD változatát mutatja (csak a te képernyődön). Ki = a szokásos horizontok, kíméletesebb a gyengébb gépekhez.
 stargate_c_tool_21_atl = Atlantisz (klasszikus)
 stargate_c_tool_21_universe_hd = Universe HD
 stargate_c_tool_21_sg1_hd = SG-1 HD
