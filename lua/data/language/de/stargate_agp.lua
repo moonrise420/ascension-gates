@@ -64,6 +64,12 @@ key_malp_control = Steuerung beenden
 vis_wormhole = Wurmloch-Reiseanimation
 vis_wormhole_desc = Zeigt den Wurmloch-Tunnel bei der Reise durch ein Tor (nur wenn der Server die Wurmloch-Sequenz nutzt). Aus = sofortige Reise.
 stargate_c_tool_21_atl = Atlantis (klassisch)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (klassisch) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Standard (SG-1) HD
 wp_mimetisor = Mimetisches Abbildungsgerät
 agp_mimic_imaged = Abbild gespeichert - du siehst jetzt aus wie %s.
 agp_mimic_noimage = Noch kein Abbild gespeichert: halte die linke Maustaste auf eine Person vor dir.

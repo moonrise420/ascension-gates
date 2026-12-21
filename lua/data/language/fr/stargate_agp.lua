@@ -64,6 +64,12 @@ key_malp_control = Arrêter le contrôle
 vis_wormhole = Animation du voyage dans le vortex
 vis_wormhole_desc = Affiche le tunnel du vortex quand tu traverses une porte (seulement si le serveur utilise la séquence du vortex). Désactivé = voyage instantané.
 stargate_c_tool_21_atl = Atlantis (classique)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (classique) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Standard (SG-1) HD
 wp_mimetisor = Imageur mimétique
 agp_mimic_imaged = Image enregistrée - tu ressembles maintenant à %s.
 agp_mimic_noimage = Aucune image enregistrée : maintiens le clic gauche sur une personne devant toi.

@@ -64,6 +64,12 @@ key_malp_control = Sluta styra
 vis_wormhole = Animation för maskhålsresa
 vis_wormhole_desc = Visar maskhålstunneln när du reser genom en port (bara om servern använder maskhålssekvensen). Av = direkt resa.
 stargate_c_tool_21_atl = Atlantis (klassisk)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (klassisk) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Standard (SG-1) HD
 wp_mimetisor = Mimetisk avbildningsenhet
 agp_mimic_imaged = Bilden sparad - nu ser du ut som %s.
 agp_mimic_noimage = Ingen bild sparad än: håll vänster musknapp på en person framför dig.

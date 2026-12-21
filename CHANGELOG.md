@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.1
+**New**
+- HD event horizons, as extra types to choose in the gate's menu (hold C and right-click the gate): SG-1 HD, Standard (SG-1) HD, SGA HD, Atlantis (classic) HD, Infinity HD and Universe HD. Each is a 1024 x 1024 animation made to the colours, glints and movement of the horizon it belongs to: the same look from a normal distance, sharp up close. Every gate's standard horizon stays as it was.
+
+**Changed**
+- The Infinity, Tollan and Virgo gates, and the movie gate in classic mode, close with the series-style wormhole collapse sound, like the SG-1 and Pegasus gates.
+- The letters on the DHD (Pegasus concept) are solid dark blue (the aimed one orange) and turn to the player, so the ones at the back can be read too.
+
+**Fixed**
+- A saved gate spawner file brought the DHD (City, Milky Way) and the DHD (Pegasus concept) back as the plain City DHD; they now keep their look.
+- The letters on the DHD (Pegasus concept) could hardly be seen and flickered.
+
+New content zips (Resources 3: the HD horizons).
+
 ## 1.1.0
 **New**
 - Destiny 2.0 (spawn menu, Bigger Motherships): the Destiny you can walk through. Gate room with the Destiny's Stargate on its ramp, a kino and countdown clocks; corridors to the kino room, the interface chair room, the bridge behind its cog door and the observation deck; mess hall, infirmary (its beds heal), crew quarters and shield room; 20 doors that open a step in front of you. Dial its gate to get aboard, fly it from the bridge chair, FTL with the streaks in the windows, star dive with the shield up to refill the reserve. Ship menu (key 1 in a seat): status, FTL, star dive, master code, interface chair, crew, kino, admin settings. The window can be moved and resized and the ship keeps flying while it is open. The flyable Destiny stays in Fleet.

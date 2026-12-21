@@ -64,6 +64,12 @@ key_malp_control = Irányítás befejezése
 vis_wormhole = Féregjárat-utazás animáció
 vis_wormhole_desc = Megmutatja a féregjárat alagútját, amikor átutazol egy kapun (csak ha a szerver használja a féregjárat-szekvenciát). Ki = azonnali utazás.
 stargate_c_tool_21_atl = Atlantisz (klasszikus)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantisz (klasszikus) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Normál (CSK1) HD
 wp_mimetisor = Mimetikus képalkotó eszköz
 agp_mimic_imaged = Kép elmentve - most úgy nézel ki, mint %s.
 agp_mimic_noimage = Még nincs kép: tartsd a bal egérgombot egy előtted álló személyen.

@@ -50,10 +50,43 @@ StarGate.RegisterEventHorizon("old_sg1",{
 	Color=Color(255,255,255),
 })
 
+-- AGP: our own HD version of the classic SG-1 horizon ("old_sg1" = what the horizon model draws with no material set:
+-- zup/stargate/effect_02), an extra type to choose; texture built by a build script
+StarGate.RegisterEventHorizon("sg1_classic_hd",{
+	ID=13,
+	Name=(SGLanguage and SGLanguage.ValidMessage and SGLanguage.ValidMessage("stargate_c_tool_21_sg1_classic_hd")) and SGLanguage.GetMessage("stargate_c_tool_21_sg1_classic_hd") or "Standard (SG-1) HD",
+	Material="agp/horizon/sg1_classic_hd.vmt",
+	UnstableMaterial="sgorlin/effect_shock.vmt",
+	LightColor={
+		r = Vector(20,40),
+		g = Vector(60,80),
+		b = Vector(150,230),
+		sync = false, -- sync random (for white), will be used only first value from this table (r)
+	},
+	Color=Color(255,255,255),
+})
+
 StarGate.RegisterEventHorizon("new_sg1",{
 	ID=1,
 	Name="New SG1",
 	Material="enhanced_textures/enhanced_sg1_horizon.vmt",
+	UnstableMaterial="enhanced_textures/enhanced_shock.vmt",
+	LightColor={
+		r = Vector(20,40),
+		g = Vector(60,80),
+		b = Vector(150,230),
+		sync = false, -- sync random (for white), will be used only first value from this table (r)
+	},
+	Color=Color(255,255,255),
+})
+
+-- AGP: our own HD version of the "New SG1" horizon (the SG-1, Movie, Orlin, Tollan and Wormhole X-Treme gates' standard),
+-- an extra type to choose: generated in its colours (deep blue, white-hot middle, pale glints), sharper up close;
+-- texture built by a build script
+StarGate.RegisterEventHorizon("sg1_hd",{
+	ID=8,
+	Name=(SGLanguage and SGLanguage.ValidMessage and SGLanguage.ValidMessage("stargate_c_tool_21_sg1_hd")) and SGLanguage.GetMessage("stargate_c_tool_21_sg1_hd") or "SG-1 HD",
+	Material="agp/horizon/sg1_hd.vmt",
 	UnstableMaterial="enhanced_textures/enhanced_shock.vmt",
 	LightColor={
 		r = Vector(20,40),

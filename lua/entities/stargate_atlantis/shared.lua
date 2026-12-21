@@ -28,12 +28,43 @@ StarGate.RegisterEventHorizon("new_sga",{
 	Color=Color(255,255,255),
 })
 
+-- AGP: our own HD version of the "SGA" horizon, an extra type to choose: generated to the measured colours and glints of
+-- the current one, sharper up close; texture built by a build script
+StarGate.RegisterEventHorizon("sga_hd",{
+	ID=10,
+	Name=(SGLanguage and SGLanguage.ValidMessage and SGLanguage.ValidMessage("stargate_c_tool_21_sga_hd")) and SGLanguage.GetMessage("stargate_c_tool_21_sga_hd") or "SGA HD",
+	Material="agp/horizon/sga_hd.vmt",
+	UnstableMaterial="enhanced_textures/enhanced_shock.vmt",
+	LightColor={
+		r = Vector(20,40),
+		g = Vector(60,80),
+		b = Vector(150,230),
+		sync = false, -- sync random (for white), will be used only first value from this table (r)
+	},
+	Color=Color(255,255,255),
+})
+
 -- the classic Atlantis event horizon (ID 4 was free): the series' horizon (MGM). Selectable as an extra horizon type
 -- and used by stargate_alteran (EventHorizonData.Type = "atlantis").
 StarGate.RegisterEventHorizon("atlantis",{
 	ID=4,
 	Name=(SGLanguage and SGLanguage.ValidMessage and SGLanguage.ValidMessage("stargate_c_tool_21_atl")) and SGLanguage.GetMessage("stargate_c_tool_21_atl") or "Atlantis (classic)",
 	Material="sgorlin/effect_01.vmt",
+	UnstableMaterial="sgorlin/effect_shock.vmt",
+	LightColor={
+		r = Vector(20,40),
+		g = Vector(60,80),
+		b = Vector(150,230),
+		sync = false, -- sync random (for white), will be used only first value from this table (r)
+	},
+	Color=Color(255,255,255),
+})
+
+-- AGP: our own HD version of the classic Atlantis horizon (same script, type atlantis_hd)
+StarGate.RegisterEventHorizon("atlantis_hd",{
+	ID=11,
+	Name=(SGLanguage and SGLanguage.ValidMessage and SGLanguage.ValidMessage("stargate_c_tool_21_atlantis_hd")) and SGLanguage.GetMessage("stargate_c_tool_21_atlantis_hd") or "Atlantis (classic) HD",
+	Material="agp/horizon/atlantis_hd.vmt",
 	UnstableMaterial="sgorlin/effect_shock.vmt",
 	LightColor={
 		r = Vector(20,40),

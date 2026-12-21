@@ -64,6 +64,12 @@ key_malp_control = Ukončit ovládání
 vis_wormhole = Animace cesty červí dírou
 vis_wormhole_desc = Zobrazí tunel červí díry při cestě branou (jen pokud server používá sekvenci červí díry). Vypnuto = okamžitá cesta.
 stargate_c_tool_21_atl = Atlantis (klasický)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (klasický) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Standardní (SG-1) HD
 wp_mimetisor = Mimetické zobrazovací zařízení
 agp_mimic_imaged = Obraz uložen - teď vypadáš jako %s.
 agp_mimic_noimage = Zatím žádný obraz: drž levé tlačítko myši na osobě před sebou.

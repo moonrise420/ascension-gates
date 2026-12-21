@@ -385,6 +385,13 @@ function StarGate.GateSpawner.Spawn(v, protect, k, k2)
                 e:SetSolid(SOLID_NONE)
                 e:IrisProtection()
             elseif (IsDHD) then
+                -- AGP: the City DHD's own looks (see the save below)
+                if (v.agp_concept ~= nil and util.tobool(v.agp_concept) and e.SetAGPConceptLook) then
+                    e:SetAGPConceptLook(true)
+                elseif (v.agp_mwglyphs ~= nil and util.tobool(v.agp_mwglyphs) and e.SetAGPMilkyWayGlyphs) then
+                    e:SetAGPMilkyWayGlyphs(true)
+                end
+
                 if (v.destroyed ~= nil and v.destroyed ~= "" and util.tobool(v.destroyed) == true and e:GetClass() ~= "dhd_concept" and e:GetClass() ~= "dhd_city") then
                     e.Healthh = 0
                     e:DestroyEffect(true)
@@ -827,6 +834,14 @@ function StarGate.GateSpawner.CreateFile(p)
                 f = f .. "[dhd]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\ndestroyed=" .. tostring(v.Destroyed) .. "\n"
             else
                 f = f .. "[dhd]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n"
+            end
+
+            -- AGP: the City DHD's two looks (spawn entries "DHD (City, Milky Way)" and "DHD (Pegasus concept)") are the
+            -- same class with a look of their own, so the file keeps the look; without it they came back as the plain City DHD.
+            if (v.AGPConceptLook) then
+                f = f .. "agp_concept=true\n"
+            elseif (v.AGPMilkyWayGlyphs) then
+                f = f .. "agp_mwglyphs=true\n"
             end
 
             if (v.DisRingRotate) then

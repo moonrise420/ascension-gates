@@ -64,6 +64,12 @@ key_malp_control = Прекратить управление
 vis_wormhole = Анимация перехода через червоточину
 vis_wormhole_desc = Показывает туннель червоточины при переходе через врата (только если сервер использует последовательность червоточины). Выкл. = мгновенный переход.
 stargate_c_tool_21_atl = Атлантис (классический)
+stargate_c_tool_21_universe_hd = Вселенная HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Атлантис (классический) HD
+stargate_c_tool_21_infinity_hd = Бесконечность HD
+stargate_c_tool_21_sg1_classic_hd = Стандартный (SG-1) HD
 wp_mimetisor = Миметический имиджер
 agp_mimic_imaged = Образ сохранён - теперь ты выглядишь как %s.
 agp_mimic_noimage = Образа ещё нет: удерживай ЛКМ на человеке перед собой.

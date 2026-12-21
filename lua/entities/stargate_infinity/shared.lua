@@ -30,6 +30,22 @@ StarGate.RegisterEventHorizon("infinity",{
 	Color=Color(255,255,255),
 })
 
+-- AGP: our own HD version of the Infinity horizon (the drawn swirl), an extra type to choose;
+-- texture built by a build script
+StarGate.RegisterEventHorizon("infinity_hd",{
+	ID=12,
+	Name=(SGLanguage and SGLanguage.ValidMessage and SGLanguage.ValidMessage("stargate_c_tool_21_infinity_hd")) and SGLanguage.GetMessage("stargate_c_tool_21_infinity_hd") or "Infinity HD",
+	Material="agp/horizon/infinity_hd.vmt",
+	UnstableMaterial="",
+	LightColor={
+		r = Vector(20,40),
+		g = Vector(60,80),
+		b = Vector(150,230),
+		sync = false, -- sync random (for white), will be used only first value from this table (r)
+	},
+	Color=Color(255,255,255),
+})
+
 ENT.DialSlowDelay = 2.0
 
 ENT.StargateRingRotate = true

@@ -64,6 +64,12 @@ key_malp_control = Prekini upravljanje
 vis_wormhole = Animacija putovanja crvotočinom
 vis_wormhole_desc = Prikazuje tunel crvotočine kad putuješ kroz vrata (samo ako server koristi sekvencu crvotočine). Isključeno = trenutno putovanje.
 stargate_c_tool_21_atl = Atlantis (klasični)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (klasični) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Standardni (SG-1) HD
 wp_mimetisor = Mimetički uređaj za snimanje
 agp_mimic_imaged = Slika spremljena - sada izgledaš kao %s.
 agp_mimic_noimage = Još nema slike: drži lijevu tipku miša na osobi ispred sebe.

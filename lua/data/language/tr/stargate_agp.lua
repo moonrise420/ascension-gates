@@ -64,6 +64,12 @@ key_malp_control = Kontrolü bırak
 vis_wormhole = Solucan deliği yolculuk animasyonu
 vis_wormhole_desc = Bir geçitten geçerken solucan deliği tünelini gösterir (yalnızca sunucu solucan deliği sekansını kullanıyorsa). Kapalı = anında yolculuk.
 stargate_c_tool_21_atl = Atlantis (klasik)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (klasik) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Standart (SG-1) HD
 wp_mimetisor = Mimetik görüntüleme cihazı
 agp_mimic_imaged = Görüntü kaydedildi - artık %s gibi görünüyorsun.
 agp_mimic_noimage = Henüz görüntü yok: önündeki bir kişiye sol tıkı basılı tut.

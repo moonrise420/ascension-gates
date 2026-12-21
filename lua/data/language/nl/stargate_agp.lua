@@ -64,6 +64,12 @@ key_malp_control = Besturing stoppen
 vis_wormhole = Wormgat-reisanimatie
 vis_wormhole_desc = Toont de wormgattunnel als je door een gate reist (alleen als de server de wormgatsequentie gebruikt). Uit = direct reizen.
 stargate_c_tool_21_atl = Atlantis (klassiek)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (klassiek) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Standaard (SG-1) HD
 wp_mimetisor = Mimetisch beeldapparaat
 agp_mimic_imaged = Beeld opgeslagen - je ziet er nu uit als %s.
 agp_mimic_noimage = Nog geen beeld opgeslagen: houd de linkermuisknop op een persoon voor je.

@@ -134,9 +134,9 @@ BUFFER.ClipIgnore = {
 local AGP_DEFAULT_SOUNDS = {
 	stargate_atlantis = { Open = "stargate/atlantis/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_sg1 = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
-	stargate_infinity = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
-	stargate_tollan = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
-	stargate_virgo = { Open = "stargate/sg1/open.mp3", Close = "stargate/gate_close.mp3" },
+	stargate_infinity = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
+	stargate_tollan = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
+	stargate_virgo = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_movie = { Open = "AlexALX/stargate/movie/open.mp3", Close = "AlexALX/stargate/movie/close.mp3" },
 	stargate_universe = { Open = "stargate/universe/gate_open.mp3", Close = "stargate/universe/gate_close.mp3" },
 	stargate_orlin = { Open = "stargate/orlin/orlin_open.wav", Close = "stargate/orlin/orlin_close.wav" },
@@ -525,7 +525,7 @@ function ENT:Open()
 					local Gate = self.Entity:GetParent()
 					local Data = self.KawooshTypes[Gate.EventHorizonKawoosh or "sg1"];
 					self.KawooshData = Data.KawooshDmg;
-					fx:SetRadius(Gate.EventHorizonType=="universe" and 1 or 0);
+					fx:SetRadius((Gate.EventHorizonType=="universe" or Gate.EventHorizonType=="universe_hd") and 1 or 0);
 					fx:SetMagnitude(Data.ID)
 					util.Effect("stargate_kawoosh",fx,true,true);
 					-- This will kill people
@@ -538,7 +538,7 @@ function ENT:Open()
 								self:EHDissolve(pos-radius*normal,radius);
 								local fx = EffectData()
 								fx:SetEntity(e);
-								fx:SetRadius(Gate.EventHorizonType=="universe" and 1 or 0);
+								fx:SetRadius((Gate.EventHorizonType=="universe" or Gate.EventHorizonType=="universe_hd") and 1 or 0);
 								util.Effect("stargate_kawoosh_movie",fx,true,true);
 							end	
 						end);

@@ -30,6 +30,9 @@ local font = {
 	additive = true,
 }
 font.extended = true surface.CreateFont("DHD_font", font)
+-- AGP: the same letters drawn solid (not additive) for the Pegasus concept stand: on its light stone additive letters
+-- vanish and dark ones cannot show at all
+surface.CreateFont("AGP_DHD_font_solid", { font = "Calibri", size = 65, weight = 600, antialias = true, extended = true })
 
 
 --################# Draw @aVoN
@@ -117,6 +120,10 @@ function ENT:Draw()
 					local vc = Vector(0,0,1);
 					if (self.IsConceptDHD) then vc = Vector(0,0,-1); end
 					if (self.IsCityDHD) then vc = Vector(0,0,-0.1); end
+					-- AGP: the City DHD on the Pegasus concept stand: its stone is light grey, so white letters vanished, and 0.1 above
+					-- the button they flickered with it; they stand 0.45 above the button's middle, in dark blue
+					local concept = self.IsCityDHD and self:GetNWBool("AGPConceptLook", false)
+					if (concept) then vc = Vector(0,0,-0.45); end
 					local p = self.Entity:LocalToWorld(ChevronPositions[v.button]-vc); -- Position of chevron
 					local d = self.Entity:LocalToWorld(ChevronPositions[v.button]-ChevronPositions.DIAL)-self.Entity:GetPos(); -- Direction from the DHD's center to the chevron
 					-- Yaw Rotate, or the buttons face to the wrong direction
@@ -171,8 +178,29 @@ function ENT:Draw()
 					end
 					-- ################# Draw the buttons
 					d:Normalize()
-					cam.Start3D2D(p+d*0.5,a,.05);
-						draw.SimpleText(v.button,"DHD_font",0,0,color,1,1);
+					-- AGP: on the concept stand the letters lay flat, so the ones at the back were thin slivers from where one stands;
+					-- each letter now turns to the player and leans up (half standing), rising from just above its button
+					local ca, cp = a, p
+					if (concept) then
+						local bl = ChevronPositions[v.button]
+						local eyeL = self.Entity:WorldToLocal(EyePos())
+						local yaw = Vector(bl.x - eyeL.x, bl.y - eyeL.y, 0):Angle().y
+						ca = self.Entity:LocalToWorldAngles(Angle(0, yaw - 90, 55))
+						cp = self.Entity:LocalToWorld(bl + Vector(0, 0, 0.3))
+					end
+					cam.Start3D2D(concept and cp or p+d*0.5,ca,.05);
+						if (concept) then
+							-- dark letters on the light stone; the aimed button keeps its highlight colour, on a dark edge
+							local white = color.r >= 250 and color.g >= 250 and color.b >= 250
+							if (white) then
+								local al = math.Clamp(120 + color.a * 1.2, 150, 255)   -- dark blue at low alpha over the light stone read as pale grey
+								draw.SimpleTextOutlined(v.button,"AGP_DHD_font_solid",0,0,Color(12,30,75,al),1,4,2,Color(255,255,255,al*0.35));
+							else   -- the aimed button: clear orange on a thin dark edge (the chevron colour with a thick edge made a blot)
+								draw.SimpleTextOutlined(v.button,"AGP_DHD_font_solid",0,0,Color(255,140,20,255),1,4,2,Color(20,20,30,230));
+							end
+						else
+							draw.SimpleText(v.button,"DHD_font",0,0,color,1,1);
+						end
 					cam.End3D2D();
 				end
 			elseif (v.button == "IRIS") then

@@ -28,6 +28,20 @@ StarGate.RegisterEventHorizon("universe",{
 	},
 	Color=Color(255,255,255),
 })
+
+-- our own HD horizon for this gate, an extra type to choose (the standard one stays): a generated silver puddle
+-- styled after the series' Destiny gate (MGM); texture built by a build script
+StarGate.RegisterEventHorizon("universe_hd",{
+	ID=7,
+	Name=(SGLanguage and SGLanguage.ValidMessage and SGLanguage.ValidMessage("stargate_c_tool_21_universe_hd")) and SGLanguage.GetMessage("stargate_c_tool_21_universe_hd") or "Universe HD",
+	Material="agp/horizon/sgu_hd.vmt",
+	UnstableMaterial="sgu/effect_shock.vmt",
+	LightColor={
+		r = Vector(200,230),
+		sync = true, -- sync random (for white), will be used only first value from this table (r)
+	},
+	Color=Color(255,255,255),
+})
 	
 ENT.DialSlowDelay = 1.0
 ENT.DialFastTime = 7.4

@@ -64,6 +64,12 @@ key_malp_control = Stop controlling
 vis_wormhole = Wormhole travel animation
 vis_wormhole_desc = Shows the wormhole tunnel when you travel through a gate (only if the server uses the wormhole sequence). Off = instant travel.
 stargate_c_tool_21_atl = Atlantis (classic)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (classic) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Standard (SG-1) HD
 wp_mimetisor = Mimetic imaging device
 agp_mimic_imaged = Image stored - you now look like %s.
 agp_mimic_noimage = No image stored yet: hold Mouse1 on a person in front of you.

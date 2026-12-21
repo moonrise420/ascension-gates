@@ -64,6 +64,12 @@ key_malp_control = Dejar de controlar
 vis_wormhole = Animación del viaje por el agujero de gusano
 vis_wormhole_desc = Muestra el túnel del agujero de gusano al viajar por una puerta (solo si el servidor usa la secuencia del agujero de gusano). Desactivado = viaje instantáneo.
 stargate_c_tool_21_atl = Atlantis (clásico)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (clásico) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Estándar (SG-1) HD
 wp_mimetisor = Dispositivo de imagen mimética
 agp_mimic_imaged = Imagen guardada: ahora pareces %s.
 agp_mimic_noimage = Aún no hay imagen: mantén el clic izquierdo sobre una persona delante de ti.

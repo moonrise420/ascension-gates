@@ -64,6 +64,12 @@ key_malp_control = Lõpeta juhtimine
 vis_wormhole = Ussiaugu reisi animatsioon
 vis_wormhole_desc = Näitab ussiaugu tunnelit, kui reisid läbi värava (ainult kui server kasutab ussiaugu jada). Väljas = kohene reis.
 stargate_c_tool_21_atl = Atlantis (klassikaline)
+stargate_c_tool_21_universe_hd = Universe HD
+stargate_c_tool_21_sg1_hd = SG-1 HD
+stargate_c_tool_21_sga_hd = SGA HD
+stargate_c_tool_21_atlantis_hd = Atlantis (klassikaline) HD
+stargate_c_tool_21_infinity_hd = Infinity HD
+stargate_c_tool_21_sg1_classic_hd = Standardne (SG-1) HD
 wp_mimetisor = Mimeetiline kujutusseade
 agp_mimic_imaged = Kujutis salvestatud - nüüd näed välja nagu %s.
 agp_mimic_noimage = Kujutist pole veel: hoia vasakut hiireklahvi enda ees oleval inimesel.
