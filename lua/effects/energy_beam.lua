@@ -62,6 +62,21 @@ function EFFECT:Render()
 end
 
 function EFFECT:UpdateEndPos()
+	-- a Ha'tak's raised shield is a shell, not an entity: the trace does not meet it
+	if (AGP and AGP.HatakShieldDrawnStop) then
+		local tr = self.StargateTrace;
+		local reach = self.EndPos + self.Dir*self.Speed;
+		if (tr.Hit and not tr.HitSky and tr.HitPos:Distance(self.EndPos) < self.Speed) then reach = tr.HitPos end
+		local at = self.AGPStop or AGP.HatakShieldDrawnStop(self.StartPos, reach);
+		if (at) then
+			self.AGPStop = at;
+			-- its tail has reached the shield too: over (it went on inside as a short dash)
+			if ((at - self.StartPos):Dot(self.Dir) <= 0) then self.StartPos = at; self.EndPos = at; self.Length = 0; self.UpdateEnd = false; return end
+			self.EndPos = at;
+			self.Length = self.StartPos:Distance(at);
+			return
+		end
+	end
 	if not (self.StargateTrace.HitSky) then
 		if self.StargateTrace.Hit then
 			local dist = self.StargateTrace.HitPos:Distance(self.EndPos);

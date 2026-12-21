@@ -509,6 +509,7 @@ agp_dstm_t_kino = Kino is buiten: kijk hier mee, bestuur hem met de kino-afstand
 agp_dstm_t_owner = Alleen de eigenaar van het schip stelt de mastercode in.
 agp_dstm_t_locked = De brug is vergrendeld (mastercode).
 agp_dstm_t_gate_busy = De poort is bezet.
+agp_gate_local = Die poort staat op Lokaal: vanaf hier is hij niet bereikbaar. Druk op E bij de poort en vink Lokaal uit.
 agp_dstm_t_gate_off = De poort heeft geen energie (STATUS).
 agp_dstm_sys_shield = Schilden
 agp_dstm_sys_ftl = FTL-aandrijving

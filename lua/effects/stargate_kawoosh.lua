@@ -109,6 +109,10 @@ function EFFECT:Init(data)
 			--200,235,255 to light
 		end
 	end
+	if (e.AGPAddKawoosh) then
+		-- (how far: the flight out, the cone, the biggest particle)
+		e:AGPAddKawoosh(emitter,1,self.Data.Time+0.05,self.Data.Length*self.Data.Time/4+2*self.Data.Radius+self.Data.Size*self.Data.GrowCoefficient^2.2,self.Data.Radius+self.Data.Size*self.Data.GrowCoefficient^2.2);
+	end
 	-- Fixes drawing issues
 	local offset = Vector(1,1,1)*512;
 	self.Entity:SetRenderBounds(-1*offset,offset);

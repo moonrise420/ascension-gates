@@ -62,6 +62,15 @@ end
 
 net.Receive("RefreshGateList", StarGateRefreshList)
 
+-- where a gate counts from for the dialling range and energy: aboard a walk-in ship the ship's place, as on the server
+-- (AGPDialPos in stargate_base/modules/lib.lua); g: a gate or its line in the list above
+function StarGate.AGPListDialPos(g)
+    local info = isentity(g) and StarGate_GetAll[g:EntIndex()] or not isentity(g) and g or nil
+    if (info and info.dialpos) then return info.dialpos end
+
+    return isentity(g) and g:GetPos() or g.pos
+end
+
 local function StarGateRemoveFromList(len)
     local ent = net.ReadInt(16)
     if (not ent) then return end
@@ -2742,7 +2751,7 @@ function PANEL:AddGatesToList(s)
                 end
 
                 if (address ~= "" and group ~= "" and IsValid(ent) and (not locale and not ent:GetLocale() and not self.LocalGate or (ent:GetGateGroup() == group or v.sgugate and ent.IsUniverseGate)) and (address ~= ent:GetGateAddress() or group ~= ent:GetGateGroup())) then
-                    local range = (ent:GetPos() - v.pos):Length()
+                    local range = (StarGate.AGPListDialPos(ent) - StarGate.AGPListDialPos(v)):Length()
                     local c_range = ent:GetNetworkedInt("SGU_FIND_RANDE") -- GetConVar("stargate_sgu_find_range"):GetInt();
 
                     if (ent:GetGateGroup() ~= group and (v.sgugate ~= true or not ent.IsUniverseGate) or c_range > 0 and range > c_range and ent:GetGateGroup():len() == 3) then
@@ -2825,7 +2834,7 @@ function PANEL:AddGatesToList(s)
 
                 if (address ~= "") then
                     if (IsValid(g)) then
-                        local range = (g:GetPos() - v.pos):Length()
+                        local range = (StarGate.AGPListDialPos(g) - StarGate.AGPListDialPos(v)):Length()
                         local c_range = g:GetNetworkedInt("SGU_FIND_RANDE") -- GetConVar("stargate_sgu_find_range"):GetInt();
 
                         if (v.galaxy or g:GetGalaxy() or v.sgugate and g.IsUniverseGate and c_range > 0 and range > c_range) then

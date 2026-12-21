@@ -509,6 +509,7 @@ agp_dstm_t_kino = Kino dışarıda: burada izle, kino kumandasıyla uçur.
 agp_dstm_t_owner = Ana kodu yalnızca geminin sahibi belirler.
 agp_dstm_t_locked = Köprü kilitli (ana kod).
 agp_dstm_t_gate_busy = Geçit meşgul.
+agp_gate_local = Bu geçit Yerel olarak ayarlı: buradan ulaşılamaz. Geçidin yanında E'ye bas ve Yerel işaretini kaldır.
 agp_dstm_t_gate_off = Geçitte enerji yok (DURUM).
 agp_dstm_sys_shield = Kalkanlar
 agp_dstm_sys_ftl = FTL motoru

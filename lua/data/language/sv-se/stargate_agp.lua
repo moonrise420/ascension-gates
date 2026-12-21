@@ -509,6 +509,7 @@ agp_dstm_t_kino = Kinon är ute: titta här, styr den med kinokontrollen.
 agp_dstm_t_owner = Bara skeppets ägare sätter huvudkoden.
 agp_dstm_t_locked = Bryggan är låst (huvudkod).
 agp_dstm_t_gate_busy = Porten är upptagen.
+agp_gate_local = Den porten är satt till Lokal: den går inte att nå härifrån. Tryck E vid porten och bocka ur Lokal.
 agp_dstm_t_gate_off = Porten har ingen kraft (STATUS).
 agp_dstm_sys_shield = Sköldar
 agp_dstm_sys_ftl = FTL-drift

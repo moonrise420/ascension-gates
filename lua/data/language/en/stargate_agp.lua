@@ -510,6 +510,7 @@ agp_dstm_t_kino = Kino out: watch it here, fly it with the kino remote.
 agp_dstm_t_owner = Only the ship's owner sets the master code.
 agp_dstm_t_locked = The bridge is locked (master code).
 agp_dstm_t_gate_busy = The gate is busy.
+agp_gate_local = That gate is set to Local: from here it can't be reached. Press E on it and untick Local.
 agp_dstm_t_gate_off = The gate has no power (STATUS).
 agp_dstm_sys_shield = Shields
 agp_dstm_sys_ftl = FTL drive

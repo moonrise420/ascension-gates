@@ -20,7 +20,7 @@ function ENT:Initialize()
 		local ent = self
 		sound.PlayFile(SndPath,"3d mono",function(snd,ercode,erstr)
 			-- AGP: the file loads a moment later - the horizon can be gone by then (its Supergate removed while closing:
-			-- "Tried to use a NULL entity" in test_results/ _18-43-37)
+			-- "Tried to use a NULL entity")
 			if(IsValid(snd) and not IsValid(ent)) then snd:Stop() return end
 			if(IsValid(snd)) then
 				snd:Set3DFadeDistance(10000,33000)
@@ -35,6 +35,7 @@ end
 
 --################# Think @aVoN
 function ENT:Think()
+	if (self.AGPKawoosh) then self:AGPKawooshThink() end
 	--###### Update the clientside self.Target (Necessary for the ENT:GetTeleportedVector function, if used clientside)
 	self.Target = self.Entity:GetNWEntity("Target",self.Entity);
 	--###### Clientside lights, yeah! Can be toggled by clients this causes much less lag when deactivated. Method below is from Catdaemon's harvester
@@ -93,6 +94,87 @@ local function HDMaterial(self)
 	if (not m) then m = Material(bare(hdd.Material)); hdMats[hd] = m end
 	if (m:IsError()) then return end
 	return m
+end
+
+-- AGP: the order of what is drawn at the horizon while a kawoosh is out. The horizon, its white overlays, the ripple and the
+-- vortex are see-through things in the same place, and the engine sorts such things by their middle: it was chance whether
+-- the horizon was painted over the start of the vortex (the kawoosh then seemed to begin outside the ring), and whether
+-- the white of the opening and the ripple showed. The horizon draws them all itself: a vortex on the far side first,
+-- then what lies behind the horizon, the horizon, what lies before it, and last the vortex on the eye's side. (Test
+-- kawooshorder.) dir: 1 = the vortex comes
+-- out of the front, -1 = out of the back; reach: how far it gets, wide: how far from its middle line
+function ENT:AGPAddKawoosh(emitter,dir,life,reach,wide)
+	if (not emitter.SetNoDraw) then return end
+	emitter:SetNoDraw(true);
+	if (not self.AGPKawoosh) then
+		self.AGPKawoosh = {};
+		self.AGPBoundsWere = {self:GetRenderBounds()};
+	end
+	table.insert(self.AGPKawoosh,{em=emitter,dir=dir,die=CurTime()+life+0.3});
+	-- the vortex must show with the ring itself out of sight
+	-- (a box around the vortex, not a cube: the Supergate's would reach through the ground into the room of the map's sky)
+	local mins,maxs = self:GetRenderBounds();
+	local w = wide or reach;
+	self:SetRenderBounds(
+		Vector(math.min(mins.x,dir < 0 and -reach or -16),math.min(mins.y,-w),math.min(mins.z,-w)),
+		Vector(math.max(maxs.x,dir > 0 and reach or 16),math.max(maxs.y,w),math.max(maxs.z,w))
+	);
+end
+function ENT:AGPKawooshThink()
+	for i=#self.AGPKawoosh,1,-1 do
+		if (self.AGPKawoosh[i].die < CurTime()) then
+			self.AGPKawoosh[i].em:Finish();
+			table.remove(self.AGPKawoosh,i);
+		end
+	end
+	if (#self.AGPKawoosh == 0) then
+		self.AGPKawoosh = nil;
+		if (self.AGPBoundsWere) then self:SetRenderBounds(self.AGPBoundsWere[1],self.AGPBoundsWere[2]) end
+	end
+end
+function ENT:OnRemove()
+	-- (the horizon gone in the middle of it: the vortex finishes by itself)
+	for _,k in ipairs(self.AGPKawoosh or {}) do k.em:SetNoDraw(false); k.em:Finish() end
+	self.AGPKawoosh = nil;
+end
+-- the picture of the map's 3D sky is being drawn (its camera stands in a small room of its own somewhere in the map)
+local sky3d = false;
+hook.Add("PreDrawTranslucentRenderables","AGP.HorizonSky",function(_,_,sky) sky3d = sky and true or false end);
+hook.Add("PostDrawTranslucentRenderables","AGP.HorizonSky",function() sky3d = false end);
+local skytr = {mask=MASK_OPAQUE,filter=function() return false end};
+local blendWas = 1;
+local function overlay(fx,before)
+	fx.AGPTurn = true;
+	fx.AGPBefore = before; -- (it lies between the eye and the horizon)
+	fx:Render();
+	if (IsValid(fx)) then fx.AGPTurn = nil end
+	render.SetBlend(blendWas); -- (the overlay set its own strength: the horizon's again)
+end
+function ENT:DrawTranslucent(flags)
+	local kawoosh = self.AGPKawoosh;
+	if (kawoosh and sky3d) then
+		-- the vortex reaches far; a gate outside the sky's room must not appear as a giant in the sky
+		skytr.start = EyePos(); skytr.endpos = self:GetPos();
+		if (util.TraceLine(skytr).HitWorld) then return end
+	end
+	local over = self.AGPOverlays;
+	if (over and #over == 0) then over = nil end
+	if (not kawoosh and not over) then self:Draw(flags) return end
+	local pos,forward = self:GetPos(),self:GetForward();
+	local side = ((EyePos()-pos):Dot(forward) < 0) and -1 or 1;
+	if (kawoosh) then for _,k in ipairs(kawoosh) do if (k.dir ~= side) then k.em:Draw() end end end
+	-- the white of the opening has two layers, a hair before and a hair behind the horizon: each on its side of it
+	self.AGPDrawnFrame = FrameNumber();
+	blendWas = self:GetColor().a/255;
+	if (over) then
+		for i=#over,1,-1 do if (not IsValid(over[i])) then table.remove(over,i) end end
+		for _,fx in ipairs(over) do if ((fx:GetPos()-pos):Dot(forward)*side < -0.1) then overlay(fx) end end
+	end
+	self:Draw(flags);
+	if (over) then
+		for _,fx in ipairs(over) do if (IsValid(fx) and (fx:GetPos()-pos):Dot(forward)*side >= -0.1) then overlay(fx,true) end end
+	end
+	if (kawoosh) then for _,k in ipairs(kawoosh) do if (k.dir == side) then k.em:Draw() end end end
 end
 
 function ENT:Draw()

@@ -509,6 +509,7 @@ agp_dstm_t_kino = Kino fuera: míralo aquí, pilótalo con el mando del kino.
 agp_dstm_t_owner = Solo el dueño de la nave fija el código maestro.
 agp_dstm_t_locked = El puente está bloqueado (código maestro).
 agp_dstm_t_gate_busy = La puerta está ocupada.
+agp_gate_local = Esa puerta está en modo Local: desde aquí no se puede alcanzar. Pulsa E en ella y desmarca Local.
 agp_dstm_t_gate_off = La puerta no tiene energía (ESTADO).
 agp_dstm_sys_shield = Escudos
 agp_dstm_sys_ftl = Motor FTL

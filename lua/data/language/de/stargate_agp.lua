@@ -523,6 +523,7 @@ agp_dstm_t_kino = Kino draußen: hier zusehen, mit der Kino-Fernbedienung fliege
 agp_dstm_t_owner = Nur der Schiffsbesitzer setzt den Mastercode.
 agp_dstm_t_locked = Die Brücke ist gesperrt (Mastercode).
 agp_dstm_t_gate_busy = Das Tor ist belegt.
+agp_gate_local = Dieses Tor steht auf Lokal: Von hier ist es nicht erreichbar. Drück E am Tor und nimm das Häkchen bei Lokal weg.
 agp_dstm_t_gate_off = Das Tor hat keine Energie (STATUS).
 agp_dstm_sys_shield = Schilde
 agp_dstm_sys_ftl = FTL-Antrieb

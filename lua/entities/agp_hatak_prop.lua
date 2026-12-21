@@ -29,5 +29,10 @@ if SERVER then
 end
 
 if CLIENT then
-	function ENT:Draw() self:DrawModel() end
+	-- drawn in two goes: the solid parts with the solid things, only the see-through ones (the Destiny rooms' light glow)
+	-- with the see-through things. One glow material made the game draw a whole room as see-through: its walls were painted
+	-- over the kawoosh, which showed only in front of the gate and the ramp (test destkawoosh)
+	ENT.RenderGroup = RENDERGROUP_BOTH
+	function ENT:Draw(flags) self:DrawModel(flags) end
+	function ENT:DrawTranslucent(flags) self:DrawModel(flags) end
 end

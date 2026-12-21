@@ -509,6 +509,7 @@ agp_dstm_t_kino = Kino sorti : regarde-le ici, pilote-le avec la télécommande 
 agp_dstm_t_owner = Seul le propriétaire du vaisseau fixe le code maître.
 agp_dstm_t_locked = La passerelle est verrouillée (code maître).
 agp_dstm_t_gate_busy = La porte est occupée.
+agp_gate_local = Cette porte est réglée sur Locale : elle est injoignable d'ici. Appuie sur E devant elle et décoche Locale.
 agp_dstm_t_gate_off = La porte n'a pas d'énergie (ÉTAT).
 agp_dstm_sys_shield = Boucliers
 agp_dstm_sys_ftl = Propulsion FTL

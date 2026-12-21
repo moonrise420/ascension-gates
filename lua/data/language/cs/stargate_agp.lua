@@ -509,6 +509,7 @@ agp_dstm_t_kino = Kino venku: sleduj ho tady, řiď ho ovladačem kina.
 agp_dstm_t_owner = Hlavní kód nastavuje jen majitel lodi.
 agp_dstm_t_locked = Můstek je zamčený (hlavní kód).
 agp_dstm_t_gate_busy = Brána je obsazená.
+agp_gate_local = Tahle brána je nastavená jako Lokální: odsud se na ni nedá dovolat. Stiskni u ní E a zruš zaškrtnutí Lokální.
 agp_dstm_t_gate_off = Brána nemá energii (STAV).
 agp_dstm_sys_shield = Štíty
 agp_dstm_sys_ftl = Pohon FTL

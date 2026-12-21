@@ -444,6 +444,18 @@ function ENT:ConvarsThink(send)
 		self.sendpos = self.Entity:GetPos();
 		self:RefreshGateList("pos",self.sendpos,"vector");
 	end
+	self:AGPSendDialPos(send);
+end
+
+-- AGP: a gate aboard a walk-in ship counts from the ship: the dial menu needs that place too (it took the parked interior's,
+-- and listed the short address of a gate that is out of its range, or the long one of a gate that is not)
+function ENT:AGPSendDialPos(send)
+	if (not IsValid(self.AGPDialFrom)) then return end
+	local from = AGPDialPos(self.Entity);
+	if (send or self.senddialpos==nil or self.senddialpos:DistToSqr(from) > 20*20) then
+		self.senddialpos = from;
+		self:RefreshGateList("dialpos",from,"vector");
+	end
 end
 
 --################# @Llapp
@@ -856,19 +868,57 @@ function ENT:IsConceptDHD()
 end
 
 --######################## @Alex, aVoN -- snap gates to cap ramps
-function ENT:CartersRamps(t)
-	local e = t.Entity;
-	if(not IsValid(e)) then return end;
-	local RampOffset = StarGate.RampOffset.Gates;
-	local mdl = e:GetModel();
-	if(RampOffset[mdl]) then
-		local i = 1;
-		-- Check, if there is already a gate snapped to it...
-		for _,v in pairs(StarGate.GetConstrainedEnts(e,2) or {}) do
-			if(IsValid(v) and v:GetClass():find("stargate_")) then
-				if (RampOffset[mdl][3] and i==1) then i = 3; else return end;
+-- a ramp with a holder at each end (Midway): the holder the player looks at. Straight into the open end the line of sight
+-- runs through the whole station and hits nothing of it, so the holders themselves are looked for along it
+-- returns the ramp and its holder (1 or 3 in its RampOffset), or nil
+local function AimedHolder(t)
+	if (not t.StartPos or not t.Normal) then return end
+	local hit = IsValid(t.Entity) and t.Entity or nil;
+	local far = (t.HitSky and 4096 or t.StartPos:Distance(t.HitPos)) + 64;
+	local best, ramp, slot;
+	for mdl, off in pairs(StarGate.RampOffset.Gates) do
+		if (off[3]) then
+			for _, e in ipairs(ents.FindByModel(mdl)) do
+				if (e == hit or not hit) then
+					for _, i in ipairs({ 1, 3 }) do
+						-- where the line of sight crosses the holder's opening
+						local c, n = e:LocalToWorld(off[i]), e:GetForward();
+						local d = t.Normal:Dot(n);
+						local s = math.abs(d) > 0.05 and (c - t.StartPos):Dot(n) / d or -1;
+						if (s > 0 and s < far and (t.StartPos + t.Normal * s):Distance(c) < 240 and (not best or s < best)) then
+							best, ramp, slot = s, e, i;
+						end
+					end
+				end
 			end
 		end
+	end
+	if (ramp) then return ramp, slot end
+	-- the station's side: the nearer end
+	local off = hit and StarGate.RampOffset.Gates[(hit:GetModel() or ""):lower()];
+	if (off and off[3]) then
+		return hit, hit:LocalToWorld(off[1]):DistToSqr(t.HitPos) <= hit:LocalToWorld(off[3]):DistToSqr(t.HitPos) and 1 or 3;
+	end
+end
+
+function ENT:CartersRamps(t)
+	local e, slot = AimedHolder(t);
+	e = e or t.Entity;
+	if(not IsValid(e)) then return end;
+	local RampOffset = StarGate.RampOffset.Gates;
+	local mdl = (e:GetModel() or ""):lower();
+	if(RampOffset[mdl]) then
+		local i = slot or 1;
+		-- Check, if there is already a gate snapped to it...
+		local taken = {};
+		for _,v in pairs(StarGate.GetConstrainedEnts(e,2) or {}) do
+			if(IsValid(v) and v != self.Entity and v:GetClass():find("stargate_")) then
+				if (not RampOffset[mdl][3]) then return end;
+				taken[v:GetPos():DistToSqr(e:LocalToWorld(RampOffset[mdl][1])) <= v:GetPos():DistToSqr(e:LocalToWorld(RampOffset[mdl][3])) and 1 or 3] = true;
+			end
+		end
+		if (taken[i]) then i = 4 - i end; -- that holder has its gate: the other one
+		if (taken[i]) then return end;
 		-- Freeze ramp
 		local phys = e:GetPhysicsObject();
 		if(phys:IsValid()) then

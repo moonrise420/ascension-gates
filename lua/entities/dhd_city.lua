@@ -155,6 +155,8 @@ function ENT:GetCurrentButton(p, multi)
         return best
     end
 
+    if (not multi) then return self:AGPAimedKey(t, c, 5, 5) end
+
     local cv = self.Entity:WorldToLocal(t.HitPos)
     cv:Normalize()
     local btn -- Possible chevron;
@@ -244,6 +246,18 @@ local AGP_CONCEPT_POS = {
 local AGP_CONCEPT_POS_GALAXY = {}
 for k, v in pairs(AGP_CONCEPT_POS) do AGP_CONCEPT_POS_GALAXY[k == 0 and "!" or k] = v end
 ENT.AGPConceptPositions = AGP_CONCEPT_POS
+-- where each letter stands on its button, off the button's middle (nothing listed: on the middle). With all of them on the
+-- middle B stood right behind I and C behind J, the front one covering the back one from where a player stands; these places
+-- were worked out for eyes all round the front (40 to 75 units away): every letter still on its own button, none before another
+ENT.AGPConceptLetters = {
+    [1] = Vector(1.5, 0.9, 0), [3] = Vector(0.8, -0.1, 0), [4] = Vector(-0.8, 0.3, 0), [6] = Vector(-0.8, -0.3, 0),
+    [7] = Vector(0.8, 0.1, 0), [9] = Vector(-0.2, 0.4, 0), A = Vector(0.4, -1.3, 0), B = Vector(-2.1, 0.1, 0),
+    C = Vector(-2.1, -0.1, 0), E = Vector(0.4, 1.3, 0), F = Vector(-0.9, -0.3, 0), G = Vector(-0.2, -0, 0),
+    I = Vector(2, 0.4, 0), J = Vector(2, -0.4, 0), K = Vector(-0.2, 0, 0), L = Vector(-0.9, 0.3, 0),
+    N = Vector(-1.7, -2.7, 0), O = Vector(1.9, 2.6, 0), P = Vector(0.5, 1.4, 0), Q = Vector(0.5, -1.4, 0),
+    R = Vector(1.5, -0.9, 0), S = Vector(1.9, -2.6, 0), T = Vector(-1.7, 2.7, 0), U = Vector(-0.2, -0.4, 0),
+    V = Vector(0.5, 0.5, 0), Y = Vector(0.5, -0.5, 0),
+}
 -- the stand's look is a networked flag: the client takes the stand's button places as soon as it sees it
 function ENT:AGPConceptCheck()
     if self:GetNWBool("AGPConceptLook", false) then
@@ -380,7 +394,7 @@ if SERVER then
         
         local ply = self:FindATA(self.Entity:GetPos())
 
-        if (ply and self:GetNWBool("HasEnergy",false))then
+        if (ply and self:GetNWBool("HasEnergy",false) and not self.AGPConceptLook)then
             self:ConsumeResource("energy",10)
         end
 
@@ -398,7 +412,8 @@ if SERVER then
         if (not IsValid(self.Entity)) then return end
         local e = self:FindGate()
 
-        if (IsValid(e) and e:CheckEnergy(true, true) or self.ButtonsMode or self:GetNetworkCapacity("energy") > 10) then
+        -- (the concept stand has power of its own, see StarGate.DHDPowersGate)
+        if (self.AGPConceptLook or IsValid(e) and e:CheckEnergy(true, true) or self.ButtonsMode or self:GetNetworkCapacity("energy") > 10) then
             self:SetNWBool("HasEnergy", true)
         else
             self:SetNWBool("HasEnergy", false)
@@ -499,6 +514,7 @@ if SERVER then
             duplicator.ClearEntityModifier(self, "AGP_DHDConceptLook")
         end
         applyConcept(self)
+        self:EnergyThink()   -- (at once, not at its next 3-second turn)
     end
 
     local spawnChevronMW = ENT.SpawnChevron

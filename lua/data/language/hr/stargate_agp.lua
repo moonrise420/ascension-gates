@@ -509,6 +509,7 @@ agp_dstm_t_kino = Kino vani: gledaj ga ovdje, upravljaj njime daljinskim za kino
 agp_dstm_t_owner = Samo vlasnik broda postavlja glavni kod.
 agp_dstm_t_locked = Most je zaključan (glavni kod).
 agp_dstm_t_gate_busy = Vrata su zauzeta.
+agp_gate_local = Ta su vrata postavljena na Lokalni: odavde nisu dostupna. Pritisni E na njima i isključi Lokalni.
 agp_dstm_t_gate_off = Vrata nemaju energije (STANJE).
 agp_dstm_sys_shield = Štitovi
 agp_dstm_sys_ftl = FTL pogon

@@ -485,6 +485,12 @@ end
 
 StarGate.EventHorizonTypes = StarGate.EventHorizonTypes or {}
 
+-- a DHD gives its gate the power to dial; only the City DHD does not (it runs on the city's power). The Pegasus concept
+-- stand is a City DHD by class but stands on a planet: it powers its gate like the other DHDs
+function StarGate.DHDPowersGate(dhd)
+    return dhd:GetClass() ~= "dhd_city" or dhd:GetNWBool("AGPConceptLook", false)
+end
+
 function StarGate.RegisterEventHorizon(type, data)
     StarGate.EventHorizonTypes[type] = data
 end

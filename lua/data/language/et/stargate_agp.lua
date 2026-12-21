@@ -509,6 +509,7 @@ agp_dstm_t_kino = Kino on väljas: vaata siit, juhi seda kinopuldiga.
 agp_dstm_t_owner = Peakoodi määrab ainult laeva omanik.
 agp_dstm_t_locked = Sild on lukus (peakood).
 agp_dstm_t_gate_busy = Värav on hõivatud.
+agp_gate_local = See värav on seatud kohalikuks: siit seda ei saa valida. Vajuta värava juures E ja eemalda linnuke kastist Kohalik.
 agp_dstm_t_gate_off = Väraval pole energiat (OLEK).
 agp_dstm_sys_shield = Kilbid
 agp_dstm_sys_ftl = FTL-ajam

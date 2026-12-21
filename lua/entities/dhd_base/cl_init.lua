@@ -35,6 +35,15 @@ font.extended = true surface.CreateFont("DHD_font", font)
 surface.CreateFont("AGP_DHD_font_solid", { font = "Calibri", size = 65, weight = 600, antialias = true, extended = true })
 
 
+-- AGP: seen very flat (crouched at the stand, or from afar) three letters of the concept stand's last row fell behind the row
+-- before them (B behind I, D behind H, C behind J). Then these three stand a letter's height higher. Standing at the stand: 0.
+local AGP_CONCEPT_LAST = { B = true, C = true, D = true }
+local function AGP_ConceptLift(eye, bl, mid, key)
+	if (not mid or not AGP_CONCEPT_LAST[key]) then return 0 end
+	local slope = (eye.z - bl.z) / math.max(math.Distance(eye.x, eye.y, mid.x, mid.y), 24);
+	return math.Clamp((0.36 - slope) / 0.15, 0, 1) * 2.8;
+end
+
 --################# Draw @aVoN
 function ENT:Draw()
 	if (not IsValid(self.Entity)) then return end
@@ -90,6 +99,16 @@ function ENT:Draw()
 					if (k == "@" or k == "*" or k == "IRIS") then table.remove(btns,i) end
 				end
 				for _,k in ipairs({"@","*","IRIS"}) do table.insert(btns,{button=k,angle=0}) end
+			end
+		end
+	end
+	-- AGP: on the concept stand every key's letter stands on it, at full strength, for everybody near it, wherever one looks:
+	-- before, they were gone while one looked at the middle button (or beside a button) and got paler away from the aimed key
+	if (self.IsCityDHD and self:GetNWBool("AGPConceptLook", false)) then
+		btns = {};
+		if (not table.HasValue(address,"DIAL") and (LocalPlayer():GetShootPos() - self.Entity:LocalToWorld(ChevronPositions.DIAL)):Length() <= 130) then
+			for k in pairs(ChevronPositions) do
+				if (k ~= "DIAL" and not table.HasValue(address,tostring(k))) then table.insert(btns,{button=k,angle=0}) end
 			end
 		end
 	end
@@ -190,13 +209,13 @@ function ENT:Draw()
 					-- each letter now turns to the player and leans up (half standing), rising from just above its button
 					local ca, cp = a, p
 					if (concept) then
-						local bl = ChevronPositions[v.button]
+						local bl = ChevronPositions[v.button] + (self.AGPConceptLetters and self.AGPConceptLetters[v.button] or vector_origin)
 						local eyeL = self.Entity:WorldToLocal(EyePos())
 						local yaw = Vector(bl.x - eyeL.x, bl.y - eyeL.y, 0):Angle().y
 						ca = self.Entity:LocalToWorldAngles(Angle(0, yaw - 90, 55))
-						cp = self.Entity:LocalToWorld(bl + Vector(0, 0, 0.3))
+						cp = self.Entity:LocalToWorld(bl + Vector(0, 0, 0.3 + AGP_ConceptLift(eyeL, bl, ChevronPositions.DIAL, v.button)))
 					end
-					cam.Start3D2D(concept and cp or p+d*0.5,ca,.05);
+					cam.Start3D2D(concept and cp or p+d*0.5,ca,concept and .045 or .05);
 						if (concept) then
 							-- dark letters on the light stone; the aimed button keeps its highlight colour, on a dark edge
 							local white = color.r >= 250 and color.g >= 250 and color.b >= 250

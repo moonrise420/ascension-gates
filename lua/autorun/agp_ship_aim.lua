@@ -29,6 +29,25 @@ function AGP.ShipPart(ship, e)
 	return false
 end
 
+-- the insides of the walk-in ships are parked somewhere on the map: who is in one of them is aboard that ship, not at that
+-- place. Their boxes (once per scan), and whether a place is in one: no ship's sensors or weapons look into them
+function AGP.ShipRooms()
+	local t = {}
+	for class, key in pairs({ agp_hatak = "Interior", sg_vehicle_destiny = "AGPInterior" }) do
+		for _, s in ipairs(ents.FindByClass(class)) do
+			if IsValid(s[key]) then
+				local a, b = s[key]:WorldSpaceAABB()
+				t[#t + 1] = { a - Vector(64, 64, 64), b + Vector(64, 64, 64) }
+			end
+		end
+	end
+	return t
+end
+function AGP.InShipRooms(rooms, pos)
+	for _, r in ipairs(rooms) do if pos:WithinAABox(r[1], r[2]) then return true end end
+	return false
+end
+
 local function aimTrace(ship, ply, start, dir)
 	return util.TraceLine({ start = start, endpos = start + dir * REACH, mask = MASK_SHOT,
 		filter = function(e) return e ~= ply and not AGP.ShipPart(ship, e) end })

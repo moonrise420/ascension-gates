@@ -467,7 +467,7 @@ function CAP_Spawn_SENT(player, EntityName, tr)
     end
     -- AGP: aimed at the sky (or the ground is far away): spawn in front of the player instead of not at all
     if (not tr.Hit) then
-        tr = { Hit = true, HitWorld = true, HitPos = vStart + vForward * 600, HitNormal = Vector(0, 0, 1), Entity = game.GetWorld(), StartPos = vStart, Normal = vForward }
+        tr = { Hit = true, HitWorld = true, HitSky = true, HitPos = vStart + vForward * 600, HitNormal = Vector(0, 0, 1), Entity = game.GetWorld(), StartPos = vStart, Normal = vForward }
     end
 
     local entity = nil

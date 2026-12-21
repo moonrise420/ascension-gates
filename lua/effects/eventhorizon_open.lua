@@ -46,6 +46,8 @@ function EFFECT:Init(data)
 	self.Spawned = CurTime();
 	self.Parent = e;
 	e.CurrentHorizonEffect = self.Entity;
+	e.AGPOverlays = e.AGPOverlays or {};
+	table.insert(e.AGPOverlays,self.Entity);
 	self.FrameRate = 25; -- This is for the collapse effect
 	self.FrameEnd = 17; -- The last frame of the animated texture above
 	self.Size = e:BoundingRadius()*1.4; -- The "Collapse's" size
@@ -66,6 +68,7 @@ function EFFECT:Render()
 		return;
 	end
 	if(not self.Draw) then return end; -- Stops crashing ppl
+	if(not self.AGPTurn and FrameNumber()-(self.Parent.AGPDrawnFrame or -9) <= 1) then return end; -- AGP: the horizon draws it in its turn (event_horizon/cl_init.lua)
 	--if(CurTime()-self.Spawned < self.Delay/3) then return end;
 
 	-- test fix for client crash
@@ -96,6 +99,10 @@ function EFFECT:Render()
 		-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought over
 		-- the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
 		render.MaterialOverride(self.Material);
+		-- AGP: its own strength (130 of 255) also when the horizon draws it in its turn: the engine sets only the
+		-- strength of the thing it draws itself, so it came out solid white over the horizon. The horizon sets its own
+		-- strength back afterwards (render.GetBlend does not tell what the engine set: "put back", it hid what followed)
+		if (self.AGPTurn) then render.SetBlend((math.Clamp(mul*130,1,130))/255) end;
 		render.DepthRange(0,0.99999);
 		self.Entity:DrawModel();
 		render.DepthRange(0,1);

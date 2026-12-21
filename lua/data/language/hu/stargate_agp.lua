@@ -509,6 +509,7 @@ agp_dstm_t_kino = Kino kint: nézd itt, irányítsd a kino-távirányítóval.
 agp_dstm_t_owner = Csak a hajó tulajdonosa állítja a mesterkódot.
 agp_dstm_t_locked = A híd zárva van (mesterkód).
 agp_dstm_t_gate_busy = A kapu foglalt.
+agp_gate_local = Ez a kapu Helyi módban van: innen nem érhető el. Nyomj E-t a kapunál, és vedd ki a pipát a Helyi elől.
 agp_dstm_t_gate_off = A kapunak nincs energiája (ÁLLAPOT).
 agp_dstm_sys_shield = Pajzsok
 agp_dstm_sys_ftl = FTL-hajtómű

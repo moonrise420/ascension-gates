@@ -306,9 +306,34 @@ if SERVER then
 		if (StarGate and StarGate.SpawnClear) then StarGate.SpawnClear(ply, e, 3300) end   -- not on top of the player
 		e.Owner = ply
 		e:Spawn(); e:Activate()
+		if (tr.Hit) then
+			local up = e:GroundLift()
+			if (up > 1) then e:SetPos(e:GetPos() + Vector(0, 0, up + 4)) end
+		end
 		if (e.CPPISetOwner) then e:CPPISetOwner(ply) end
 		e:BuildInterior(ply)
 		return e
+	end
+
+	-- how far the ground sticks into the hull here (0: not at all). On a hill the ship used to be made half inside it, and nothing
+	-- got it out again, not even its own engines
+	function ENT:GroundLift()
+		local pos, mn, mx, up = self:GetPos(), self:OBBMins(), self:OBBMaxs(), 0
+		local r = math.max(-mn.x, -mn.y, mx.x, mx.y)
+		local function hullOnly(x) return x == self end
+		for x = -r, r, r / 14 do
+			for y = -r, r, r / 14 do
+				local at = Vector(pos.x + x, pos.y + y, pos.z)
+				local h = util.TraceLine({ start = at + Vector(0, 0, mn.z - 200), endpos = at + Vector(0, 0, mx.z), filter = hullOnly, ignoreworld = true })
+				if (h.Hit) then
+					local g = util.TraceLine({ start = at + Vector(0, 0, mx.z + 1500), endpos = h.HitPos, mask = MASK_SOLID_BRUSHONLY })
+					if (g.StartSolid) then g = util.TraceLine({ start = at, endpos = h.HitPos, mask = MASK_SOLID_BRUSHONLY }) end   -- (under a roof)
+					if (g.Hit and not g.StartSolid) then up = math.max(up, g.HitPos.z - h.HitPos.z) end
+				end
+			end
+		end
+		if (up > 0 and not util.IsInWorld(pos + Vector(0, 0, mx.z + up))) then return 0 end   -- (no room above it)
+		return up
 	end
 
 	function ENT:Initialize()
@@ -883,7 +908,7 @@ if SERVER then
 			local t = {}
 			if (IsValid(it)) then
 				for _, p in ipairs(player.GetAll()) do
-					if (p:Alive() and p:GetPos():DistToSqr(it:GetPos()) < 25000000) then t[#t + 1] = p end
+					if (p:Alive() and self:InsideShip(p:GetPos())) then t[#t + 1] = p end
 				end
 			end
 			return t
@@ -1665,6 +1690,34 @@ if SERVER then
 		local hull = (self.MaxHealth or 100000) / self.OriHullBurn * dt / (beam and self.HullBeamFactor or 1)
 		return shield, hull
 	end
+	-- who shot at us: the attacker and, for a ship's guns, that ship itself. Its shots name its owner as the attacker, and he may be
+	-- one of ours: his own empty Destiny on AUTO fired at his Ha'tak, and the Ha'tak took it for its crew. A ship
+	-- flown by our crew stays a friend. Returns true when somebody hostile shot.
+	local function isShip(e) return isentity(e) and IsValid(e) and (e:GetClass() == "agp_hatak" or e:GetClass():find("^sg_vehicle_") ~= nil or e:GetClass() == "puddle_jumper") end
+	function ENT:NoteAttack(dmg, log)
+		local a, inf = dmg:GetAttacker(), dmg:GetInflictor()
+		local foe, ship
+		if (IsValid(a) and a ~= self and not self:IsCrew(a)) then foe = a end
+		for _, e in ipairs({ a, inf, IsValid(inf) and inf:GetOwner() or NULL, IsValid(inf) and isentity(inf.Owner) and inf.Owner or NULL }) do
+			if (e ~= self and isShip(e)) then ship = e break end
+		end
+		if (ship) then
+			local d
+			if (ship.GetDriver) then d = ship:GetDriver() else d = ship.Pilot end
+			if (isfunction(d)) then d = d(ship) end   -- (a Ha'tak's Pilot is a function)
+			if (isentity(d) and IsValid(d) and self:IsCrew(d)) then ship = nil end
+		end
+		local who = foe or ship
+		if (not who) then return false end
+		self.Attackers = self.Attackers or {}
+		local last = math.max(foe and self.Attackers[foe] or -99, ship and self.Attackers[ship] or -99)
+		if (log and CurTime() - last > 15 and self.Log) then
+			self:LogL("agp_hkm_l_attacked", "attacked by %s", (who:IsPlayer() and who:Nick() or ((who.PrintName or "") ~= "" and who.PrintName) or who:GetClass()))
+		end
+		if (foe) then self.Attackers[foe] = CurTime() end
+		if (ship) then self.Attackers[ship] = CurTime() end
+		return true
+	end
 	function ENT:OnTakeDamage(dmg)
 		if (isKawoosh(dmg) or self.Destroying) then return end
 		local amount, hullAmount = dmg:GetDamage(), nil
@@ -1678,11 +1731,7 @@ if SERVER then
 		end
 		local took, rest
 		if (self.ShieldHit) then took, rest = self:ShieldHit(dmg, amount) end
-		if (took) then   -- the shield took it: no crystal burns
-			local a = dmg:GetAttacker()
-			if (IsValid(a) and a ~= self and not self:IsCrew(a)) then self.Attackers = self.Attackers or {}; self.Attackers[a] = CurTime() end
-			return
-		end
+		if (took) then return end   -- the shield took it (and noted who shot): no crystal burns
 		if (rest) then amount = rest; if (hullAmount) then hullAmount = math.min(hullAmount, rest) end end   -- what broke through the failing shield
 		-- engine room: hits that count against the hull burn power crystals out (a rifle that cannot dent the hull
 		-- does not burn crystals either)
@@ -1694,41 +1743,59 @@ if SERVER then
 		for _ = 1, burns do
 			if (math.random() < 0.5) then self:BurnCrystal() end
 		end
-		local a = dmg:GetAttacker()
-		if (IsValid(a) and a ~= self and not self:IsCrew(a)) then
-			self.Attackers = self.Attackers or {}
-			if (CurTime() - (self.Attackers[a] or -99) > 15 and self.Log) then
-				self:LogL("agp_hkm_l_attacked", "attacked by %s", (a:IsPlayer() and a:Nick() or ((a.PrintName or "") ~= "" and a.PrintName) or a:GetClass()))
-			end
-			self.Attackers[a] = CurTime()
-		end
+		self:NoteAttack(dmg, true)
 	end
 
-	-- one scan of the space around the ship (FindInSphere: cost grows with what is near, not with the whole map)
-	function ENT:WeaponTargets()
+	-- is this place in the ship's interior (parked somewhere on the map)? Its own box: with a circle of 5000 round it, as before,
+	-- the radar was blind near that spot, and a player who flew past it counted as aboard
+	function ENT:InsideShip(pos)
+		local it = self.Interior
+		if (not IsValid(it)) then return false end
+		local a, c = it:WorldSpaceAABB()
+		local r = Vector(64, 64, 64)
+		return pos:WithinAABox(a - r, c + r)
+	end
+
+	-- one scan of the space around the ship (FindInSphere: cost grows with what is near, not with the whole map): everything
+	-- the radar shows, the crew and their ships marked. Ships show with and without a pilot, as on the Destiny's sensors
+	function ENT:RadarContacts()
 		local t, pos, range = {}, self:GetPos(), self:WeaponRange()
 		if (self.ComputerOK and not self:ComputerOK("sensors")) then return t end   -- sensor crystals pulled: radar blind
-		local ff = cv("agp_hatak_friendly_fire", 0) == 1
-		local it = self.Interior
-		local function inside(e) return IsValid(it) and e:GetPos():DistToSqr(it:GetPos()) < 25000000 end   -- 5000 around the interior
-		local seen = {}
-		local function add(e, kind)
-			if (seen[e] or e == self or e.AGPShip == self or inside(e)) then return end
+		local now, seen, rooms = CurTime(), {}, AGP.ShipRooms()   -- (nobody in a ship's parked interior: he is aboard that ship)
+		local function shotAtUs(e) return IsValid(e) and self.Attackers and self.Attackers[e] and now - self.Attackers[e] < 30 and true or false end
+		local function add(e, kind, crew, pilot)
+			if (seen[e] or e == self or e.AGPShip == self or AGP.InShipRooms(rooms, e:GetPos())) then return end
 			seen[e] = true
-			t[#t + 1] = { ent = e, kind = kind, dist = e:GetPos():Distance(pos) }
+			t[#t + 1] = { ent = e, kind = kind, dist = e:GetPos():Distance(pos), crew = crew or false, atk = shotAtUs(e) or shotAtUs(pilot) }
 		end
 		for _, e in ipairs(ents.FindInSphere(pos, range)) do
 			if (e:IsPlayer()) then
-				if (e:Alive() and (ff or not self:IsCrew(e))) then add(e, "player") end
+				local crew = self:IsCrew(e)
+				if (e:Alive() and not (crew and (e:InVehicle() or IsValid(e:GetNWEntity("ScriptedVehicle", NULL))))) then add(e, "player", crew) end   -- (crew in a ship: the ship shows)
 			elseif (e:IsNPC() or e:IsNextBot()) then add(e, "npc")
 			elseif (e:GetClass() == "agp_hatak") then
-				if (not e.Cloaked and (ff or not self:IsCrew(e:Commander()))) then add(e, "ship") end
-			elseif (e:IsVehicle() or e:GetClass():find("^sg_vehicle_")) then
-				local d = e.GetDriver and e:GetDriver() or e.Pilot
-				if (IsValid(d) and d:IsPlayer() and (ff or not self:IsCrew(d))) then add(e, "ship") end
+				if (not e.Cloaked) then add(e, "ship", self:IsCrew(e:Commander()), e:Pilot()) end
+			else
+				local ship = e:GetClass():find("^sg_vehicle_") or e:GetClass() == "puddle_jumper"
+				if (ship or e:IsVehicle()) then
+					local d
+					if (e.GetDriver) then d = e:GetDriver() else d = e.Pilot end
+					if (not (isentity(d) and IsValid(d) and d:IsPlayer())) then d = nil end
+					local crew = d and self:IsCrew(d)
+					if (ship or d and not (crew and e:GetClass() == "prop_vehicle_prisoner_pod")) then add(e, "ship", crew, d) end   -- (a seat with one of ours is no ship)
+				end
 			end
 		end
 		table.SortByMember(t, "dist", true)
+		return t
+	end
+	-- what the weapons may be aimed at: the contacts without the crew (and their ships), unless the server allows friendly fire.
+	-- all: this tick's RadarContacts, when the caller has it
+	function ENT:WeaponTargets(all)
+		all = all or self:RadarContacts()
+		if (cv("agp_hatak_friendly_fire", 0) == 1) then return all end
+		local t = {}
+		for _, c in ipairs(all) do if (not c.crew) then t[#t + 1] = c end end
 		return t
 	end
 
@@ -1782,8 +1849,7 @@ if SERVER then
 		if (mode == 0) then return end
 		local best
 		for _, t in ipairs(scan or self:WeaponTargets()) do
-			local atk = self.Attackers and self.Attackers[t.ent] and CurTime() - self.Attackers[t.ent] < 30
-			if (atk or (mode == 2 and t.kind ~= "ship")) then best = t.ent break end
+			if (t.atk or (mode == 2 and t.kind ~= "ship")) then best = t.ent break end
 		end
 		if (best) then self:FireVolley(best) end
 	end
@@ -1795,11 +1861,12 @@ if SERVER then
 		return e:IsPlayer() and e:Nick() or (e:IsVehicle() and IsValid(e:GetDriver()) and e:GetDriver():Nick()) or (npc and npc.Name) or e.PrintName or e:GetClass()
 	end
 	-- purpose: 0 open/update the console menu, 1 radar on the pilot's / gunner's screen only, 2 update an open console
-	-- window only (the answer to its refresh / buttons: it never opens a closed one). t: this tick's scan (optional).
+	-- window only (the answer to its refresh / buttons: it never opens a closed one). t: this tick's RadarContacts (optional).
+	-- Contacts go by their number: a ship far from the player is no entity on his side (such a row could not be aimed at).
 	-- Per target: x / y in the ship's frame (front up), z = height above (+) / below (-) the ship; at the end the ship's
 	-- place and heading (the map behind the radar is turned and moved with them).
 	function ENT:SendWeapons(ply, purpose, t)
-		t = t or self:WeaponTargets()
+		t = t or self:RadarContacts()
 		local n = math.min(#t, cv("agp_hatak_radar_max", 60), 255)
 		local fa, sp = self:LocalToWorldAngles(Angle(0, self.FrontYaw, 0)), self:GetPos()
 		net.Start("AGP_HatakWeapons")
@@ -1807,7 +1874,8 @@ if SERVER then
 		net.WriteUInt(purpose or 0, 2)
 		net.WriteUInt(self.WeaponMode or 0, 2)
 		net.WriteBool(self.WeaponHold and true or false)
-		net.WriteEntity(IsValid(self.WeaponTarget) and self.WeaponTarget or NULL)
+		net.WriteUInt(IsValid(self.WeaponTarget) and self.WeaponTarget:EntIndex() or 0, 16)
+		net.WriteBool(self.ComputerOK ~= nil and not self:ComputerOK("sensors"))   -- blind: too few sensor crystals
 		net.WriteFloat(math.max(0, (self.NextVolley or 0) - CurTime()))
 		net.WriteFloat(self:WeaponRange())
 		net.WriteUInt(n, 8)
@@ -1816,16 +1884,16 @@ if SERVER then
 			local e = t[i].ent
 			local ep = e:GetPos()
 			local lp = WorldToLocal(ep, Angle(0, 0, 0), sp, fa)   -- radar: the front (hangar side) up
-			net.WriteEntity(e); net.WriteString(contactName(e, npcs)); net.WriteString(t[i].kind)
+			net.WriteUInt(e:EntIndex(), 16); net.WriteString(contactName(e, npcs)); net.WriteString(t[i].kind)
 			net.WriteFloat(t[i].dist); net.WriteFloat(lp.x); net.WriteFloat(lp.y); net.WriteFloat(ep.z - sp.z)
-			net.WriteBool((self.Attackers and self.Attackers[e] and CurTime() - self.Attackers[e] < 30) and true or false)
-			net.WriteBool(e:IsPlayer() and self:IsCrew(e))
+			net.WriteBool(t[i].atk)
+			net.WriteBool(t[i].crew)
 		end
 		net.WriteVector(sp); net.WriteFloat(fa.y)
 		net.Send(ply)
 	end
 
-	-- Wire radar outputs: the contacts of the radar screen, nearest first. Height: above (+) / below (-) the ship, in
+	-- Wire radar outputs: the contacts of the radar screen without the crew, nearest first. Height: above (+) / below (-) the ship, in
 	-- units. Contact List: the contacts' entities. Scanned only while something is linked to one of them (or an E2
 	-- wirelink reads the ship), in the weapons timer's tick (twice a second).
 	local RADAR_OUT = { "Contacts", "Attackers", "Nearest", "Nearest Dist", "Nearest Pos", "Nearest Height", "Nearest Class", "Nearest Type", "Nearest Name", "Contact List" }
@@ -1841,10 +1909,10 @@ if SERVER then
 	end
 	function ENT:RadarWire(t)
 		if (not self.SetWire) then return end
-		local now, atk, ents2 = CurTime(), 0, {}
+		local atk, ents2 = 0, {}
 		for i, c in ipairs(t) do
 			ents2[i] = c.ent
-			if (self.Attackers and self.Attackers[c.ent] and now - self.Attackers[c.ent] < 30) then atk = atk + 1 end
+			if (c.atk) then atk = atk + 1 end
 		end
 		local c = t[1]
 		local e = c and IsValid(c.ent) and c.ent or nil
@@ -1865,11 +1933,12 @@ if SERVER then
 		timer.Create(id, 0.5, 0, function()
 			if (not IsValid(self)) then timer.Remove(id) return end
 			local pilot, wired = self:Pilot(), self:RadarWired()
-			local t = ((self.WeaponMode or 0) ~= 0 or IsValid(pilot) or IsValid(self.Gunner) or wired) and self:WeaponTargets() or nil   -- one scan for all
-			self:WeaponsThink(t)
+			local t = ((self.WeaponMode or 0) ~= 0 or IsValid(pilot) or IsValid(self.Gunner) or wired) and self:RadarContacts() or nil   -- one scan for all
+			local aim = t and self:WeaponTargets(t)
+			self:WeaponsThink(aim)
 			if (IsValid(pilot)) then self:SendWeapons(pilot, 1, t) end
 			if (IsValid(self.Gunner)) then self:SendWeapons(self.Gunner, 1, t) end
-			if (wired) then self:RadarWire(t) end
+			if (wired) then self:RadarWire(aim) end
 		end)
 	end
 
@@ -1950,8 +2019,9 @@ if SERVER then
 			ship.WeaponMode = math.Clamp(net.ReadUInt(2), 0, 2)
 			ship:CrewSayL("weapons", ({ [0] = "agp_hkm_c_w_off", "agp_hkm_c_w_defend", "agp_hkm_c_w_auto" })[ship.WeaponMode], ({ [0] = "off", "defend", "auto" })[ship.WeaponMode])
 		elseif (cmd == "target") then
-			local e = net.ReadEntity()
-			ship.WeaponTarget = IsValid(e) and e or nil
+			local e = Entity(net.ReadUInt(16))
+			ship.WeaponTarget = nil
+			for _, c in ipairs(ship:WeaponTargets()) do if (c.ent == e) then ship.WeaponTarget = e end end   -- (only what the radar sees, never the crew)
 		elseif (cmd == "fire") then
 			if (ship:SystemPower("weapons") <= 0) then hkTell(ply, "agp_hkm_t_weap_nopower", "The weapons have no power (engine room).")
 			elseif (IsValid(ship.WeaponTarget)) then ship:FireVolley(ship.WeaponTarget) end
@@ -2454,7 +2524,7 @@ if SERVER then
 		if (not IsValid(it)) then return end
 		local now = {}
 		for _, p in ipairs(player.GetAll()) do
-			if (p:Alive() and p:GetPos():DistToSqr(it:GetPos()) < 25000000) then   -- within 5000 of the interior: aboard
+			if (p:Alive() and self:InsideShip(p:GetPos())) then   -- in the interior: aboard
 				now[p] = true
 				if (self.Aboard and not self.Aboard[p]) then if (self:IsCrew(p)) then self:LogL("agp_hkm_l_aboard", "%s came aboard", p:Nick()) else self:LogL("agp_hkm_l_aboard_stranger", "%s came aboard (stranger)", p:Nick()) end end
 			end
@@ -2563,7 +2633,7 @@ if SERVER then
 		if (not mats or not IsValid(it)) then return end
 		for _, p in ipairs(player.GetAll()) do
 			local on = false
-			if (p:Alive() and p:Crouching() and not p:InVehicle() and p:GetPos():DistToSqr(it:GetPos()) < 25000000) then
+			if (p:Alive() and p:Crouching() and not p:InVehicle() and self:InsideShip(p:GetPos())) then
 				local l = it:WorldToLocal(p:GetPos())
 				for _, m in ipairs(mats) do
 					if (math.abs(l.x - m.x) < 40 and math.abs(l.y - m.y) < 40 and math.abs(l.z - m.z) < 20) then on = true break end
@@ -2603,9 +2673,10 @@ if SERVER then
 		self:ShieldThink(0)
 	end
 	function ENT:ShieldHit(dmg, amount)
-		local a = dmg:GetAttacker()
-		if (not self.ShieldOn and self.ShieldAuto ~= false and not self.Cloaked and IsValid(a) and a ~= self and not self:IsCrew(a)
-			and self:SystemPower("shields") > 0) then
+		-- (who shot is noted here, not in OnTakeDamage: a shot stopped at the raised shield never gets that far)
+		local up = self:ShieldUp()
+		local hostile = up and self:NoteAttack(dmg) or not up and self:NoteAttack(dmg, true)
+		if (not self.ShieldOn and self.ShieldAuto ~= false and not self.Cloaked and hostile and self:SystemPower("shields") > 0) then
 			self:SetShield(true)   -- auto: raised when the ship is attacked (the first hit still lands; not without power)
 			return false
 		end
@@ -3086,6 +3157,7 @@ if SERVER then
 				local g = ship.DatabaseGates and ship.DatabaseGates[ply] and ship.DatabaseGates[ply][net.ReadUInt(8)]
 				if (IsValid(g) and IsValid(ship.Gate)) then
 					if (ship.Gate.IsOpen or ship.Gate.Dialling) then hkTell(ply, "agp_hkm_t_gate_busy", "The gate room's gate is busy.")
+					elseif (AGPDialLocal(ship.Gate, g)) then hkTell(ply, "agp_gate_local", "That gate is set to Local: from here it can't be reached. Press E on it and untick Local.")
 					else
 						ship.Gate:DialGate(ship:DialAddressTo(g), true)
 						ship:CrewSayL("", "agp_hkm_c_dials", "the gate room dials %s", false, g:GetGateAddress() .. ((g.GetGateName and g:GetGateName() ~= "") and (" (" .. g:GetGateName() .. ")") or ""))
@@ -3718,14 +3790,14 @@ if CLIENT then
 		local disc = {}
 		for k = 0, 47 do local a = k / 48 * math.pi * 2; disc[#disc + 1] = { x = cx + math.cos(a) * R, y = cy + math.sin(a) * R } end
 		surface.DrawPoly(disc)
-		drawMap(st, cx, cy, R)
+		if (not st.blind) then drawMap(st, cx, cy, R) end   -- (no sensors: no map, no sweep)
 		for k = 1, 3 do surface.DrawCircle(cx, cy, R * k / 3, GOLD2.r, GOLD2.g, GOLD2.b, 140) end
 		surface.DrawCircle(cx, cy, R, GOLD.r, GOLD.g, GOLD.b, 255)
 		surface.SetDrawColor(GOLD2.r, GOLD2.g, GOLD2.b, 90)
 		for k = 0, 5 do local a = k / 6 * math.pi * 2 + math.pi / 2; surface.DrawLine(cx, cy, cx + math.cos(a) * R, cy + math.sin(a) * R) end
 		-- sweep with a fading trail
 		local sw = (CurTime() * 1.6) % (math.pi * 2)
-		for k = 0, 14 do
+		for k = 0, st.blind and -1 or 14 do
 			local a = sw - k * 0.035
 			surface.SetDrawColor(GOLD.r, GOLD.g, GOLD.b, 170 * (1 - k / 15))
 			surface.DrawLine(cx, cy, cx + math.cos(a) * R, cy + math.sin(a) * R)
@@ -3736,6 +3808,7 @@ if CLIENT then
 				draw.SimpleText(GLYPHS:sub(k % #GLYPHS + 1, k % #GLYPHS + 1), "AGPHatakGlyph", cx + math.cos(a) * (R + 12), cy + math.sin(a) * (R + 12), GOLD2, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 			end
 		end
+		if (st.blind) then draw.SimpleText(AGP.L("agp_hk_sys_sensors", "SENSORS") .. ": " .. AGP.L("agp_hk_offline", "OFFLINE"), big and "AGPHatakText" or "AGPHatakSmall", cx, cy + R * 0.5, Color(255, 140, 60), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER) end
 		surface.SetDrawColor(GOLD)
 		surface.DrawPoly({ { x = cx, y = cy - 10 }, { x = cx + 8, y = cy + 7 }, { x = cx - 8, y = cy + 7 } })   -- the ship
 		local range = st.range or 15000
@@ -3745,7 +3818,7 @@ if CLIENT then
 			if (t.atk and (CurTime() * 4) % 2 < 1) then col = Color(255, 255, 255) end
 			drawHeight(t, px, py, big and 5 or 3, R, range, big, col)
 			marker(t.kind, px, py, big and 5 or 3, col)
-			if (t.ent == st.target) then   -- target brackets
+			if (t.id == st.target) then   -- target brackets
 				surface.SetDrawColor(255, 255, 255)
 				local b = big and 10 or 7
 				for _, d in ipairs({ { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } }) do
@@ -3763,12 +3836,13 @@ if CLIENT then
 		net.SendToServer()
 	end
 	net.Receive("AGP_HatakWeapons", function()
-		local s = { ship = net.ReadEntity(), purpose = net.ReadUInt(2), mode = net.ReadUInt(2), hold = net.ReadBool(), target = net.ReadEntity(),
+		local s = { ship = net.ReadEntity(), purpose = net.ReadUInt(2), mode = net.ReadUInt(2), hold = net.ReadBool(), target = net.ReadUInt(16), blind = net.ReadBool(),
 			cool = net.ReadFloat(), range = net.ReadFloat(), list = {}, time = CurTime() }
 		for i = 1, net.ReadUInt(8) do
-			s.list[i] = { ent = net.ReadEntity(), name = net.ReadString(), kind = net.ReadString(), dist = net.ReadFloat(),
+			s.list[i] = { id = net.ReadUInt(16), name = net.ReadString(), kind = net.ReadString(), dist = net.ReadFloat(),
 				x = net.ReadFloat(), y = net.ReadFloat(), z = net.ReadFloat(), atk = net.ReadBool(), crew = net.ReadBool() }
 		end
+		for _, t in ipairs(s.list) do t.ent = Entity(t.id) end
 		s.pos, s.yaw = net.ReadVector(), net.ReadFloat()
 		W.state = s
 		if (s.purpose == 1) then return end   -- radar on the pilot's / gunner's screen only
@@ -3809,7 +3883,7 @@ if CLIENT then
 		end
 		list.OnRowSelected = function(_, _, line)
 			if (fr.Filling) then return end
-			cmd("target", function() net.WriteEntity(line.Ent) end)
+			cmd("target", function() net.WriteUInt(line.Id, 16) end)
 		end
 		local function button(txt, fn)
 			local b = vgui.Create("DButton", cvs)
@@ -3874,14 +3948,14 @@ if CLIENT then
 			list:Clear()
 			for _, t in ipairs(st.list) do
 				local line = list:AddLine(t.name, t.kind, dist(t.dist, true), heightText(t.z or 0))
-				line.Ent = t.ent
+				line.Ent, line.Id = t.ent, t.id
 				local col = t.crew and KIND.crew or KIND[t.kind] or GOLD
 				for _, c in ipairs(line.Columns) do c:SetTextColor(col) end   -- own colours: some skins draw list text white
 				line.Paint = function(ln, w, h)
 					if (ln:IsSelected()) then draw.RoundedBox(0, 0, 0, w, h, Color(110, 80, 26)) elseif (ln:IsHovered()) then draw.RoundedBox(0, 0, 0, w, h, Color(45, 34, 14)) end
 					goauldLineText(ln) -- AGP: light text on the selection
 				end
-				if (t.ent == st.target) then list:SelectItem(line) end
+				if (t.id == st.target) then list:SelectItem(line) end
 			end
 			self.Filling = nil
 		end
@@ -4516,6 +4590,25 @@ if CLIENT then
 		shieldHits[#shieldHits + 1] = { pos = pos, t = CurTime() }
 		sound.Play("shields/shield_hit.mp3", pos, 110, math.random(90, 110))
 	end)
+	-- where a drawn beam from a to b enters a raised shield it started outside of, or nil (the server's rule for its damage
+	-- is AGP.HatakShieldOnPath above; effects/energy_beam.lua drew the line on through the shield to the hull)
+	function AGP.HatakShieldDrawnStop(a, b)
+		local best
+		for _, ship in ipairs(ents.FindByClass("agp_hatak")) do
+			if (ship:GetNWBool("AGPShieldOn")) then
+				local function unit(p) local l = ship:WorldToLocal(p) - Vector(0, 0, -75); return Vector(l.x / 3300, l.y / 3300, l.z / 2150) end
+				local pa = unit(a)
+				local d = unit(b) - pa
+				local A, B, C = d:Dot(d), 2 * pa:Dot(d), pa:Dot(pa) - 1
+				local D = B * B - 4 * A * C
+				if (C > 0 and A > 0 and D >= 0) then
+					local t = (-B - math.sqrt(D)) / (2 * A)
+					if (t >= 0 and t <= 1 and (not best or t < best)) then best = t end
+				end
+			end
+		end
+		if (best) then return a + (b - a) * best end
+	end
 	hook.Add("PostDrawTranslucentRenderables", "AGP.HatakShield", function(depth, sky)
 		if (sky) then return end
 		for _, ship in ipairs(ents.FindByClass("agp_hatak")) do

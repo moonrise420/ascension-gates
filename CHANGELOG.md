@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.4
+**Fixed**
+- Midway station: a gate spawned while looking into one of its open ends stood on top of the station. It now locks into the holder at the end you look at, from outside, inside or the side; if that end is taken, into the other one.
+- DHD (Pegasus concept): beside a gate without a power source of its own it was dead, with no letters and no working key. It now powers its gate like the other DHDs.
+- DHD (Pegasus concept): the letters disappeared while looking at the middle button or just beside a button, and the back rows were pale. Every letter now shows at full strength until the address is dialled, and none covers another when you stand at it (B stood behind I, C behind J).
+- Every DHD: the button under the crosshair is the one that is pressed. From close by, some buttons pressed their neighbour or could not be reached.
+- The kawoosh always bursts out of the middle of the event horizon. Sometimes it seemed to begin outside the ring.
+- Destiny 2.0: the kawoosh in the gate room was cut off where the walls begin.
+- Destiny 2.0: with the ship far out in space the dial menu could list an address for its gate that does not connect.
+- Destiny 2.0 and Ha'tak: their DIAL button tells you when a gate is set to Local (every gate from the spawn menu is) and can't be reached because of that. Before, they dialled and nothing connected.
+- The edge of the event horizon stands still at the ring; only the middle ripples.
+- Ha'tak: the Asgard and Ori beams were drawn through its raised shield to the hull. They now end at the shield.
+- Ha'tak: its sensors did not detect ships without a pilot or the crew's own ships, so an empty Destiny beside it could fire at it unseen. Every ship shows now (crew in green), and in DEFEND the Ha'tak fires back. The sensors also went blind near one spot of the map; with too few sensor crystals the radar now says so.
+- Ha'tak: your own Destiny on AUTO could fire at your Ha'tak without being taken for an attacker. The Ha'tak now fires back and raises its shield.
+- Ha'tak: the game could crash when it took off over finely detailed ground, such as the planets of Spacebuild maps. Its collision is simpler now; the hangar and the glider slots stay open.
+- Ha'tak: spawned on a hill it got stuck in the ground. It now stands clear of it.
+
+New content zips (Resources 1: the Ha'tak's collision; Resources 3: the horizon's ripple).
+
 ## 1.1.3
 **Fixed**
 - Destiny 2.0: the ship menu stopped working when a Ha'tak was within its sensor range ("attempt to index local 'object' (a function value)").

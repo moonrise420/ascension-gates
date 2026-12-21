@@ -33,6 +33,8 @@ function EFFECT:Init(data)
 	self.FadeTime = math.Clamp(0.7,0,self.LifeTime); -- How long does the effect need to fade out?
 	self.Spawned = CurTime();
 	self.LastMul = 0;
+	e.AGPOverlays = e.AGPOverlays or {};
+	table.insert(e.AGPOverlays,self.Entity);
 	self.Parent = e;
 	-- (AGP: these bounds stay as they were although the Supergate's horizon is bigger - the engine sorts see-through things by
 	-- their bounds, and with a bigger box this white overlay was drawn after the vortex and covered it)
@@ -63,6 +65,7 @@ function EFFECT:Render()
 		return;
 	end
 	if(not self.Draw) then return end; -- Stops crashing ppl
+	if(not self.AGPTurn and FrameNumber()-(self.Parent.AGPDrawnFrame or -9) <= 1) then return end; -- AGP: the horizon draws it in its turn (event_horizon/cl_init.lua)
 
 	if (self.Material:GetName()!="zup/stargate/eventhorizon_establish") then
 		self.Material = Material("zup/stargate/eventhorizon_establish");
@@ -78,15 +81,23 @@ function EFFECT:Render()
 		self.Parent.DrawRipple = true;
 	end
 	self.LastMul = mul;
+	-- AGP: this white layer stays on until its own fade-out, before and behind the horizon: it is the bright glow of the
+	-- horizon while the kawoosh is out (cut short, the horizon turned dark blue behind the kawoosh with a white rim).
+	local show = mul;
 	
-	self.Entity:SetColor(Color(255,255,255,mul*130));
+	self.Entity:SetColor(Color(255,255,255,show*130));
 	-- This is a workaround. It will regulated the alpha of the EH to go "down" to it's "Maximum Limit". So from the front it stays at 255, but from the back it will go down from 255 to 150 slowly so it doesnt look so sloppy from behind
 	if(self.Main and IsValid(self.Parent) and self.Parent.SetAlpha) then
 		self.Parent:SetAlpha(math.Clamp(mul*350,150,255),true);
 	end
+	if(show <= 0) then return end;
 	-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought over
 	-- the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
 	render.MaterialOverride(self.Material);
+	-- AGP: its own strength (130 of 255) also when the horizon draws it in its turn: the engine sets only the
+	-- strength of the thing it draws itself, so it came out solid white over the horizon. The horizon sets its own
+	-- strength back afterwards (render.GetBlend does not tell what the engine set: "put back", it hid what followed)
+	if (self.AGPTurn) then render.SetBlend((show*130)/255) end;
 	render.DepthRange(0,0.99999);
 	self.Entity:DrawModel();
 	render.DepthRange(0,1);

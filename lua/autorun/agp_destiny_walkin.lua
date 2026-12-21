@@ -285,6 +285,9 @@ if SERVER then
         if g.SetWire then g:SetWire("Dialing Mode", -1) end
         g.AGPDestinyGate = true
         g.AGPDialFrom = ship   -- dialling energy by the distance from the ship, not from the parked interior (stargate_base CheckEnergy)
+        -- (the ship flies: the dial menus get its place twice a second while it moves, not every 5 s)
+        local tn = "AGPDialPos" .. g:EntIndex()
+        timer.Create(tn, 0.5, 0, function() if IsValid(g) and g.AGPSendDialPos then g:AGPSendDialPos() else timer.Remove(tn) end end)
         g.AGPShipPowerFn = function(_, pay) return W.GatePower(ship, pay) end   -- it runs on the ship's reserve
         ship.AGPWalkGate = addPart(ship, g)
         -- its address: the one it had (dupe, save) if no other gate has it now, else a new random one like the gate

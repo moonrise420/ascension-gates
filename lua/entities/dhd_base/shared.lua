@@ -116,6 +116,31 @@ ENT.ChevronPositionsGalaxy = {
 	DIAL = Vector(-15.0280, -1.5217, 55.1249), -- The middle "enter" button ;)
 }
 
+-- AGP: the key somebody looks at: the one his line of sight passes nearest (its button's own place, where its letter stands).
+-- Before, the key was taken from the point where the look met the DHD's solid shape, and that is not the surface one
+-- sees: looking at 5 picked 6, some keys could not be reached at all from close by (test dhdaim).
+-- size, dialsize: a key's / the middle button's half width, as an angle seen from the DHD's origin (as in CAP)
+function ENT:AGPAimedKey(t,keys,size,dialsize)
+	if(not t.Hit) then return end
+	local s = self.Entity:WorldToLocal(t.StartPos);
+	local d = self.Entity:WorldToLocal(t.StartPos+t.Normal)-s;
+	local own = IsValid(t.Entity) and (t.Entity == self.Entity or t.Entity:GetParent() == self.Entity);
+	local far = t.StartPos:Distance(t.HitPos)+(own and 25 or 5); -- (nothing behind what the look ends on; the DHD's own solid shape stands up to that far out over its buttons)
+	local btn,best;
+	for k,v in pairs(keys) do
+		if (k~="BaseClass") then
+			local along = (v-s):Dot(d);
+			if(along > 0 and along <= far) then
+				local off = (v-s-d*along):Length()/(v:Length()*math.tan(math.rad(k == "DIAL" and dialsize or size)));
+				if(off < 1 and (not best or off < best)) then
+					btn,best = k,off;
+				end
+			end
+		end
+	end
+	return btn;
+end
+
 --################# Gets the button, a player is aiming at @aVoN
 function ENT:GetCurrentButton(p,multi)
 	local e = self.Entity;
@@ -130,6 +155,7 @@ function ENT:GetCurrentButton(p,multi)
 	if (CLIENT and gui.MousePos()!=0) then
 		t = util.TraceLine( util.GetPlayerTrace( p, gui.ScreenToVector(gui.MousePos()) ) )
 	end
+	if (not multi) then return self:AGPAimedKey(t,c,3.1,5) end
 	local cv = self.Entity:WorldToLocal(t.HitPos)
 	cv:Normalize();
 	local btn -- Possible chevron;

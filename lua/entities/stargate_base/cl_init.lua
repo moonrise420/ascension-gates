@@ -299,7 +299,7 @@ end
 function ENT:FindPowerDHD()
 	-- AGP: the same fix as on the server (modules/lib.lua): the locked DHD powers the gate unless it is a City DHD ("not
 	-- self:GetClass()=="dhd_city"" was always false: the menu greyed such gates as "low energy")
-	if (IsValid(self:GetNWEntity("LockedDHD")) and self:GetNWEntity("LockedDHD"):GetClass()~="dhd_city" and (not self:GetNWEntity("LockedDHD"):GetNWBool("Destroyed",false) or util.tobool(self.Entity:GetNetworkedInt("SG_ENERGY_DHD_K")))) then return {self:GetNWEntity("LockedDHD")} end
+	if (IsValid(self:GetNWEntity("LockedDHD")) and StarGate.DHDPowersGate(self:GetNWEntity("LockedDHD")) and (not self:GetNWEntity("LockedDHD"):GetNWBool("Destroyed",false) or util.tobool(self.Entity:GetNetworkedInt("SG_ENERGY_DHD_K")))) then return {self:GetNWEntity("LockedDHD")} end
 	if (IsValid(self:GetNWEntity("LockedMDHD"))) then return {self:GetNWEntity("LockedMDHD")} end
 	if (IsValid(self:GetNWEntity("LockedDestC"))) then return {self:GetNWEntity("LockedDestC")} end
 	local pos = self.Entity:GetPos();
@@ -336,7 +336,7 @@ function ENT:FindPowerDHD()
 	end
 
 	for _,v in pairs(posibble_dhd) do
-		if (v:GetClass()=="dhd_city" or IsValid(v:GetNWEntity("LockedGate")) and v:GetNWEntity("LockedGate")!=self.Entity) then continue end
+		if (not StarGate.DHDPowersGate(v) or IsValid(v:GetNWEntity("LockedGate")) and v:GetNWEntity("LockedGate")!=self.Entity) then continue end
 		local e_pos = v:GetPos();
 		local dist = (e_pos - pos):Length(); -- Distance from DHD to this stargate
 		if(dist <= self.Entity:GetNetworkedInt("DHDRange",1000)) then
@@ -412,7 +412,7 @@ function ENT:CheckEnergy(target,chevs)
 	local en = self:GetNetworkedInt("RD_ENERGY",0);
 	local distance = 100;
 	--if(IsValid(target)) then distance = (self:GetPos() - target:GetPos()):Length(); end;
-	if (target.pos) then distance = (self:GetPos() - target.pos):Length(); end
+	if (target.pos) then distance = (StarGate.AGPListDialPos(self.Entity) - StarGate.AGPListDialPos(target)):Length(); end
 	-- AGP: the server's formula (ENT:CheckEnergy in modules/lib.lua, halved by CAP Enhanced): with the full distance
 	-- the menu greyed gates as "low energy" that the server lets dial
 	local consume = distance / 2 * self.EnergyConsume;

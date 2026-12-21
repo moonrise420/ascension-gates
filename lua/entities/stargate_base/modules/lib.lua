@@ -268,6 +268,12 @@ function AGPDialAddress(from, to)
 	return adr;
 end
 
+-- a gate set to "Local" (every gate from the spawn menu is, until its owner unticks it) reaches no other group and, between
+-- Universe gates, nothing beyond their range: such a pair can not be dialled (the DHD menu leaves it out)
+function AGPDialLocal(from, to)
+	return GetConVar("stargate_group_system"):GetBool() and (from:GetLocale() or to:GetLocale()) and #AGPDialAddress(from, to) > 6 or false;
+end
+
 -- the gate aboard a walk-in ship runs on the ship's own power (the ship sets AGPShipPowerFn); pay: the gate is open now
 function ENT:AGPShipPowered(pay)
 	return self.AGPShipPowerFn ~= nil and self.AGPShipPowerFn(self, pay) == true;
@@ -464,10 +470,10 @@ function ENT:WormHoleJump()
 
 		local gate;
 		local dist = 32000;
-		local pos = old:GetPos();
+		local pos = AGPDialPos(old);
 		for _,v in pairs(ents.FindByClass("stargate_*")) do
 			if ((v.IsGroupStargate or v:GetClass() == "stargate_supergate") and v~=self.Entity and v~=old and not v.IsOpen and not v.IsDialling and v:GetClass() != "stargate_orlin") then
-				local sg_dist = (pos - v:GetPos()):Length();
+				local sg_dist = (pos - AGPDialPos(v)):Length();
 				local range = GetConVar("stargate_sgu_find_range"):GetInt();
 				if (not self:CheckWormJump(v,sg_dist,range,old,groupsystem)) then continue end
 				if(dist >= sg_dist) then
@@ -551,10 +557,10 @@ function ENT:ControlledJump(targetgate)
 
 		local gate;
 		local dist = 32000;
-		local pos = old:GetPos();
+		local pos = AGPDialPos(old);
 		for _,v in pairs(ents.FindByClass("stargate_*")) do
 			if ((v.IsGroupStargate or v:GetClass() == "stargate_supergate") and v~=self.Entity and v~=old and not v.IsOpen and not v.IsDialling and v:GetClass() != "stargate_orlin") then
-				local sg_dist = (pos - v:GetPos()):Length();
+				local sg_dist = (pos - AGPDialPos(v)):Length();
 				local range = GetConVar("stargate_sgu_find_range"):GetInt();
 				if (not self:CheckWormJump(v,sg_dist,range,old,groupsystem)) then continue end
 				if(dist >= sg_dist) then
@@ -652,7 +658,7 @@ function ENT:FindPowerDHD()
 	-- AGP: "not self:GetClass()=="dhd_city"" was always false (a gate is never a dhd_city), so a locked DHD was never
 	-- the gate's power (out of range or nearer another gate: "low energy"); meant: the locked DHD is no City DHD (those
 	-- never power a gate, see the loop below)
-	if (IsValid(self.LockedDHD) and (not self.LockedDHD.Destroyed or util.tobool(GetConVar("stargate_dhd_destroyed_energy"):GetInt())) and self.LockedDHD:GetClass()~="dhd_city") then
+	if (IsValid(self.LockedDHD) and (not self.LockedDHD.Destroyed or util.tobool(GetConVar("stargate_dhd_destroyed_energy"):GetInt())) and StarGate.DHDPowersGate(self.LockedDHD)) then
 		if self.LockedDHD.Disabled then return {} end
 		return {self.LockedDHD} 
 	end
@@ -681,7 +687,7 @@ function ENT:FindPowerDHD()
 	end
 
 	for _,v in pairs(posibble_dhd) do
-		if (v:GetClass()=="dhd_city" or IsValid(v.LockedGate) and v.LockedGate!=self.Entity) then continue end
+		if (not StarGate.DHDPowersGate(v) or IsValid(v.LockedGate) and v.LockedGate!=self.Entity) then continue end
 		local e_pos = v:GetPos();
 		local dist = (e_pos - pos):Length(); -- Distance from DHD to this stargate
 		local range = self.DHDRange or 1000;
@@ -1172,6 +1178,7 @@ function ENT:SendGateInfo(pl)
 	info["galaxy"] = v:GetGalaxy();
 	info["class"] = v:GetClass();
 	info["pos"] = v:GetPos();
+	if (IsValid(v.AGPDialFrom)) then info["dialpos"] = AGPDialPos(v); end -- (see ENT:ConvarsThink)
 	info["sgugate"] = v.IsUniverseGate or false;
 
 	local t = 0;

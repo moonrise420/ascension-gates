@@ -26,10 +26,12 @@
 -- drew), and sgorlin/effect_03 is no refraction (an UnlitGeneric with the Atlantis shield texture). A refract
 -- material on the horizon's own ripple normal map (sgs/horizon_normal, 29 frames at the horizon's 15 fps); the
 -- strength ($refractamount) is set every frame in Render as before.
+-- agp/horizon/ripple_normal is that normal map with the bending faded out towards the rim: at full strength up to the
+-- ring it pulled the ring's edge in and out, and the edge wobbled, more or less with the angle one looks from.
 EFFECT.Material = CreateMaterial("AGPEventHorizonRefract", "Refract", {
 	["$model"] = 1,
 	["$refractamount"] = 0,
-	["$normalmap"] = "sgs/horizon_normal",
+	["$normalmap"] = "agp/horizon/ripple_normal",
 	["$dudvmap"] = "sgs/horizon_dudv",
 	["Proxies"] = {
 		["AnimatedTexture"] = {
@@ -57,6 +59,8 @@ function EFFECT:Init(data)
 	self.Parent = e;
 	self.Draw = true;
 	self.OneTimeActivated = false;
+	e.AGPOverlays = e.AGPOverlays or {};
+	table.insert(e.AGPOverlays,self.Entity);
 	self:SetRenderBounds(Vector(1,1,1)*-1024,Vector(1,1,1)*1024);
 	self.Entity:SetRenderMode(RENDERMODE_TRANSALPHA);
 end
@@ -71,6 +75,7 @@ function EFFECT:Render()
 		return;
 	end
 	if(not self.Draw) then return end; -- Stops crashing ppl
+	if(not self.AGPTurn and FrameNumber()-(self.Parent.AGPDrawnFrame or -9) <= 1) then return end; -- AGP: the horizon draws it in its turn (event_horizon/cl_init.lua)
 	if(self.Parent.DrawRipple) then -- Controlled by the other effects like "opening" and "closing"
 		if(self.Parent.AllowBacksideDrawing) then
 			self.Parent:SetAlpha(255); -- Fix up that the EH disappears sometimes

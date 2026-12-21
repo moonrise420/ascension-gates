@@ -383,7 +383,7 @@ if SERVER then
     function M.Contacts(ship)
         local s = M.State(ship)
         local range = cv("agp_destiny_sensor_range", 30000)
-        local a, b = box(ship)
+        local rooms = AGP.ShipRooms()
         local sp = ship:GetPos()
         local out, seen = {}, {}
         local function add(e, kind)
@@ -399,7 +399,7 @@ if SERVER then
             out[#out + 1] = { ent = e, kind = kind, dist = e:GetPos():Distance(sp), hostile = hostile, crew = crew }
         end
         for _, e in ipairs(ents.FindInSphere(sp, range)) do
-            if IsValid(e) and e ~= ship and e.AGPShip ~= ship and not AGP.ShipPart(ship, e) and not (a and e:GetPos():WithinAABox(a, b)) then
+            if IsValid(e) and e ~= ship and e.AGPShip ~= ship and not AGP.ShipPart(ship, e) and not AGP.InShipRooms(rooms, e:GetPos()) then
                 local c = e:GetClass()
                 if e:IsPlayer() then
                     if e:Alive() and e ~= ship.Pilot and not e:InVehicle() and not IsValid(e:GetNWEntity("ScriptedVehicle", NULL)) then add(e, "player") end
@@ -801,6 +801,7 @@ if SERVER then
             local gate = ship.AGPWalkGate
             if IsValid(gate) and (gate.IsOpen or gate.Dialling or gate.Active) then say(ply, "agp_dstm_t_gate_busy", "The gate is busy.")
             elseif not s.alloc.gate then say(ply, "agp_dstm_t_gate_off", "The gate has no power (STATUS).")
+            elseif IsValid(g) and IsValid(gate) and AGPDialLocal(gate, g) then say(ply, "agp_gate_local", "That gate is set to Local: from here it can't be reached. Press E on it and untick Local.")
             elseif IsValid(g) then dialTo(ship, g) end
         elseif cmd == "kino" or cmd == "kino_gate" then kinoOut(ship, ply, cmd == "kino_gate")
         elseif cmd == "kino_home" then if IsValid(ship.AGPDstKino) then ship.AGPDstKino:Remove() end
