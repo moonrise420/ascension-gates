@@ -137,6 +137,24 @@ function ENT:GetCurrentButton(p, multi)
         t = util.TraceLine(util.GetPlayerTrace(p, gui.ScreenToVector(gui.MousePos())))
     end
 
+    -- AGP: the concept stand's buttons lie on steps, so from a normal distance the trace often ends on the edge of the step
+    -- in front of the button one looks at; there the button is the one whose own height the line of sight meets nearest
+    if (not multi and self:GetNWBool("AGPConceptLook", false)) then
+        if (not (IsValid(t.Entity) and (t.Entity == self or t.Entity:GetParent() == self))) then return end
+        local s = self:WorldToLocal(t.StartPos)
+        local d = self:WorldToLocal(t.StartPos + t.Normal) - s
+        if (d.z > -0.01) then return end
+        local best, bestd
+        for k, v in pairs(c) do
+            local h = s + d * ((v.z - s.z) / d.z)
+            local dist = math.sqrt((h.x - v.x) ^ 2 + (h.y - v.y) ^ 2)
+            if (dist < ((k == "@" or k == "*" or k == "IRIS" or k == "DIAL") and 5.5 or 4.4) and (not bestd or dist < bestd)) then
+                best, bestd = k, dist
+            end
+        end
+        return best
+    end
+
     local cv = self.Entity:WorldToLocal(t.HitPos)
     cv:Normalize()
     local btn -- Possible chevron;
@@ -217,14 +235,21 @@ local AGP_CONCEPT_POS = {
     Y = Vector(14.083, 5.927, 38.150),
     Z = Vector(14.083, 13.427, 36.450),
     DIAL = Vector(3.257, 2.177, 39.850),
+    -- the keys that are crystals on the City DHD's console: here each takes a plain corner of the hexagon (two stones)
+    ["@"] = Vector(19.495, 11.552, 36.450),   -- near right corner
+    ["*"] = Vector(19.495, -7.198, 36.450),   -- near left corner: random dialing
+    IRIS = Vector(3.257, -16.573, 36.450),   -- left corner: toggle iris
 }
+-- without the group system the address has ! in place of 0
+local AGP_CONCEPT_POS_GALAXY = {}
+for k, v in pairs(AGP_CONCEPT_POS) do AGP_CONCEPT_POS_GALAXY[k == 0 and "!" or k] = v end
 ENT.AGPConceptPositions = AGP_CONCEPT_POS
 -- the stand's look is a networked flag: the client takes the stand's button places as soon as it sees it
 function ENT:AGPConceptCheck()
     if self:GetNWBool("AGPConceptLook", false) then
         if self.ChevronPositionsGroup2 ~= AGP_CONCEPT_POS then
             self.ChevronPositionsGroup2 = AGP_CONCEPT_POS
-            self.ChevronPositionsGalaxy2 = AGP_CONCEPT_POS
+            self.ChevronPositionsGalaxy2 = AGP_CONCEPT_POS_GALAXY
         end
     elseif self.ChevronPositionsGroup2 == AGP_CONCEPT_POS then
         self.ChevronPositionsGroup2 = nil   -- (back to the class's own tables)

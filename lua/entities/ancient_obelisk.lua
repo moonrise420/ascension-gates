@@ -192,11 +192,7 @@ if SERVER then
         if IsValid(self.TargetObelisk) then
             if (IsValid(self.PairGate) and IsValid(self.TargetGate)) then
                 -- fix: a gate in another galaxy/group needs its group glyphs too (like the Ha'tak gate room dials)
-                local adr = self.TargetGate:GetGateAddress()
-                local mine = self.PairGate.GetGateGroup and self.PairGate:GetGateGroup() or ""
-                local grp = self.TargetGate.GetGateGroup and self.TargetGate:GetGateGroup() or ""
-                if (grp ~= "" and grp ~= mine) then adr = adr .. (#grp == 3 and grp or grp:sub(1, 1)) end
-                self.PairGate:DialGate(adr, true)
+                self.PairGate:DialGate(AGPDialAddress(self.PairGate, self.TargetGate), true)
 
                 timer.Create(self.Entity:EntIndex() .. "TeleportEffect", 10, 1, function()
                     if IsValid(self) then

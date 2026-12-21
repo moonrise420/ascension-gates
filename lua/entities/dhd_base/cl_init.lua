@@ -83,6 +83,14 @@ function ENT:Draw()
 	if(not self.Entity:GetNetworkedBool("Busy",false)/* and not self.Entity:GetNetworkedBool("CITYBUSY",false)*/) then
 		if((btn and btn ~= "DIAL") and (buttonsmode or not table.HasValue(address,"DIAL"))) then
 			btns = self:GetCurrentButton(LocalPlayer(),button_angle);
+			-- AGP: the concept stand's corner keys have no glyph or crystal, so their letters always show with the others
+			if (self.IsCityDHD and self:GetNWBool("AGPConceptLook", false)) then
+				for i=#btns,1,-1 do
+					local k = btns[i].button
+					if (k == "@" or k == "*" or k == "IRIS") then table.remove(btns,i) end
+				end
+				for _,k in ipairs({"@","*","IRIS"}) do table.insert(btns,{button=k,angle=0}) end
+			end
 		end
 	end
 	-- ################# Lower the alpha for buttons when 6 are dialled to make the user clear to press chevron 7 now
@@ -211,9 +219,23 @@ function ENT:Draw()
 				a:RotateAroundAxis(self.Entity:GetUp(),90);
 				d:Normalize()
 				local color = Color(255,255,255,180);
-				cam.Start3D2D(p+d*0.5,a,.05);
-					draw.SimpleText(v.button,"DHD_font",0,0,color,1,1);
-				cam.End3D2D();
+				if (self:GetNWBool("AGPConceptLook", false)) then
+					-- AGP: on the concept stand solid and turned to the player, like its other letters
+					local bl = ChevronPositions[v.button]
+					local eyeL = self.Entity:WorldToLocal(EyePos())
+					local yaw = Vector(bl.x - eyeL.x, bl.y - eyeL.y, 0):Angle().y
+					cam.Start3D2D(self.Entity:LocalToWorld(bl + Vector(0, 0, 0.3)),self.Entity:LocalToWorldAngles(Angle(0, yaw - 90, 55)),.05);
+						if (v.button == btn) then
+							draw.SimpleTextOutlined(v.button,"AGP_DHD_font_solid",0,0,Color(255,140,20,255),1,4,2,Color(20,20,30,230));
+						else
+							draw.SimpleTextOutlined(v.button,"AGP_DHD_font_solid",0,0,Color(12,30,75,255),1,4,2,Color(255,255,255,90));
+						end
+					cam.End3D2D();
+				else
+					cam.Start3D2D(p+d*0.5,a,.05);
+						draw.SimpleText(v.button,"DHD_font",0,0,color,1,1);
+					cam.End3D2D();
+				end
 			end
 		end
 	end

@@ -41,7 +41,7 @@ if SERVER then
 	end
 
 	function ENT:PhysgunPickup() return false end
-	function ENT:CanTool() return false end
+	function ENT:CanTool(_, _, mode, tool) return AGP.ShipToolAllowed ~= nil and AGP.ShipToolAllowed(self, mode, tool) end
 	function ENT:CanProperty() return false end
 
 	-- send it (and its parts) only to players near it or near the ship's hangar doorway (they see it through the

@@ -232,6 +232,7 @@ function ENT:HaveEnergy(check,iris,first)
 		end
 	end
 	if(self:FindBlackHole() or not iris and target and self.Target:FindBlackHole())then energy = true end; -- black hole can power everything
+	if (not energy and self:AGPShipPowered(not check and not iris)) then energy = true end;
 	-- some cool effects
 	if (not energy and not check) then self:Flicker(1); self.LastDistance = distance; end;
 	if (check and en>0) then energy = true; end
@@ -244,6 +245,32 @@ function AGPDialPos(e)
 	local f = e.AGPDialFrom;
 	if (IsValid(f)) then return f:GetPos() end
 	return e:GetPos();
+end
+
+-- what gate "from" has to dial to reach gate "to" (the rules of FindGate / FindGateGalaxy): the address alone, one group
+-- symbol, or - between the Universe and the other gates - all of them. For whatever dials by itself (ship menus, obelisk)
+function AGPDialAddress(from, to)
+	local adr = to:GetGateAddress() or "";
+	local uni, touni = from.IsUniverseGate == true, to.IsUniverseGate == true;
+	local cv = GetConVar("stargate_sgu_find_range"):GetInt();
+	local far = cv > 0 and (AGPDialPos(from) - AGPDialPos(to)):Length() > cv;
+	if (GetConVar("stargate_group_system"):GetBool()) then
+		local mine, grp = from:GetGateGroup() or "", to:GetGateGroup() or "";
+		if (grp == "" or mine == "") then return adr end
+		if (#mine == 3 and #grp == 3) then return far and adr..grp:sub(1,1) or adr end
+		if (grp == mine) then return adr end
+		if (#grp == 3) then return adr..grp end
+		if (#mine == 3) then return adr..grp.."#" end
+		return adr..grp:sub(1,1);
+	end
+	if (uni != touni) then return adr.."@!" end
+	if (from:GetGalaxy() != to:GetGalaxy() or uni and far) then return adr.."@" end
+	return adr;
+end
+
+-- the gate aboard a walk-in ship runs on the ship's own power (the ship sets AGPShipPowerFn); pay: the gate is open now
+function ENT:AGPShipPowered(pay)
+	return self.AGPShipPowerFn ~= nil and self.AGPShipPowerFn(self, pay) == true;
 end
 
 function ENT:CheckEnergy(dhd, no_consume)
@@ -280,6 +307,7 @@ function ENT:CheckEnergy(dhd, no_consume)
 		end
 	end
 	if(self:FindBlackHole())then energy = true end; -- black hole can power everything
+	if (not energy and self:AGPShipPowered()) then energy = true end;
     return energy;
 end
 
@@ -291,6 +319,7 @@ function ENT:CheckEnergyDHD()
 	local en = self:GetResource("energy");
 	if(en > 0) then energy = true end;
 	if(self:FindBlackHole())then energy = true end; -- black hole can power everything
+	if (not energy and self:AGPShipPowered()) then energy = true end;
     return energy;
 end
 
@@ -330,6 +359,7 @@ function ENT:WireGetEnergy(addr,dist)
 		end
 	end
 	if(self:FindBlackHole())then energy = -1 end; -- black hole can power everything
+	if (self:AGPShipPowered()) then energy = -1 end;
     return energy;
 end
 

@@ -704,11 +704,17 @@ if SERVER then
         else
             dest = self:GetPos() + self:GetForward() * self.HyperspaceDist
         end
-        local tr = util.TraceLine({ start = self:GetPos(), endpos = dest, filter = self, mask = MASK_SOLID_BRUSHONLY })
-        if (tr.Hit) then dest = tr.HitPos - (dest - self:GetPos()):GetNormalized() * self:BoundingRadius() end
-        if (not util.IsInWorld(dest)) then return end
+        -- as far as the way is free and the whole hull stays inside the map, like the other ships' hyperdrive (only the
+        -- ship's middle was checked: a wing could end up in a wall or outside the map)
         local Ofs = dest - self:GetPos()
-        if (Ofs:LengthSqr() < 1) then Ofs = self:GetForward() end
+        local free = Ofs:LengthSqr() > 1 and AGP.ShipHyperdriveFreeDistance(self, Ofs:GetNormalized(), Ofs:Length())
+        if (not free) then
+            if (AGP.Say and IsValid(self.Pilot)) then AGP.Say(self.Pilot, "agp_hyper_msg_blocked", "No free space for the ship there: the jump was cancelled.") end
+            self:EmitSound("buttons/button10.wav", 90)
+            return
+        end
+        Ofs = Ofs:GetNormalized() * free
+        dest = self:GetPos() + Ofs
     
 
         local fx = EffectData()

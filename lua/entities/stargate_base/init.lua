@@ -283,6 +283,9 @@ function ENT:LowPriorityThink()
 			if (self.Entity:GetNetworkedInt("RD_ENERGY",0) != energy) then
 				self.Entity:SetNWInt("RD_ENERGY",energy);
 			end
+			-- a gate aboard a ship: the dial menu knows that the ship powers it
+			local sp = self:AGPShipPowered();
+			if (self.Entity:GetNWBool("AGPShipPowered",false) != sp) then self.Entity:SetNWBool("AGPShipPowered",sp); end
 		end
 
 

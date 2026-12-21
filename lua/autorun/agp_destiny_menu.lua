@@ -98,6 +98,15 @@ if SERVER then
         s.power = math.Clamp(s.power - (f or 0), 0, 1)
         return true
     end
+    -- who flies / drives e: seats and vehicles have a driver, our ships keep their pilot in .Pilot - on the Ha'tak that is
+    -- a function (taken for a player it broke the sensors of every Destiny with a Ha'tak in range)
+    local function pilotOf(e)
+        local d
+        if e.GetDriver then d = e:GetDriver() else d = e.Pilot end
+        if isfunction(d) then d = d(e) end
+        return isentity(d) and IsValid(d) and d or nil
+    end
+    M.PilotOf = pilotOf
     local function owner(ship) return (ship.CPPIGetOwner and ship:CPPIGetOwner()) or ship.Owner end
     M.Owner = owner
     function M.IsOwner(ship, ply)
@@ -351,7 +360,8 @@ if SERVER then
         local a = dmg:GetAttacker()
         if IsValid(a) and a ~= ship and not AGP.ShipPart(ship, a) then
             -- a shot's ship / a ship's pilot is the one who fired
-            if a.Pilot and IsValid(a.Pilot) then s.attackers[a.Pilot] = CurTime() end
+            local p = pilotOf(a)
+            if p then s.attackers[p] = CurTime() end
             if not (a:IsPlayer() and M.IsCrew(ship, a)) then s.attackers[a] = CurTime() end
         end
     end)
@@ -359,7 +369,7 @@ if SERVER then
     --########## Sensors and turrets
     local function contactName(e)
         if e:IsPlayer() then return e:Nick() end
-        local d = e.GetDriver and e:GetDriver() or e.Pilot
+        local d = pilotOf(e)
         if IsValid(d) and d:IsPlayer() then return (e.PrintName and e.PrintName ~= "" and (e.PrintName .. ": ") or "") .. d:Nick() end
         if e.IsStargate and e.GetGateAddress then
             local n = e.GetGateName and e:GetGateName() or ""
@@ -382,7 +392,7 @@ if SERVER then
             local hostile = (s.attackers[e] and CurTime() - s.attackers[e] < 30) or false
             local crew = e:IsPlayer() and M.IsCrew(ship, e) or false
             if not crew and kind == "ship" then
-                local d = e.GetDriver and e:GetDriver() or e.Pilot
+                local d = pilotOf(e)
                 crew = IsValid(d) and d:IsPlayer() and M.IsCrew(ship, d) or false
                 if IsValid(d) and s.attackers[d] and CurTime() - s.attackers[d] < 30 then hostile = true end
             end
@@ -710,11 +720,7 @@ if SERVER then
     local function dialTo(ship, g)
         local gate = ship.AGPWalkGate
         if not (IsValid(gate) and IsValid(g)) then return false end
-        local adr = g:GetGateAddress()
-        local mine = gate.GetGateGroup and gate:GetGateGroup() or ""
-        local grp = g.GetGateGroup and g:GetGateGroup() or ""
-        if grp ~= "" and grp ~= mine then adr = adr .. (#grp == 3 and grp or grp:sub(1, 1)) end
-        gate:DialGate(adr, true)
+        gate:DialGate(AGPDialAddress(gate, g), true)
         return true
     end
     local function kinoOut(ship, ply, through)

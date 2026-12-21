@@ -428,7 +428,26 @@ function StarGate.SpawnClear(ply, ent, radius)
     local ahead = (pos - from):Dot(dir)
     local need = radius + 250
     if (ahead >= need) then return end
-    ent:SetPos(pos + dir * (need - ahead))
+    -- straight ahead; with the edge of the map there (it stood in the wall or outside the map, where the engine removes
+    -- it) beside or behind the player, the first way with room for the whole ship, else the one with the most room
+    local best, most
+    for _, far in ipairs({ 1, 1.4, 1.8, 2.2 }) do   -- (further off only when nothing near fits: a corner of the map)
+        for _, yaw in ipairs({ 0, 45, -45, 90, -90, 135, -135, 180 }) do
+            local d = Vector(dir.x, dir.y, 0)
+            d:Rotate(Angle(0, yaw, 0))
+            local at = (yaw == 0 and far == 1) and pos + dir * (need - ahead) or Vector(from.x, from.y, pos.z) + d * need * far
+            if (util.IsInWorld(at)) then
+                local room = 0
+                for a = 0, 315, 45 do   -- (1.45: the corners of a square ship turned any way)
+                    if (util.IsInWorld(at + Angle(0, a, 0):Forward() * radius * 1.45)) then room = room + 1 end
+                end
+                if (not most or room > most) then best, most = at, room end
+                if (room == 8) then break end
+            end
+        end
+        if (most == 8) then break end
+    end
+    if (best) then ent:SetPos(best) end
 end
 
 function CAP_Spawn_SENT(player, EntityName, tr)

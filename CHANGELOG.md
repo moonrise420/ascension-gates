@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.3
+**Fixed**
+- Destiny 2.0: the ship menu stopped working when a Ha'tak was within its sensor range ("attempt to index local 'object' (a function value)").
+- Destiny 2.0 and Ha'tak: every tool was refused inside the ship. Tools that place or link something (gate bearing, ZPM hubs, generators, power links, Wire, lights, buttons ...) work there now; tools that change, copy or remove the ship's own parts stay blocked.
+- Destiny 2.0: with a power addon and "Stargates draw energy" on, the gate aboard had no energy source. It now runs on the ship's power reserve: opening takes 2 %, holding it open 0.05 % a second. The Gate switch on the STATUS page cuts that power, and an empty reserve shuts the gate.
+- Destiny 2.0: the DIAL button of the ship menu only reached other Universe gates. It now dials the right address for every kind of gate; the Ha'tak's gate room and the Ancient obelisk use the same rule.
+- DHD (Pegasus concept): the @ key, the random dial key (*) and the iris button were missing. They sit on the corner stones of the panel, so Universe gates can be dialled with its buttons.
+- DHD (Pegasus concept): some buttons did not react or picked the one next to them when aimed at from a normal distance.
+- Tel'tak: it could come out of hyperspace with part of its hull in a wall or outside the map. The jump is now shortened until the whole hull fits, or cancelled, like the other ships'.
+- Big ships spawned from the menu while standing close to the edge of the map ended up in the wall or outside the map. They appear beside or behind the player there.
+
+Content zips uploaded again under this version (no changes since 1.1.1).
+
 ## 1.1.2
 **Changed**
 - Every gate now shows its event horizon in HD. New setting "HD event horizons" (Q menu, Ascension Gates tab, Config, Misc Visuals), on by default: each gate's standard horizon is drawn with its HD version, only on that player's screen. The gate's horizon type, kawoosh, light and sounds stay as they are, and the Supergate keeps its own horizon. Turn it off for the standard horizons, easier on weaker PCs.

@@ -285,6 +285,7 @@ if SERVER then
         if g.SetWire then g:SetWire("Dialing Mode", -1) end
         g.AGPDestinyGate = true
         g.AGPDialFrom = ship   -- dialling energy by the distance from the ship, not from the parked interior (stargate_base CheckEnergy)
+        g.AGPShipPowerFn = function(_, pay) return W.GatePower(ship, pay) end   -- it runs on the ship's reserve
         ship.AGPWalkGate = addPart(ship, g)
         -- its address: the one it had (dupe, save) if no other gate has it now, else a new random one like the gate
         -- tool's; set again a moment later (the paste's own gate list can still hold the old one at first)
@@ -486,6 +487,29 @@ if SERVER then
             self:SetNWInt("HUD_Percent", pct)
             if self.SetWire then self:SetWire("Strength", pct) end
         end
+    end
+
+    -- the gate aboard, when "Stargates draw energy" is on and a power addon runs: opening it takes 2 % of the reserve,
+    -- holding it open 0.05 % a second (agp_destiny_ship_power 0: the same share of a full power node's energy, from the
+    -- node). Off with the Gate switch of the STATUS page. Its own power network, if it is linked to one, comes first.
+    -- (it had no source at all: with a power addon the gate could not be dialled out)
+    local GATE_OPEN, GATE_HOLD = 0.02, 0.0005
+    function W.GatePower(ship, pay)
+        if not IsValid(ship) then return false end
+        local s = state(ship)
+        if not s or not s.alloc.gate then return false end
+        local need, now = GATE_OPEN, CurTime()
+        local dt = now - (ship.AGPGatePaidT or -100)
+        if dt < 5 then need = GATE_HOLD * dt end   -- open already
+        if shipPower() then
+            if s.power < need then return false end
+            if pay then s.power = math.max(0, s.power - need) end
+        else
+            if nodeEnergy(ship) < math.max(1, need * NODE_FULL) then return false end
+            if pay then ship.AGPWalkNode:ConsumeResource("energy", need * NODE_FULL) end
+        end
+        if pay then ship.AGPGatePaidT = now end
+        return true
     end
 
     -- every second: the emitter follows the ship's shield; mode 0: the shield takes its energy from the node; the node's

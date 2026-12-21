@@ -2846,7 +2846,28 @@ if SERVER then
 	hook.Add("PhysgunPickup", "AGP.HatakProtect", function(_, e) if (shipPart(e)) then return false end end)
 	hook.Add("GravGunPickupAllowed", "AGP.HatakProtect", function(_, e) if (shipPart(e)) then return false end end)
 	hook.Add("GravGunPunt", "AGP.HatakProtect", function(_, e) if (shipPart(e)) then return false end end)
-	hook.Add("CanTool", "AGP.HatakProtect", function(_, tr) if (shipPart(tr.Entity)) then return false end end)
+	-- tools aboard: whatever puts something new there or links it may be used on the ship's walls, gate and power node
+	-- (every tool was refused: no ZPM, no gate bearing, no power link inside a ship); what changes, copies or removes the
+	-- part itself stays refused
+	local PLACERS = { balloon = true, button = true, camera = true, creator = true, dynamite = true, emitter = true, lamp = true,
+		light = true, paint = true, agp_power_parts = true, agp_power_link = true, link_tool = true, dev_link = true, rd3_dev_link = true }
+	function AGP.ShipToolAllowed(e, mode, tool)
+		mode = tostring(mode or "")
+		if (PLACERS[mode] or mode:sub(1, 5) == "wire_" or mode == "wire") then return true end
+		if (not tool) then local w = weapons.GetStored("gmod_tool"); tool = w and w.Tool and w.Tool[mode] end
+		local class = istable(tool) and istable(tool.Entity) and tool.Entity.Class   -- our own placing tools
+		return isstring(class) and class ~= "" and e:GetClass() ~= class   -- (on a part of its own kind such a tool changes that part)
+	end
+	hook.Add("CanTool", "AGP.HatakProtect", function(_, tr, mode, tool, button)
+		local e = tr.Entity
+		if (shipPart(e)) then
+			if (not AGP.ShipToolAllowed(e, mode, tool)) then return false end
+		elseif (mode == "remover" and button == 2 and IsValid(e) and constraint.HasConstraints(e)) then
+			-- the remover's right click takes everything welded together: never the ship part a placed thing is welded to
+			for _, c in pairs(constraint.GetAllConstrainedEntities(e)) do if (shipPart(c)) then return false end end
+		end
+	end)
+	hook.Add("CanPlayerUnfreeze", "AGP.HatakProtect", function(_, e) if (shipPart(e)) then return false end end)   -- (R on a thing welded to it)
 	hook.Add("CanProperty", "AGP.HatakProtect", function(_, _, e) if (shipPart(e)) then return false end end)
 	hook.Add("CanDrive", "AGP.HatakProtect", function(_, e) if (shipPart(e)) then return false end end)
 
@@ -2949,11 +2970,8 @@ if SERVER then
 	end
 	-- what the gate room's gate dials for that gate: its address, plus its group when the groups differ (as the DHD)
 	function ENT:DialAddressTo(g)
-		local adr = g:GetGateAddress()
-		local mine = IsValid(self.Gate) and self.Gate.GetGateGroup and self.Gate:GetGateGroup() or ""
-		local grp = g.GetGateGroup and g:GetGateGroup() or ""
-		if (grp ~= "" and grp ~= mine) then adr = adr .. (#grp == 3 and grp or grp:sub(1, 1)) end
-		return adr
+		if (not IsValid(self.Gate)) then return g:GetGateAddress() end
+		return AGPDialAddress(self.Gate, g)
 	end
 	function ENT:OpenComputer(ply, kind)
 		self.ComputerUsers = self.ComputerUsers or {}
