@@ -556,7 +556,7 @@ properties.Add( "Stargate.PoO",
 		local submenu = option:AddSubMenu()
 		local poo = ent:GetNWInt("AGP_PoO",ent:GetNWInt("Point_of_Origin",0));
 		-- AGP: Earth's Antarctic gate, P7J-989 and the Phoenix planet on gates with the SG-1 ring
-		for i=0,(ent.AGPPoOGlyphs and 5 or 2) do
+		for i=0,((ent.AGPPoOGlyphs and not ent:GetNWBool("AGP_FilmGlyphs",false)) and 5 or 2) do -- the film ring: Earth and Abydos only
 			local option = submenu:AddOption( SGLanguage.GetMessage("stargate_c_tool_14_"..i+1), function() self:SetPoo( ent, i ) end )
 			if ( poo == i ) then
 				option:SetChecked( true )

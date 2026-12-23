@@ -1,5 +1,5 @@
--- Ascension Gates: a death leaves one body. Normal deaths already do (tested: kill, bullet, blast, fall, with a
--- weapon out). The cases that left a second one:
+-- Ascension Gates: a death leaves one body. Normal deaths already do (tested: kill, bullet, blast, fall, with
+-- a weapon out). The cases that left a second one:
 --  * a stunned player (Zat-like stun bolts, TAC, Wraith stun bomb lie him down as a prop_ragdoll and hide him) who
 --    dies of something else: the game's death body appeared next to the stun body, which stayed for seconds
 --  * the Zat's second hit turned the victim's body into a server-side one - and left that switched on for every

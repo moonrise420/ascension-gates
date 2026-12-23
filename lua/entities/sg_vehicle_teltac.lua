@@ -40,9 +40,9 @@ if SERVER then
     -- x -530..650, y +-450, z -100..300). Before it was CAP's generator with the default 200-unit bubble: it sat inside
     -- the hull and was never seen, and the hull took every hit as if no shield was up.
     ENT.AGPCabinExit = true -- AGP: hollow: the pilot gets out in the cockpit (AGP.ShipExitSpot)
-    ENT.AGPShield = { model = "models/iziraider/shields/3x4x3.mdl", yaw = 0, offset = Vector(60, 0, 194), color = { 1, 0.85, 0.5 }, scale = Vector(0.87, 0.73, 0.58) }   -- fitted round every point of the hull (balance, the
-    -- series' order: Ori > O'Neill > Aurora > Daedalus > Destiny > Prometheus > Al'kesh > Tel'tak) the shield holds 7000
-    -- damage (a beam: 7 s)
+    ENT.AGPShield = { model = "models/iziraider/shields/3x4x3.mdl", yaw = 0, offset = Vector(60, 0, 194), color = { 1, 0.85, 0.5 }, scale = Vector(0.87, 0.73, 0.58) }   -- fitted round every point of the hull (balance,
+    -- the series' order: Ori > O'Neill > Aurora > Daedalus > Destiny > Prometheus > Al'kesh > Tel'tak) the shield holds
+    -- 7000 damage (a beam: 7 s)
     ENT.AGPShieldHP, ENT.AGPShieldBeamTime = 7000, 7
     ENT.AGPHullInEntHealth = true -- the hull is self.EntHealth (sg_vehicle_base ENT:AGPHullDamage)
 
@@ -724,8 +724,8 @@ if SERVER then
         self:EmitSound("ambient/levels/citadel/weapon_disintegrate2.wav", 500)
         self:EmitSound("npc/turret_floor/die.wav", 450, 70)
         -- AGP: the same hyperspace windows as the other ships (agp_hyperwindow): one opens ahead and takes the ship in,
-        -- the one at the target stays behind it, where it came out (the arrival window belongs behind the ship). jump_in /
-        -- jump_out came from an old workshop addon (both were placed at the start).
+        -- the one at the target stays behind it, where it came out (the arrival window belongs behind the ship). jump_in
+        -- / jump_out came from an old workshop addon (both were placed at the start).
         local dir = Ofs:GetNormalized()
         local radius = math.Clamp(self:BoundingRadius() * 0.7, 200, 3000)
         if (AGP.ShipHyperWindow) then AGP.ShipHyperWindow(self:LocalToWorld(self:OBBCenter()) + dir * radius * 1.4, -dir, radius, 1.2) end

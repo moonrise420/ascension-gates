@@ -268,11 +268,11 @@ end
 
 -- AGP: the gun in the hand is the ORIGINAL one the icon shows (CAP's first-person model models/weapons/v_dexgun.mdl: material
 -- miriam/weapons/rononsgun, white grip) instead of the small dark world model models/w_dexgun.mdl. GMod's c_pistol hand and its
--- animations stay (the simple way, the author's decision): the old model's own arm mesh (v_hand_sheet) is drawn with an invisible
--- material, its gun (bone "Python") is laid on the hand bone. The numbers were measured from both models' vertices (bbox centre,
--- barrel forward, grip side): in the hand bone's space the old gun's barrel points along +x, its grip hangs towards +z, its
--- flat side faces -y. Also in third person and dropped (the world model's hand bone is the player's hand /
--- the entity itself).
+-- animations stay (the simple way, the author's decision): the old model's own arm mesh (v_hand_sheet) is drawn with an
+-- invisible material, its gun (bone "Python") is laid on the hand bone. The numbers were measured from both models' vertices
+-- (bbox centre, barrel forward, grip side): in the hand bone's space the old gun's barrel points along +x, its grip hangs
+-- towards +z, its flat side faces -y. Also in third person and dropped (the world model's hand bone is the
+-- player's hand / the entity itself).
 if (CLIENT) then
     local GUN = "models/weapons/v_dexgun.mdl"
     local G0 = Matrix({ { 0, 0, 1, 7.47 }, { -1, 0, 0, -1.03 }, { 0, -1, 0, -4.04 }, { 0, 0, 0, 1 } })   -- Python bone space -> hand bone space

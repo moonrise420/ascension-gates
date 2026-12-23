@@ -94,7 +94,7 @@ key_track_missiles = Guider les missiles
 key_combat_toggle = Changer l'attaque principale
 key_act_title = Actions spéciales
 key_act_destruct = Autodestruction
-key_act_dhd = Activer/désactiver le DHD
+key_act_dhd = DHD marche/arrêt
 key_act_harv = Activer/désactiver le Harvester
 key_act_spit = Recracher
 key_act_eject = Siège éjectable
@@ -135,7 +135,7 @@ entity_limit_staff_stat = Limite de Lance Jaffa Stationnaire atteinte!
 
 // ===== de stargate_settings.lua =====
 // Menu des portes
-stargate_menu_t1 = Convars des portes
+stargate_menu_t1 = Réglages des portes
 stargate_menu_t2 = Limites d'Ascension Gates
 stargate_menu_t3 = Convars diverses
 stargate_menu_t4 = Éditeur de configuration
@@ -144,7 +144,7 @@ stargate_menu_t6 = Sauvegardes de configuration
 stargate_menu_sp = Note: ces paramètres ne fonctionnent qu'en multijoueur.
 stargate_menu_25 = Le support énergétique n'est pas disponible!\nVous devez installer SpaceBuild ou l'addon Environments.
 stargate_menu_25b = Le support énergétique est activé.\nL'énergie est requise pour presque toutes les entités d'Ascension Gates!
-stargate_menu_info = Les convars des portes sont sauvegardées automatiquement à chaque changement de map ou arrêt du serveur.\nSi le serveur plante avant, les convars ne seront pas sauvegardées!\nAscension Gates
+stargate_menu_info = Ces réglages sont sauvegardés au changement de map ou à l'arrêt du serveur. Si le serveur plante avant, ils sont perdus.
 stargate_menu_41 = Adresse aléatoire à l'apparition
 stargate_menu_42 = Ouvrir toutes les iris
 stargate_menu_42b = Toutes les iris sont ouvertes!

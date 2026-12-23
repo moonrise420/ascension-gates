@@ -217,6 +217,7 @@ function AGP.Box(x, y, w, h)
 end
 
 -- clear modern font for the settings windows (Roboto ships with Garry's Mod)
+surface.CreateFont("AGPSmall", { extended = true, font = "Tahoma", size = 11, weight = 500 })   -- (DefaultSmall is no narrower)
 surface.CreateFont("AGPSettings", { extended = true, font = "Roboto", size = 15, weight = 500 })
 
 -- drop-down fields in the settings pages (tool menu): our own dark field with light text. The tool menu uses the
@@ -265,7 +266,7 @@ function AGP.FitTexts(root)
     -- AGP: is the page dark (our windows, dark menu skins) or bright (Garry's Mod's own white tool pages)? A box that
     -- paints its own ground says so with p.AGPDark = true / false (for everything inside it)
     local function visit(p, onDark)
-        if not IsValid(p) or not p:IsVisible() then return end
+        if not IsValid(p) or not p:IsVisible() or p.AGPNoFit then return end   -- (AGPNoFit: lays itself out, e.g. the key rows)
         if p.AGPDark ~= nil then onDark = p.AGPDark end
         local cls = p.ClassName or ""
         local x = p:LocalToScreen(0, 0)
@@ -294,7 +295,17 @@ function AGP.FitTexts(root)
         elseif cls == "DLabel" and not (p:GetParent() and (p:GetParent().ClassName == "DNumSlider" or p:GetParent().ClassName == "DCheckBoxLabel")) then
             local room = math.min(p:GetWide(), rootR - x) - 4
             local _, lh = textWidth(p, "Ay")
-            if p:GetTall() < lh * 1.6 and tooWide(p, room) then
+            -- AGP: also when a drop-down beside it is too narrow for its own choices ("Whoever threatens them (like in t...")
+            local narrow = false
+            if p:GetTall() < lh * 1.6 and not p.AGPFitted then
+                local par = p:GetParent()
+                for _, c in ipairs(IsValid(par) and par:GetChildren() or {}) do
+                    if c ~= p and c.AddChoice and istable(c.Choices) then
+                        for _, t in ipairs(c.Choices) do if textWidth(c, tostring(t)) > c:GetWide() - 26 then narrow = true end end
+                    end
+                end
+            end
+            if p:GetTall() < lh * 1.6 and (tooWide(p, room) or narrow) then
                 -- a label beside a control (drop-down, text box) wraps in its own column; the row grows
                 local par, beside = p:GetParent(), false
                 for _, c in ipairs(IsValid(par) and par:GetChildren() or {}) do
@@ -329,7 +340,11 @@ function AGP.FitTexts(root)
             end
         -- AGP: slider labels and texts with their own colour follow the page's ground: light on dark pages, dark on bright
         -- ones (the forced light slider label and the orange / green hints were bright on bright there)
-        elseif cls == "DNumSlider" and IsValid(p.Label) then p.Label:SetTextColor(onDark and AGP.Colors.text or (AGP.Colors.textOnBright or Color(20, 24, 30)))
+        elseif cls == "DNumSlider" and IsValid(p.Label) then
+            p.Label:SetTextColor(onDark and AGP.Colors.text or (AGP.Colors.textOnBright or Color(20, 24, 30)))
+            -- AGP: the invisible drag area over the label is a button without background; a menu skin of another addon
+            -- (BLURSKIN) painted it anyway, a dark box that made every slider label look greyed out
+            if IsValid(p.Scratch) and not p.Scratch.AGPNoPaint then p.Scratch.AGPNoPaint = true; p.Scratch.Paint = function() end end
         elseif cls == "DLabel" and p.m_colText then p:SetTextColor(AGP.ReadableText(p.m_colText, onDark)) end
         for _, c in ipairs(p:GetChildren()) do visit(c, onDark) end
     end

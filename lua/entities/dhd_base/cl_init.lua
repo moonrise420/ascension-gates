@@ -75,6 +75,19 @@ function ENT:Draw()
 		end
 		ChevronPositions = self.ChevronPositions;
 	end
+	-- AGP: the City DHDs' middle button is also their # (point of origin): it gets its "#" like the point-of-origin key of
+	-- every other DHD (before, it had no letter at all)
+	if (self.IsCityDHD and ChevronPositions and ChevronPositions.DIAL and not ChevronPositions["#"]) then
+		self.AGPHashPos = self.AGPHashPos or {}
+		local w = self.AGPHashPos[ChevronPositions]
+		if (not w) then
+			w = {}
+			for k, v in pairs(ChevronPositions) do w[k] = v end
+			w["#"] = ChevronPositions.DIAL
+			self.AGPHashPos[ChevronPositions] = w
+		end
+		ChevronPositions = w
+	end
 	
 	
 	local buttonsmode = self.Entity:GetNetworkedBool("ButtonsMode",false)
@@ -100,15 +113,42 @@ function ENT:Draw()
 				end
 				for _,k in ipairs({"@","*","IRIS"}) do table.insert(btns,{button=k,angle=0}) end
 			end
+			if (self.IsCityDHD) then
+				for _,b in ipairs(btns) do if (b.button == "DIAL") then b.button = "#" end end
+			end
+		elseif (btn == "DIAL" and self.IsCityDHD and not table.HasValue(address,"DIAL")) then
+			btns = {{button="#",angle=0}};
 		end
 	end
-	-- AGP: on the concept stand every key's letter stands on it, at full strength, for everybody near it, wherever one looks:
-	-- before, they were gone while one looked at the middle button (or beside a button) and got paler away from the aimed key
+	-- AGP: on the concept stand the letters show in an area around the point one looks at on the panel: full within 6.5 units
+	-- of it, getting smaller out to 12. The point is where the line of sight touches the stand, so the middle button, the edges
+	-- and the space between keys all work alike (the old angle from the stand's middle lost the letters while one looked at the
+	-- middle button; each key's own height put the point behind the middle for the lower step). The corner keys have no glyph
+	-- or crystal: their letters show whenever the area does. Looking beside the stand or away: no letters (dialled ones stay,
+	-- as on every DHD).
 	if (self.IsCityDHD and self:GetNWBool("AGPConceptLook", false)) then
 		btns = {};
+		self.AGPAreaN = 0
 		if (not table.HasValue(address,"DIAL") and (LocalPlayer():GetShootPos() - self.Entity:LocalToWorld(ChevronPositions.DIAL)):Length() <= 130) then
-			for k in pairs(ChevronPositions) do
-				if (k ~= "DIAL" and not table.HasValue(address,tostring(k))) then table.insert(btns,{button=k,angle=0}) end
+			local t = LocalPlayer():GetEyeTrace()
+			local te = t.Entity
+			if (IsValid(te) and (te == self.Entity or te:GetParent() == self.Entity)) then
+				local h = self.Entity:WorldToLocal(t.HitPos)
+				do
+					for k, v in pairs(ChevronPositions) do
+						if (k ~= "DIAL" and not table.HasValue(address,tostring(k))) then
+							local fade = 0
+							if (k ~= "@" and k ~= "*" and k ~= "IRIS") then
+								local dist = math.sqrt((h.x - v.x) ^ 2 + (h.y - v.y) ^ 2)
+								fade = math.Clamp((dist - 6.5) / 5.5, 0, 1)
+							end
+							if (fade < 1) then
+								table.insert(btns,{button=k,angle=0,fade=fade})
+								self.AGPAreaN = self.AGPAreaN + 1
+							end
+						end
+					end
+				end
 			end
 		end
 	end
@@ -118,7 +158,9 @@ function ENT:Draw()
 	if(not buttonsmode and count >= 6) then
 		if self.IsCityDHD then
 			alpha = 60;
-			if(not table.HasValue(address,"#")) then
+			local has = false
+			for _,b in ipairs(btns) do if (b.button == "#") then has = true end end
+			if(not has and not table.HasValue(address,"#")) then
 				table.insert(btns,{button="#",angle=0});
 			end
 		else
@@ -139,6 +181,8 @@ function ENT:Draw()
 	if (not self.IsCityDHD and (candialg==0 or self.Entity:GetNetworkedBool("Locale")==true)) then
 		allowed_symbols = 7
 	end
+	local aimed = btn
+	if (self.IsCityDHD and btn == "DIAL") then aimed = "#" end
 	for _,v in pairs(btns) do
 		if (ChevronPositions[v.button]) then
 			if(v.button ~= "DIAL" and v.button ~= "IRIS") then
@@ -173,10 +217,10 @@ function ENT:Draw()
 					end
 					if (self.IsCityDHD) then allowed_symbols = 8 end
 					-- ################# Highlight current button aimed at orange or gray when already dialled
-					if(v.button == btn and (buttonsmode or count <= allowed_symbols)) then
+					if(v.button == aimed and (buttonsmode or count <= allowed_symbols)) then
 						if(count < allowed_symbols or buttonsmode or self.IsCityDHD and (v.button == "#" or v.button == "@")) then
 							local sel = false;
-							if(table.HasValue(address,tostring(btn))) then
+							if(table.HasValue(address,tostring(aimed))) then
 								sel = true;
 							end
 							-- ################# Button already dialled - Make it white
@@ -215,13 +259,19 @@ function ENT:Draw()
 						ca = self.Entity:LocalToWorldAngles(Angle(0, yaw - 90, 55))
 						cp = self.Entity:LocalToWorld(bl + Vector(0, 0, 0.3 + AGP_ConceptLift(eyeL, bl, ChevronPositions.DIAL, v.button)))
 					end
-					cam.Start3D2D(concept and cp or p+d*0.5,ca,concept and .045 or .05);
-						if (concept) then
+					cam.Start3D2D(concept and cp or p+d*0.5,ca,concept and .045 * (1 - 0.45 * (v.fade or 0)) or .05);
+						if (concept or self.AGPDarkLetters) then
 							-- dark letters on the light stone; the aimed button keeps its highlight colour, on a dark edge
+							-- (also on DHDs with light keys, AGPDarkLetters: white letters vanished on the altar DHD's cream keys)
 							local white = color.r >= 250 and color.g >= 250 and color.b >= 250
 							if (white) then
 								local al = math.Clamp(120 + color.a * 1.2, 150, 255)   -- dark blue at low alpha over the light stone read as pale grey
-								draw.SimpleTextOutlined(v.button,"AGP_DHD_font_solid",0,0,Color(12,30,75,al),1,4,2,Color(255,255,255,al*0.35));
+								-- (the edge of the looked-at area: smaller first, fading only at the end. The white edge goes first: it is drawn
+								-- many times around the letter, so even faint it piled up to a white ghost letter)
+								local m = math.Clamp((1 - (v.fade or 0)) * 3, 0, 1)
+								al = al * m
+								if (not concept) then al = math.max(al, 240) end   -- (light keys: half-transparent dark letters read as pale grey there)
+								draw.SimpleTextOutlined(v.button,"AGP_DHD_font_solid",0,0,Color(12,30,75,al),1,4,2,Color(255,255,255,al*0.35*m^6));
 							else   -- the aimed button: clear orange on a thin dark edge (the chevron colour with a thick edge made a blot)
 								draw.SimpleTextOutlined(v.button,"AGP_DHD_font_solid",0,0,Color(255,140,20,255),1,4,2,Color(20,20,30,230));
 							end

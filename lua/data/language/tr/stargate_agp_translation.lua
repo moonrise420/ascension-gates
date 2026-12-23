@@ -245,7 +245,7 @@ sg_err_14 = [[Wiremod'un güncel değil. Ascension Gates'in tam çalışması i�
 
 // ===== stargate_settings.lua dosyasından =====
 // Stargate menüsü
-stargate_menu_t1 = Stargate Convar'ları
+stargate_menu_t1 = Geçit ayarları
 stargate_menu_t2 = Ascension Gates Sınırları
 stargate_menu_t3 = Çeşitli Convar'lar
 stargate_menu_t4 = Yapılandırma Düzenleyici
@@ -254,7 +254,7 @@ stargate_menu_t6 = Yapılandırma Yedekleri
 stargate_menu_sp = Not: bu ayarlar sadece çok oyunculu modda çalışır.
 stargate_menu_25 = Enerji desteği kullanılamıyor!\nSpaceBuild veya Environments eklentisini kurman gerekiyor.
 stargate_menu_25b = Enerji desteği başarıyla etkinleştirildi.\nAscension Gates'teki neredeyse tüm entity'ler için enerji gereklidir!
-stargate_menu_info = Stargate convar'ları her harita değişiminde veya sunucu kapanırken otomatik kaydedilir.\nSunucu bundan önce çökerse convar'lar kaydedilmez!\nAscension Gates
+stargate_menu_info = Bu ayarlar harita değişince veya sunucu kapanınca kaydedilir. Sunucu önce çökerse kaybolur.
 stargate_menu_43 = Tüm kalkanları kapat
 stargate_menu_43b = Tüm kalkanlar kapatıldı!
 stargate_menu_44 = Eylemler

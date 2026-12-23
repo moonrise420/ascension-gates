@@ -405,7 +405,7 @@ sg_err_14 = [[Sinu Wiremod on aegunud, uuenda see uusimale versioonile, et Ascen
 ]]
 
 // ===== failist stargate_settings.lua =====
-stargate_menu_t1 = Tähevärava convarid
+stargate_menu_t1 = Tähevärava seaded
 stargate_menu_t2 = Ascension Gatesi limiidid
 stargate_menu_t3 = Muud convarid
 stargate_menu_t4 = Seadete redaktor
@@ -415,7 +415,7 @@ stargate_menu_hint = Convar: %s
 stargate_menu_sp = Märkus: need seaded töötavad ainult mitmikmängus.
 stargate_menu_25 = Energiatugi pole saadaval!\nSa pead paigaldama SpaceBuildi või Environmentsi addoni.
 stargate_menu_25b = Energiatugi on edukalt sisse lülitatud.\nPeaaegu kõik Ascension Gatesi objektid vajavad energiat!
-stargate_menu_info = Tähevärava convarid salvestatakse automaatselt igal kaardivahetusel või serveri sulgemisel.\nKui server jookseb enne seda kokku, siis convare ei salvestata!\nAscension Gates
+stargate_menu_info = Need seaded salvestatakse kaardi vahetumisel või serveri sulgemisel. Kui server enne kokku jookseb, lähevad need kaduma.
 stargate_menu_34b = GateSpawneri kaitse
 stargate_menu_38 = Luba mudelite lõikamine
 stargate_menu_39 = Avamise/sulgemise efekt

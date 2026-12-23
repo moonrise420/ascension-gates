@@ -2,8 +2,8 @@
 -- were - and only the arms change: CAP's own arm mesh is hidden and the player's own hands (GMod's hands of the
 -- player model, with our sleeve and skin) are laid onto CAP's arm skeleton joint by joint, every frame. The old
 -- skeletons have other bone names and other rest poses than GMod's hands, so the pose is carried over by the joints'
--- positions (shoulder, elbow, wrist, the three joints of each finger), not by bone angles: where CAP's fingers closed
--- around the item, ours close around it too.
+-- positions (shoulder, elbow, wrist, the three joints of each finger), not by bone angles: where CAP's fingers
+-- closed around the item, ours close around it too.
 --
 --
 -- AGP.BlueprintArms(SWEP, {

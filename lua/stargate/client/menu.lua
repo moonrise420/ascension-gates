@@ -15,6 +15,23 @@
 	You should have received a copy of the GNU General Public License
 	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 ]]
+-- AGP: "Server settings" only for admins. The page can be built at game start before the player exists
+-- (LocalPlayer():IsAdmin() then was an error that stopped the page): the button follows the admin state while shown.
+function AGP_AdminOnly(b)
+    if (not IsValid(b)) then return b end
+    local function admin() local lp = LocalPlayer(); return IsValid(lp) and lp.IsAdmin and lp:IsAdmin() or game.SinglePlayer() end
+    b:SetVisible(admin())
+    b.AGPAdminNext = 0
+    local think = b.Think
+    b.Think = function(s)
+        if (think) then think(s) end
+        if (CurTime() < s.AGPAdminNext) then return end
+        s.AGPAdminNext = CurTime() + 1
+        local v = admin()
+        if (s:IsVisible() ~= v) then s:SetVisible(v); if (IsValid(s:GetParent())) then s:GetParent():InvalidateLayout() end end
+    end
+    return b
+end
 --[[
 	Carter's Addon Pack Tab for GarrysMod10
 	Copyright (C) 2010  Llapp
@@ -403,7 +420,7 @@ local GATE_SECTIONS = {
 local function GateSection(cls)
     cls = tostring(cls or "")
     if (cls:find("_ramp$")) then return "ramps" end
-    if (cls:find("^stargate_")) then return "gates" end
+    if (cls:find("^stargate_") or cls:find("^agp_film_gate_") or cls == "agp_antarctic_gate") then return "gates" end   -- (+ our spawn entries for the film and Antarctic gates)
     if (cls:find("^dhd_")) then return "dhds" end
     if (cls:find("^ring_")) then return "rings" end
     return "devices"
@@ -774,26 +791,28 @@ function StarGate.Hook.AddToolTab()
     local config_name = "Config"
     local keys_name = "Keybinders"
 
+    -- AGP: the category names in the player's language (they were English only; "Config" shows as "Settings")
+    local function CL(k, f) return (SGLanguage.ValidMessage(k) and SGLanguage.GetMessage(k)) or f end
     if (StarGate.CheckModule("base")) then
-        spawnmenu.AddToolCategory(cat_name, config_name, " " .. config_name)
+        spawnmenu.AddToolCategory(cat_name, config_name, " " .. CL("agp_cat_config", "Settings"))
     end
 
     if (StarGate.CheckModule("base")) then
-        spawnmenu.AddToolCategory(cat_name, "Tech", "Tech")
-        spawnmenu.AddToolCategory(cat_name, "Energy", "Energy")   -- right under Tech (it used to come last, made by its first tool)
+        spawnmenu.AddToolCategory(cat_name, "Tech", CL("agp_cat_tech", "Tech"))
+        spawnmenu.AddToolCategory(cat_name, "Energy", CL("stool_cat_energy", "Energy"))   -- right under Tech (it used to come last, made by its first tool)
     end
 
 
     if (StarGate.CheckModule("entweapon")) then
-        spawnmenu.AddToolCategory(cat_name, "Weapons", "Weapons")
+        spawnmenu.AddToolCategory(cat_name, "Weapons", CL("agp_cat_weapons", "Weapons"))
     end
 
     if (StarGate.CheckModule("extra")) then
-        spawnmenu.AddToolCategory(cat_name, "Ramps", "Ramps")
+        spawnmenu.AddToolCategory(cat_name, "Ramps", CL("agp_cat_ramps", "Ramps"))
     end
 
     if (StarGate.CheckModule("base") or StarGate.CheckModule("ships")) then
-        spawnmenu.AddToolCategory(cat_name, keys_name, keys_name)
+        spawnmenu.AddToolCategory(cat_name, keys_name, CL("agp_cat_keys", "Ship keys"))
     end
 
     local function ML(k, f) return (SGLanguage.ValidMessage(k) and SGLanguage.GetMessage(k)) or f end
@@ -928,7 +947,7 @@ function StarGate.Update_Check(Panel)
     Panel:Help("Ascension Gates " .. ((AGP and AGP.Version) or ""))
     Panel:Help(L("agp_info_intro", ""))
     Panel:Button(L("agp_about", "About Ascension Gates"), "agp_info")
-    Panel:Button(L("agp_info_btn_settings", "Settings"), "stargate_settings")
+    AGP_AdminOnly(Panel:Button(L("agp_info_btn_server", "Server settings"), "stargate_settings"))   -- AGP: the admin window; others only got "You are not an admin!"
     if AGP and AGP.UpdateCheckWanted and AGP.UpdateCheckWanted() then   -- manual (GitHub) installs; the Workshop updates by itself
         Panel:Button(L("agp_upd_button", "Check for updates")).DoClick = function() AGP.CheckForUpdate() end
     end
@@ -966,6 +985,9 @@ function StarGate.Update_Check(Panel)
                 need[i] = surface.GetTextSize(c:GetText() or "") + 14
                 sum = sum + need[i]
             end
+            -- AGP: one line, its height never changes here. A row that wrapped onto a second line when it did not
+            -- fit made the page taller, the scroll bar came and took width, the row fit again: the page shook several
+            -- times a second. The rows are split so that every one fits on one line instead.
             local room = w - 4 * (#kids - 1)
             local x = 0
             for i, c in ipairs(kids) do
@@ -984,8 +1006,8 @@ function StarGate.Update_Check(Panel)
     row({   -- CC BY 4.0: title, author and source of the weapon models
         { "P90 (Rotuma)", open("https://sketchfab.com/3d-models/p90-82d8b9f1e02b48f9b012698dcfa3352b") },
         { "Beretta 92 (romunql)", open("https://sketchfab.com/3d-models/beretta-92-clean-bf58795f626d4251b11c5e23d2922358") },
-        { "CC BY 4.0", open("https://creativecommons.org/licenses/by/4.0/") },
     })
+    row({ { "CC BY 4.0", open("https://creativecommons.org/licenses/by/4.0/") } })
     local own = {}
     for _, l in ipairs(AGP and AGP.LinkList and AGP.LinkList() or {}) do
         own[#own + 1] = { (l[1]:gsub("^Ascension Gates %(", ""):gsub("%)$", "")), open(l[2]) }

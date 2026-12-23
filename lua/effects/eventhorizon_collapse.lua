@@ -108,8 +108,8 @@ function EFFECT:Render()
 				self.Parent:SetAlpha(math.Clamp(255*(1-mul^pow)^0.4,1,255));
 			end
 			self.Entity:SetColor(Color(185,185,205,math.Clamp((mul^pow)*255,1,255)));
-			-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought over
-			-- the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
+			-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought
+			-- over the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
 			render.MaterialOverride(self.Material);
 			render.DepthRange(0,0.99999);
 			self.Entity:DrawModel();

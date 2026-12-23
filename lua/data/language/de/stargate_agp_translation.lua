@@ -378,7 +378,7 @@ sg_err_14 = [[Dein Wiremod ist veraltet. Bitte aktualisiere es auf die neueste V
 
 // ===== aus stargate_settings.lua =====
 // Stargate-Menü
-stargate_menu_t1 = Stargate-Convars
+stargate_menu_t1 = Stargate-Einstellungen
 stargate_menu_t2 = Ascension Gates Limits
 stargate_menu_t3 = Sonstige Convars
 stargate_menu_t4 = Konfigurations-Editor
@@ -387,7 +387,7 @@ stargate_menu_t6 = Konfigurations-Backups
 stargate_menu_sp = Hinweis: Diese Einstellungen wirken nur im Mehrspieler.
 stargate_menu_25 = Energie-Unterstützung ist nicht verfügbar!\nDu musst das Addon SpaceBuild oder Environments installieren.
 stargate_menu_25b = Energie-Unterstützung ist aktiviert.\nFast alle Entities in Ascension Gates brauchen Energie!
-stargate_menu_info = Stargate-Convars werden bei jedem Mapwechsel oder beim Herunterfahren des Servers automatisch gespeichert.\nStürzt der Server vorher ab, werden die Convars nicht gespeichert!\nAscension Gates
+stargate_menu_info = Diese Einstellungen werden beim Mapwechsel oder beim Herunterfahren des Servers gespeichert. Stürzt der Server vorher ab, gehen sie verloren.
 stargate_menu_41 = Zufällige Adresse beim Erstellen
 stargate_menu_42 = Alle Iriden öffnen
 stargate_menu_42b = Alle Iriden geöffnet!

@@ -37,7 +37,7 @@ local function build(panel)
         [2] = L("agp_rep_attack1", "Everybody but who spawned them"), [3] = L("agp_rep_attack2", "Everybody") },
         "agp_rep_tip_attack", "Players and NPCs near them. Whoever hurts them or their Queen is always attacked (except in 'Nobody').")
     choice("agp_rep_eat", L("agp_rep_eat", "They eat metal"), {
-        [0] = L("agp_rep_eat0", "No"), [1] = L("agp_rep_eat1", "Only loose props (not frozen, not welded)"), [2] = L("agp_rep_eat2", "Everything made of metal (builds and devices too)") },
+        [0] = L("agp_rep_eat0", "No"), [1] = L("agp_rep_eat1", "Loose props only"), [2] = L("agp_rep_eat2", "All metal") },
         "agp_rep_tip_eat", "Eaten metal becomes new Replicator blocks.")
     choice("agp_rep_rebuild", L("agp_rep_rebuild", "Shot apart, they build themselves again"), yesno, "agp_rep_tip_rebuild", "Yes: the blocks crawl together after about 10 seconds. No: they stay loose blocks.")
     choice("agp_rep_survive", L("agp_rep_survive", "Survivors hide and start a new swarm"), yesno, "agp_rep_tip_survive", "When a swarm is losing, one or two slip away, hide out of sight and later start a new swarm there.")

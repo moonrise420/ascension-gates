@@ -596,7 +596,7 @@ sg_err_14 = [[Tvoj Wiremod je zastario, ažuriraj ga na najnoviju verziju kako b
 ]]
 
 // ===== iz datoteke stargate_settings.lua =====
-stargate_menu_t1 = Stargate Convars
+stargate_menu_t1 = Postavke vrata
 stargate_menu_t2 = Ascension Gates ograničenja
 stargate_menu_t3 = Ostali Convars
 stargate_menu_t4 = Uređivač konfiguracije
@@ -606,7 +606,7 @@ stargate_menu_hint = Convar: %s
 stargate_menu_sp = Napomena: ove postavke rade samo u multiplayeru.
 stargate_menu_25 = Podrška za energiju nije dostupna!\nMoraš instalirati addon SpaceBuild ili Environments.
 stargate_menu_25b = Podrška za energiju je uspješno uključena.\nGotovo svi entiteti u Ascension Gatesu trebaju energiju!
-stargate_menu_info = Stargate Convars se automatski spremaju pri svakoj promjeni mape ili gašenju servera.\nAko se server sruši prije toga, Convars neće biti spremljeni!\nAscension Gates
+stargate_menu_info = Ove postavke spremaju se pri promjeni mape ili gašenju poslužitelja. Ako se poslužitelj prije sruši, gube se.
 stargate_menu_33_tip = Omogućuje postavljanje iste adrese na Atlantis vratima kao na SG-1 vratima i presretanje svih veza s tih vrata.
 stargate_menu_34b = Gatespawner zaštita
 stargate_menu_36 = Omogući Physics Clipping

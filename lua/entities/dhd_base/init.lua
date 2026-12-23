@@ -788,8 +788,8 @@ function ENT:AddChevron(btn, nosound, lightup, gate, city, fail)
 							self:EmitSound(Sound(self.PlorkSound), 130, math.random(97, 103))
 						end
 					elseif (self.ChevSounds) then
-						-- AGP: tested the global ChevSounds (always nil), so SG-1, concept and Infinity DHDs played the old dhd_sg1.mp3
-						-- (and Sound() of the table would have errored): one of the DHD's own press sounds, as in CAP
+						-- AGP: tested the global ChevSounds (always nil), so SG-1, concept and Infinity DHDs played the old
+						-- dhd_sg1.mp3 (and Sound() of the table would have errored): one of the DHD's own press sounds, as in CAP
 						self:EmitSound(self.ChevSounds[math.random(1, #self.ChevSounds)], 70, math.random(97, 103))
 					else
 						self.Entity:EmitSound(Sound(self.PlorkSound),70,math.random(97,103))

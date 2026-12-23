@@ -1,9 +1,9 @@
 --[[
-	Ascension Gates: the Tau'ri as NPCs (the author's idea). The four groups stand on CAP's SG soldier in each group's
-	cloth, which carries the HL2 citizens' NPC animations next to the player's: they are citizens (allies of the
-	players, they follow on "use"). One entry per group in the Stargate tab, NPCs. They do not speak HL2's lines.
-	(Our own Jaffa, Serpent Guard, Horus Guard, Goa'uld and Wraith
-	groups stood on our own player models; they are parked with them for a later update -
+	Ascension Gates: the Tau'ri as NPCs (the author's idea). The four groups stand on CAP's SG soldier in each
+	group's cloth, which carries the HL2 citizens' NPC animations next to the player's: they are citizens
+	(allies of the players, they follow on "use"). One entry per group in the Stargate tab, NPCs. They do not speak
+	HL2's lines. (Our own Jaffa, Serpent Guard, Horus Guard, Goa'uld
+	and Wraith groups stood on our own player models; they are parked with them for a later update -
 	Code/parked/player_models_. CAP's own Wraith, Prior and Goa'uld NPCs are untouched.)
 
 ]]

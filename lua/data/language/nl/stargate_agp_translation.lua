@@ -637,7 +637,7 @@ sg_err_14 = [[Je Wiremod is verouderd. Werk het bij naar de nieuwste versie, zod
 
 // ===== uit stargate_settings.lua =====
 // Stargate-menu
-stargate_menu_t1 = Stargate-convars
+stargate_menu_t1 = Stargate-instellingen
 stargate_menu_t2 = Ascension Gates-limieten
 stargate_menu_t3 = Overige convars
 stargate_menu_t4 = Configuratie-editor
@@ -647,7 +647,7 @@ stargate_menu_hint = Convar: %s
 stargate_menu_sp = Let op: deze instellingen werken alleen in multiplayer.
 stargate_menu_25 = Energieondersteuning is niet beschikbaar!\nJe moet de addon SpaceBuild of Environments installeren.
 stargate_menu_25b = Energieondersteuning is ingeschakeld.\nVoor bijna alle entities in Ascension Gates is energie nodig!
-stargate_menu_info = Stargate-convars worden automatisch opgeslagen bij elke mapwissel of als de server afsluit.\nCrasht de server voordat dat gebeurt, dan worden de convars niet opgeslagen!\nAscension Gates
+stargate_menu_info = Deze instellingen worden opgeslagen bij een mapwissel of als de server stopt. Crasht de server eerder, dan gaan ze verloren.
 stargate_menu_33_tip = Maakt het mogelijk om op een Atlantis-gate hetzelfde adres in te stellen als op een SG1-gate en alle verbindingen naar die gate te onderscheppen.
 stargate_menu_34b = GateSpawner-bescherming
 stargate_menu_36 = Fysieke clipping inschakelen

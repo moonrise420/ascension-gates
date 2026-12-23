@@ -96,8 +96,8 @@ function EFFECT:Render()
 	local mul = math.Clamp((CurTime()-self.Spawned-self.Delay)/(self.LifeTime-self.Delay),0,1);
 	if(mul > 0) then
 		self.Entity:SetColor(Color(255,255,255,math.Clamp(mul*130,1,130)));
-		-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought over
-		-- the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
+		-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought
+		-- over the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
 		render.MaterialOverride(self.Material);
 		-- AGP: its own strength (130 of 255) also when the horizon draws it in its turn: the engine sets only the
 		-- strength of the thing it draws itself, so it came out solid white over the horizon. The horizon sets its own

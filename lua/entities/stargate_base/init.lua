@@ -290,11 +290,10 @@ function ENT:LowPriorityThink()
 
 
 	if(not timer.Exists("Stargate_blackhole_active"..self:EntIndex()) and self.IsOpen and IsValid(self.EventHorizon) and self.EventHorizon:IsOpen() and self.BlackholeActive) then --black hole searches for gate and turns this on
-		local EHAng = 0
 		local HasWhirl = false
 		local pullforce = 50
 
-		if(self:GetClass() ~= "stargate_orlin" and util.IsValidModel("models/props_random/whirlpool22_narrow.mdl")) then -- if the server has https://steamcommunity.com/sharedfiles/filedetails/?id=1524799867 whirlpool model, do fun things
+		if(self:GetClass() ~= "stargate_orlin" and util.IsValidModel("models/agp/agp_whirlpool.mdl")) then -- AGP: our own vortex model
 			HasWhirl = true --this is unused currently
 
 			timer.Create("stargate_blackhole_whirlpool"..self:EntIndex(),60,1,function()
@@ -304,39 +303,16 @@ function ENT:LowPriorityThink()
 					pullforce = 100
 				
 					--possibly invert angle and pos when its the black hole gate to show it being 'sucked' out
+					-- AGP: one double-sided vortex; its mouth sits in the ring, the throat runs out behind the gate (model +X)
 					self.whirlpool = ents.Create("prop_physics")
-					self.whirlpool:SetModel("models/props_random/whirlpool22_narrow.mdl")
-					self.whirlpool:SetPos(self.Entity:GetPos() + self.Entity:GetForward() * -80)
-					self.whirlpool:SetAngles(self.Entity:GetAngles()+Angle(0,90,90)) 
+					self.whirlpool:SetModel("models/agp/agp_whirlpool.mdl")
+					self.whirlpool:SetPos(self.Entity:GetPos())
+					self.whirlpool:SetAngles((-self.Entity:GetForward()):Angle())
 					self.whirlpool:Spawn()
 					self.whirlpool:SetModelScale(0.8,0)
 					self.whirlpool:SetNotSolid(true)
 					self.whirlpool:SetParent(self)
-
-					self.whirlpool:SetColor(Color(171,81,255))
-
-					self.backprop = ents.Create("prop_physics") --whirlpool doesnt have a 'back' to it, this is a workaround to that
-					self.backprop:SetModel("models/props_random/whirlpool22_narrow.mdl")
-					self.backprop:SetPos(self.Entity:GetPos() + self.Entity:GetForward() * -80)
-					self.backprop:SetAngles(self.Entity:GetAngles()+Angle(0,90,-90)) -- AGP: turned around instead of a negative scale (undefined, could crash)
-					self.backprop:Spawn()
-					self.backprop:SetModelScale(0.8,0)
-					self.backprop:SetNotSolid(true)
-					self.backprop:SetParent(self)
-
-					self.backprop:SetColor(Color(171,81,255))
-
-					--extra layer for visual reasons
-					self.whirlpool2 = ents.Create("prop_physics")
-					self.whirlpool2:SetModel("models/props_random/whirlpool22_narrow.mdl")
-					self.whirlpool2:SetPos(self.Entity:GetPos() + self.Entity:GetForward() * -95)
-					self.whirlpool2:SetAngles(self.Entity:GetAngles()+Angle(0,90,90))
-					self.whirlpool2:Spawn()
-					self.whirlpool2:SetModelScale(0.85,0)
-					self.whirlpool2:SetNotSolid(true)
-					self.whirlpool2:SetParent(self)
-
-					self.whirlpool2:SetColor(Color(171,81,255))
+					self.whirlpool:SetColor(Color(110,165,255)) -- AGP: the horizon's blue (was purple)
 				end
 			end)
 
@@ -370,13 +346,7 @@ function ENT:LowPriorityThink()
 					end
 				end
 
-				EHAng = EHAng+1 --just make it spin, make it spin up to speed later, maybe use the milkyway ring rotation code idk
-
-				if(EHAng >= 360) then
-					EHAng = 0
-				end
-
-				self.EventHorizon:SetAngles(self:GetAngles()+Angle(0,0,-EHAng))
+				-- AGP: the horizon is not turned any more (it stuttered, the series shows a still horizon)
 				
 			else
 				timer.Remove("Stargate_blackhole_active"..self:EntIndex())
@@ -763,6 +733,7 @@ function ENT:TriggerInputDefault(k,v,mobile,mdhd)
 		-- planet: their symbol takes the top slot of the ring (where Earth's is) and the SG-1 DHD's "#" button, so the
 		-- gate dials as in Earth mode. Only on gates with the SG-1 ring (SG-1, movie, Infinity, Virgo).
 		v = math.floor(tonumber(v) or 0);
+		if (v>=3 and v<=5 and self.FilmGlyphs) then v = 1 end -- the film ring has only Earth and Abydos
 		if (v>=3 and v<=5 and self.AGPPoOGlyphs) then
 			self.Entity:SetNWInt("Point_of_Origin",1);
 			self.Entity:SetNWInt("AGP_PoO",v);
@@ -812,9 +783,9 @@ end
 --################# Wire ouput - Relay to a mobile DHD @aVoN
 function ENT:WireOutput(k,v)
 	if (not IsValid(self.Entity)) then return end
-	-- AGP: a supergate's outputs go to the Supergate DHD that dials it (its Active, Open, Inbound, Dialing Address and
-	-- Dialing Mode stayed 0: only mobile DHDs got them, and those never dial a supergate). Before the DHDRange
-	-- check: a supergate has none (in game test the outputs stayed 0)
+	-- AGP: a supergate's outputs go to the Supergate DHD that dials it (its Active, Open, Inbound, Dialing Address
+	-- and Dialing Mode stayed 0: only mobile DHDs got them, and those never dial a supergate). Before the
+	-- DHDRange check: a supergate has none (in game test the outputs stayed 0)
 	if (self.IsSupergate) then
 		for _,e in pairs(ents.FindByClass("supergate_dhd")) do
 			if (IsValid(e) and e.FindGate and e.SetWire and e:FindGate() == self) then
@@ -948,10 +919,10 @@ function ENT:CartersRamps(t)
 	if (lift > 0) then self.Entity:SetPos(self.Entity:GetPos() + Vector(0, 0, lift)) end
 end
 
--- AGP (the author's wish, as the Wormhole X-Treme! gate already did): a gate spawned on the map stands on the ground
--- - its lowest point 1 unit above the ground under it, also on a slope. Every gate was set 90 units over the aim point
--- and its lower part was in the ground. The lowest points are taken from the drawn models (the gate and its parts:
--- ring, chevrons), so nothing that is seen is under the ground.
+-- AGP (the author's wish, as the Wormhole X-Treme! gate already did): a gate spawned on the map stands on the
+-- ground - its lowest point 1 unit above the ground under it, also on a slope. Every gate was set 90 units over the aim
+-- point and its lower part was in the ground. The lowest points are taken from the drawn models (the gate and its
+-- parts: ring, chevrons), so nothing that is seen is under the ground.
 local LowPoints = {} -- model -> the points of its lowest 128 units, in its own space (4 units apart)
 local function ModelLowPoints(ent)
 	local mdl = tostring(ent:GetModel() or ""):lower();
@@ -1032,8 +1003,8 @@ function ENT:StandOnGround(t, p, gap)
 	end
 	e:SetPos(e:GetPos() + Vector(0, 0, need));
 	-- AGP (a player could not walk in: the ring's bottom stood ~31 high in front of the opening, a step is 18; the author
-	-- chose to set the gate in, "in a way that it can be moved with pysgun"): set in so far that the opening's lower edge
-	-- is at the ground - one walks and drives straight in, as in the series; the ring's bottom is in the ground
+	-- chose to set the gate in, "in a way that it can be moved with pysgun"): set in so far that the opening's lower
+	-- edge is at the ground - one walks and drives straight in, as in the series; the ring's bottom is in the ground
 	local up = self:AGPOpeningOverGround();
 	if (up and up > 0) then e:SetPos(e:GetPos() - Vector(0, 0, up)); need = need - up; end
 	return need;
@@ -1097,11 +1068,11 @@ function ENT:AGPLowOverGround()
 	return low - g.HitPos.z;
 end
 
--- AGP: a gate that stands in the ground is moved with the physgun as if the ground were not there - its collisions are off
--- while it is held, so it does not pop out, fling or shake - and it is put down where it is let go: upright and in or
--- at the ground, set in again so far that the opening's lower edge is at the ground, and frozen (as gates are);
--- higher up it falls as any prop. Frozen in the ground, it is not unfrozen (the ground would throw it out): the physgun
--- moves it. Only a loose gate - one on a ramp or welded to something moves with that.
+-- AGP: a gate that stands in the ground is moved with the physgun as if the ground were not there - its collisions are
+-- off while it is held, so it does not pop out, fling or shake - and it is put down where it is let go: upright and in
+-- or at the ground, set in again so far that the opening's lower edge is at the ground, and frozen (as gates
+-- are); higher up it falls as any prop. Frozen in the ground, it is not unfrozen (the ground would throw it out): the
+-- physgun moves it. Only a loose gate - one on a ramp or welded to something moves with that.
 --
 local function groundGate(e)
 	return (IsValid(e) and e.IsStargate and e.AGPOpeningOverGround and not e.IsSupergate and not IsValid(e:GetParent())
@@ -1236,6 +1207,7 @@ local AGPDupeVars = {
 	{"AtlType", "Atlantis Type"},
 	{"Chev9Special", "9 Chevron Mode"},
 	{"FasterDial", "Alternative Slow Dial"},
+	{"FilmGlyphs", "Film Symbols"},
 };
 -- the one StarGate.LifeSupportAndWire gave us in shared.lua (Wire and Resource Distribution links): still called
 local AGPWirePreEntityCopy = ENT.PreEntityCopy;
@@ -1320,6 +1292,7 @@ end
 -- symbol on their "#" button.
 local AGP_RING_CAP = "models/madman07/stargate/ring_sg1.mdl"
 local AGP_RING_POO = "models/agp/gates/agp_ring_sg1_poo.mdl"
+local AGP_RING_MOVIE = "models/agp/gates/agp_ring_movie.mdl" -- the film's symbols, bodygroup "glyphs": 0 Earth (Giza), 1 Abydos
 local AGP_POO_NAME = { [1] = "earth", [2] = "abydos", [3] = "antarctic", [4] = "p7j989", [5] = "phoenix" }
 -- each DHD's "#" button: texture prefix, unlit and lit material index (Abydos is CAP's own button, so it has none)
 local AGP_POO_DHD = {
@@ -1336,13 +1309,21 @@ function ENT:AGPApplyPoO()
 	if (not self.AGPPoOGlyphs or not IsValid(self.Ring)) then return end
 	local poo = self.Entity:GetNWInt("AGP_PoO",0);
 	local own = poo >= 3 and poo <= 5;
+	local film = self.FilmGlyphs and util.IsValidModel(AGP_RING_MOVIE);
 	for _, c in pairs(self.Ring:GetChildren()) do
 		local m = IsValid(c) and c:GetModel() and c:GetModel():lower() or "";
-		if (m == AGP_RING_CAP or m == AGP_RING_POO) then
+		if (m == AGP_RING_CAP or m == AGP_RING_POO or m == AGP_RING_MOVIE) then
 			local skin = c:GetSkin();
-			c:SetModel(own and AGP_RING_POO or AGP_RING_CAP);
-			c:SetSkin(skin);
-			if (own) then c:SetBodygroup(1, poo - 2) end
+			if (film) then
+				c:SetModel(AGP_RING_MOVIE);
+				c:SetSkin(skin);
+				local bg = c:FindBodygroupByName("glyphs");
+				if (bg >= 0) then c:SetBodygroup(bg, poo == 2 and 1 or 0) end
+			else
+				c:SetModel(own and AGP_RING_POO or AGP_RING_CAP);
+				c:SetSkin(skin);
+				if (own) then c:SetBodygroup(1, poo - 2) end
+			end
 		end
 	end
 	for _, d in pairs(self.FindDHD and self:FindDHD() or {}) do

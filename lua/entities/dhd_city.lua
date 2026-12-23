@@ -412,7 +412,7 @@ if SERVER then
         if (not IsValid(self.Entity)) then return end
         local e = self:FindGate()
 
-        -- (the concept stand has power of its own, see StarGate.DHDPowersGate)
+        -- (every City DHD powers its gate, see StarGate.DHDPowersGate)
         if (self.AGPConceptLook or IsValid(e) and e:CheckEnergy(true, true) or self.ButtonsMode or self:GetNetworkCapacity("energy") > 10) then
             self:SetNWBool("HasEnergy", true)
         else

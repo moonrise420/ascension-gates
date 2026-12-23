@@ -59,8 +59,8 @@ function TOOL:LeftClick(t)
 		return
 	end
 	if(not self:CheckLimit()) then return false end;
-	-- AGP: the colour goes in as the keys r, g, b (the 4th key, IsActivated, stays empty as before): the duplicator saves them,
-	-- PostEntitySpawn colours the shield. Before, only this click coloured it: dupes and saves came back orange.
+	-- AGP: the colour goes in as the keys r, g, b (the 4th key, IsActivated, stays empty as before): the duplicator saves
+	-- them, PostEntitySpawn colours the shield. Before, only this click coloured it: dupes and saves came back orange.
 	local e = self:SpawnSENT(p,t,toggle,activate,deactivate,nil,r,g,b);
 	if (not IsValid(e)) then return end
 	local stargate = false;

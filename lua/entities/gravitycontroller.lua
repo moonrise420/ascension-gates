@@ -116,7 +116,8 @@ function ENT:ActivateIt(bool)
 		if self.ConTable["bDrawSprite"][2] == 1 then self:SetNWBool("drawsprite",true) end
 		self.Sound:Play()
 		self.SoundPlaying = true
-		self.Sound:ChangePitch(self.PitchStartup,0)
+		self.AGPPitchWas = nil
+		self:AGPPitch(self.PitchStartup)
 		self.Active = true
 		self:SetWire("Activated",true)
 	end
@@ -200,7 +201,7 @@ function ENT:PhysicsUpdate(phys)
 	if self.PitchStartup == 100 then
 		local soundvel = self.Entity:GetVelocity():Length()
 		if soundvel > 900 then soundvel = 900  end
-		self.Sound:ChangePitch(100+(soundvel/6),0)
+		self:AGPPitch(100+(soundvel/6))
 	end
 	if vel != NULLVEC then
 		phys:SetVelocity(vel)
@@ -256,6 +257,15 @@ function ENT:SetEntGravity(e, b)
 	end
 end
 
+-- AGP: the hum's pitch is sent only when it changes. Before, two places set it every tick (the start-up ramp and the
+-- speed), each update went to every player, and while it moved the two fought (the hum wobbled). (Test dialsmooth.)
+function ENT:AGPPitch(p)
+	p = math.Round(p)
+	if (self.AGPPitchWas == p or not self.Sound) then return end
+	self.AGPPitchWas = p
+	self.Sound:ChangePitch(p,0)
+end
+
 function ENT:Think()
 	if !self.ConTable or table.Count(self.ConTable)==0 then self:Remove() return end
 	local crt = CurTime()
@@ -273,8 +283,8 @@ function ENT:Think()
 		self.Sound:Stop()
 		self.SoundPlaying = false
 	end
-	if self.SoundPlaying then
-		self.Sound:ChangePitch(self.PitchStartup,0)
+	if self.SoundPlaying and self.PitchStartup < 100 then   -- (at 100 the speed sets the pitch, in the physics above)
+		self:AGPPitch(self.PitchStartup)
 	end
 	if self.PitchStartup < 100 then
 		self:NextThink(crt)

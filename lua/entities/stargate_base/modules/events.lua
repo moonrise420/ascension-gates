@@ -139,6 +139,10 @@ end
 --################# Close wormhole (effect) @aVoN
 function ENT:Close(ignore)
 	if (not IsValid(self.Entity)) then return end
+	-- AGP: a black-hole vortex goes at once when the gate starts closing (it stayed until the horizon was gone), and one
+	-- still waiting to appear does not come any more
+	timer.Remove("stargate_blackhole_whirlpool"..self:EntIndex());
+	if (IsValid(self.whirlpool)) then self.whirlpool:Remove() end
 	self:StopActions();
 	-- Remove the EH
 	if(self.EventHorizon and self.EventHorizon:IsValid()) then

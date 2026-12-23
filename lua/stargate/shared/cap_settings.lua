@@ -55,7 +55,11 @@ if SERVER then
         else
             local convar, value = net.ReadString(), net.ReadUInt(20)
 
-            if (convar == "stargate_gatespawner_createfile") then
+            local act = { stargate_gatespawner_createfile = true, stargate_close_all = true, stargate_open_all_iris = true, stargate_shutdown_shields = true, stargate_gatespawner_reload = true, stargate_reload = true }
+            if (not act[convar] and convars_cache[convar] == nil) then
+                -- AGP: only the settings this window shows (it ran any command name it was sent)
+                return
+            elseif (convar == "stargate_gatespawner_createfile") then
                 if (StarGate and StarGate.GateSpawner and StarGate.GateSpawner.CreateFile) then
                     StarGate.GateSpawner.CreateFile(ply)
                 end
@@ -570,7 +574,7 @@ else -- CLIENT
 
 
     local function SG_Settings_OpenNet()
-        local sizew, sizeh = 600, 460
+        local sizew, sizeh = 860, 560   -- AGP: was 600 x 460; longer languages ran out of the boxes and the tab bar
         local limits = {{"stargate_cap_menu_01", "destsmall"}, {"stargate_cap_menu_02", "destmedium"}, {"stargate_cap_menu_03", "destmain"}, {"stargate_cap_menu_04", "ioncannon"}, {"stargate_cap_menu_05", "shiprail"}, {"stargate_cap_menu_06", "statrail"}, {"stargate_cap_menu_08", "launchdrone"}, {"stargate_cap_menu_09", "minidrone"}, {"stargate_cap_menu_10", "asgbeam"}, {"stargate_cap_menu_11", "ag3"}, {"stargate_cap_menu_12", "overloader"}, {"stargate_cap_menu_13", "asuran_beam"}, {"stargate_cap_menu_15", "ori_beam"}, {"Wraith Plasma Cannon","wraith_cannon"}, {"stargate_cap_menu_16", "dakara"}, {"stargate_cap_menu_17", "dirn"}, {"stargate_cap_menu_18", "horizon"}, {"stargate_cap_menu_19", "ori"}, {"stargate_cap_menu_20", "staffstat"}, {"stargate_cap_menu_21", "dispenser"}, {"stargate_cap_menu_22", "destcon"}, {"stargate_cap_menu_23", "applecore"}, {"stargate_cap_menu_24", "lantholo"}, {"stargate_cap_menu_25", "shieldcore"}, {"stargate_cap_menu_26", "sod_obelisk"}, {"stargate_cap_menu_27", "anc_obelisk"}, {"entity_destiny_node", "destiny_node"}, {"MCD", "mcd"}, {"IMCD", "imcd"}, {"stargate_cap_menu_39", "ships"}, {"stargate_cap_menu_40", "iris_comp"}, {"weapon_misc_virus", "agv"}, {"CFD", "call_forwarding_device"}}
         SetupConvars(limits, "CAP_", "_max")
         local sboxlimits = {{"stargate_cap_sbox_01", "anim_ramps"}, {"stargate_cap_sbox_02", "ramp"}, {"stargate_cap_sbox_03", "asuran_zpm_hub"}, {"stargate_cap_menu_07", "ashen_defence"}, {"stargate_cap_sbox_04", "zpmhub"}, {"stargate_cap_sbox_05", "sgc_zpm_hub"}, {"stargate_cap_sbox_06", "bearing"}, {"stargate_cap_sbox_07", "brazier"}, {"stargate_cap_sbox_08", "cap_doors_contr"}, {"stargate_cap_sbox_09", "cap_doors_frame"}, {"stargate_cap_sbox_10", "cap_console"}, {"stool_controlpanel", "control_panel"}, {"stargate_cap_sbox_11", "drone_launcher"}, {"stargate_cap_sbox_12", "floorchevron"}, {"stargate_cap_sbox_13", "stargate_iris"}, {"stargate_cap_sbox_28", "goauld_iris"}, {"stargate_cap_sbox_14", "gravitycontroller"}, {"stargate_cap_sbox_15", "jamming_device"}, {"stargate_cap_sbox_16", "naq_gen_mks"}, {"stargate_cap_menu_14", "naquadah_bomb"}, {"stargate_cap_sbox_17", "staff_weapon_glider"}, {"stargate_cap_sbox_18", "cloaking_generator"}, {"stargate_cap_sbox_19", "mobile_dhd"}, {"stargate_cap_sbox_27", "supergate_dhd"}, {"stargate_cap_sbox_20", "shield_generator"}, {"stargate_cap_sbox_21", "tampered_zpm"}, {"stargate_cap_sbox_22", "tokra_emmiter"}, {"stargate_cap_sbox_23", "tokra_key"}, {"stargate_cap_sbox_24", "tollan_disabler"}, {"stargate_cap_sbox_25", "wraith_harvester"}, {"stargate_cap_sbox_26", "zpm_mk3"}, {"stool_naq_bottle", "naquadah_bottle"}, {"stool_sgcscreen", "sgc_monitor"}, {"stool_sgcscreen_srv", "sgc_server"}}
@@ -641,23 +645,25 @@ else -- CLIENT
             local col2 = Color(24, 32, 46, alpha)
             local bor = 9
             local diff = 2
-            draw.RoundedBox(bor, 5 - diff, 5 - diff, 200 + 2 * diff, 120 + 2 * diff, col)
-            draw.RoundedBox(bor, 5, 5, 200, 120, col2)
-            draw.RoundedBox(bor, 5 - diff, 135 - diff, 200 + 2 * diff, 90 + 2 * diff, col)
-            draw.RoundedBox(bor, 5, 135, 200, 90, col2)
+            -- AGP: two boxes side by side over the whole width (they sat stacked in the top left corner)
+            local bw = math.floor((self:GetWide() - 15) / 2)
+            for i = 0, 1 do
+                draw.RoundedBox(bor, 5 + i * (bw + 5) - diff, 5 - diff, bw + 2 * diff, 120 + 2 * diff, col)
+                draw.RoundedBox(bor, 5 + i * (bw + 5), 5, bw, 120, col2)
+            end
         end
 
         local laber = vgui.Create("DLabel", AdminFrame)
         laber:SetFont("AGPSettings")
         laber:SetPos(10, 10)
         laber:SetText(SGLanguage.GetMessage("stargate_menu_44"))
-        laber:SetSize(190, 15)
+        laber:SetSize(276, 15)
         laber:SetContentAlignment(5)
         local offset = 30
         local closeall = vgui.Create("DButton", AdminFrame)
         closeall:SetText(SGLanguage.GetMessage("stargate_menu_37"))
         closeall:SetPos(10, offset)
-        closeall:SetSize(190, 25)
+        closeall:SetSize(276, 25)
 
         closeall.DoClick = function(btn)
             SGSetConvar("stargate_close_all")
@@ -669,7 +675,7 @@ else -- CLIENT
         local closeall = vgui.Create("DButton", AdminFrame)
         closeall:SetText(SGLanguage.GetMessage("stargate_menu_42"))
         closeall:SetPos(10, offset)
-        closeall:SetSize(190, 25)
+        closeall:SetSize(276, 25)
 
         closeall.DoClick = function(btn)
             SGSetConvar("stargate_open_all_iris")
@@ -681,7 +687,7 @@ else -- CLIENT
         local closeall = vgui.Create("DButton", AdminFrame)
         closeall:SetText(SGLanguage.GetMessage("stargate_menu_43"))
         closeall:SetPos(10, offset)
-        closeall:SetSize(190, 25)
+        closeall:SetSize(276, 25)
 
         closeall.DoClick = function(btn)
             SGSetConvar("stargate_shutdown_shields")
@@ -689,18 +695,18 @@ else -- CLIENT
             surface.PlaySound("buttons/button9.wav")
         end
 
-        offset = offset + 50
+        offset = 10   -- (second box, right)
         local laber = vgui.Create("DLabel", AdminFrame)
         laber:SetFont("AGPSettings")
-        laber:SetPos(10, offset)
+        laber:SetPos(301, offset)
         laber:SetText(SGLanguage.GetMessage("stargate_menu_45"))
-        laber:SetSize(190, 15)
+        laber:SetSize(276, 15)
         laber:SetContentAlignment(5)
         offset = offset + 20
         local dospawner = vgui.Create("DButton", AdminFrame)
         dospawner:SetText(SGLanguage.GetMessage("stargate_menu_19"))
-        dospawner:SetPos(10, offset)
-        dospawner:SetSize(190, 25)
+        dospawner:SetPos(301, offset)
+        dospawner:SetSize(276, 25)
 
         dospawner.DoClick = function(btn)
             SGSetConvar("stargate_gatespawner_createfile")
@@ -711,8 +717,8 @@ else -- CLIENT
         offset = offset + 30
         local reloadbut = vgui.Create("DButton", AdminFrame)
         reloadbut:SetText(SGLanguage.GetMessage("stargate_menu_40"))
-        reloadbut:SetPos(10, offset)
-        reloadbut:SetSize(190, 25)
+        reloadbut:SetPos(301, offset)
+        reloadbut:SetSize(276, 25)
 
         reloadbut.DoClick = function(btn)
             SGSetConvar("stargate_gatespawner_reload")
@@ -720,403 +726,216 @@ else -- CLIENT
             surface.PlaySound("buttons/button9.wav")
         end
 
+        -- AGP: the "Stargate settings" tab rebuilt. Every control sat at a fixed spot in three 200 px boxes and the labels
+        -- were as long as their text: in every language they ran out of their box into the next one. Now three
+        -- columns that fill the window, each control below the one before, labels wrap inside their column, a
+        -- column scrolls if it is still too tall. Same settings, same "needs the box above" rules. The four energy
+        -- boxes ask the server again whether gates have an energy network (the line went with the old energy notice and
+        -- they stayed greyed out and unticked since).
+        local has_energy = util.tobool(SGGetConvar("stargate_has_rd"))
+        local C = (AGP and AGP.Colors) or {}
+        local TXT = C.text or Color(225, 235, 245)
+        local DIM = C.textDim or Color(150, 165, 185)
         local GroupConvarFrame = vgui.Create("DPanel")
-
-        GroupConvarFrame.Paint = function(self)
-            -- Small frames
-            local alpha = self:GetAlpha()
-            local col = Color(44, 70, 110, alpha) -- AGP colours
-            local col2 = Color(24, 32, 46, alpha)
-            local bor = 9
-            local diff = 2
-            draw.RoundedBox(bor, 5 - diff, 5 - diff, 200 + 2 * diff, 280 + 2 * diff, col)
-            draw.RoundedBox(bor, 5, 5, 200, 280, col2)
-            draw.RoundedBox(bor, 210 - diff, 5 - diff, 200 + 2 * diff, 180 + 2 * diff, col)
-            draw.RoundedBox(bor, 210, 5, 200, 180, col2)
-            draw.RoundedBox(bor, 210 - diff, 190 - diff, 200 + 2 * diff, 95 + 2 * diff, col)
-            draw.RoundedBox(bor, 210, 190, 200, 95, col2)
-            draw.RoundedBox(bor, 415 - diff, 5 - diff, 165 + 2 * diff, 87 + 2 * diff, col)
-            draw.RoundedBox(bor, 415, 5, 165, 87, col2)
-            draw.RoundedBox(bor, 415 - diff, 97 - diff, 165 + 2 * diff, 45 + 2 * diff, col)
-            draw.RoundedBox(bor, 415, 97, 165, 45, col2)
+        GroupConvarFrame.Paint = function() end
+        local function lines(text, w)
+            -- word wrap like the label does it: how many lines and how tall
+            surface.SetFont("AGPSettings")
+            local _, lh = surface.GetTextSize("Ay")
+            local n = 0
+            for para in (tostring(text) .. "\n"):gmatch("([^\n]*)\n") do
+                local cur = ""
+                n = n + 1
+                for word in para:gmatch("%S+") do
+                    local try = cur == "" and word or (cur .. " " .. word)
+                    if (cur ~= "" and surface.GetTextSize(try) > w) then
+                        n = n + 1
+                        cur = word
+                    else
+                        cur = try
+                    end
+                end
+            end
+            return math.max(1, n) * lh + 2
         end
-
-        -- AGP: the "energy support" notice is gone: Grid Power is built into the pack, energy always works
-        local frame = vgui.Create("DPanel", GroupConvarFrame)
-
-        frame.Paint = function(self)
-            -- Small frames
-            local alpha = self:GetAlpha()
-            local col = Color(44, 70, 110, alpha) -- AGP colours
-            local col2 = Color(24, 32, 46, alpha)
-            local bor = 9
-            local diff = 2
-            draw.RoundedBox(bor, 0, 0, self:GetWide(), self:GetTall(), col)
-            draw.RoundedBox(bor, diff, diff, self:GetWide() - 2 * diff, self:GetTall() - 2 * diff, col2)
+        local colW = math.floor((sizew - 26) / 3)
+        local inner = colW - 26   -- room for the text: the column's padding and its scroll bar
+        local function column(x, w)
+            local back = vgui.Create("DPanel", GroupConvarFrame)
+            back:SetPos(x, 5)
+            back.Paint = function(self, pw, ph)
+                draw.RoundedBox(9, 0, 0, pw, ph, Color(44, 70, 110, self:GetAlpha()))
+                draw.RoundedBox(9, 2, 2, pw - 4, ph - 4, Color(24, 32, 46, self:GetAlpha()))
+            end
+            local sc = vgui.Create("DScrollPanel", back)
+            sc:Dock(FILL)
+            sc:DockMargin(8, 6, 4, 6)
+            back.AGPScroll = sc
+            back.AGPW = w
+            return back, sc
         end
-
-        local img = vgui.Create("DImage", frame)
-        img:SetPos(8, 0)
-        img:SetImage("icon16/information.png")
-        img:SetSize(16, 16)
-        local laber = vgui.Create("DLabel", frame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(30, 0)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_info"))
-        laber:SizeToContents()
-        if laber:GetWide() > sizew - 70 then -- our font is wider than the old one: wrap instead of running out of the window
-            laber:SetWide(sizew - 70)
-            laber:SetWrap(true)
-            laber:SetAutoStretchVertical(true)
-            laber:InvalidateLayout(true)
-            laber:SizeToContentsY()
+        local function title(sc, text, top)
+            local l = vgui.Create("DLabel", sc)
+            l:SetFont("AGPSettings")
+            l:SetText(text)
+            l:SetTextColor(C.accent or Color(120, 190, 255))
+            l:SetWrap(true)
+            l:Dock(TOP)
+            l:DockMargin(2, top or 0, 0, 2)
+            l:SetTall(lines(text, inner))
+            return l
         end
-        frame:SizeToChildren(true, true)
-        frame:SetSize(frame:GetWide() + 15, frame:GetTall() + 15)
-        frame:SetPos(sizew / 2 - frame:GetWide() / 2, 360)
-        local x, y = laber:GetSize()
-        laber:SetPos(30, frame:GetTall() / 2 - y / 2)
-        img:SetPos(8, frame:GetTall() / 2 - 7)
-        local laber = vgui.Create("DLabel", GroupConvarFrame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(20, 10)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_12"))
-        laber:SizeToContents()
-        local i = 0
-        local boxes = {}
-
-        for k, val in pairs(sgsettings) do
-            i = i + 1
-            local box = vgui.Create("DCheckBoxLabel", GroupConvarFrame)
-            boxes[i] = box
-            box:SetPos(15, 10 + 16 * i)
-            box:SetText(val[1])
+        local function note(sc, text)
+            local l = title(sc, text, 2)
+            l:SetTextColor(TXT)
+            return l
+        end
+        local function check(sc, text, convar, inverted, tip)
+            local box = vgui.Create("DCheckBoxLabel", sc)
+            box:SetText(text)
             box.Label:SetFont("AGPSettings")
-
-            if (val[4] == 1) then
-                local v = 1
-
-                if (SGGetConvar(val[2]) == 1) then
-                    v = 0
-                end
-
-                box:SetValue(v)
-            else
-                box:SetValue(SGGetConvar(val[2]))
-            end
-
-            box:SizeToContents()
-
-            box.PerformLayout = function(self)
-                local x = self.m_iIndent or 0
+            box.Label:SetWrap(true)
+            box.Label:SetAutoStretchVertical(false)
+            box.Label:SetContentAlignment(7)   -- text from the top, beside the box (two-line labels sat centred)
+            box:SetTextColor(TXT)
+            local h = lines(text, inner - 20)
+            box:SetTall(h)
+            box:Dock(TOP)
+            box:DockMargin(0, 1, 0, 2)
+            box.PerformLayout = function(self, w)
                 self.Button:SetSize(14, 14)
-                self.Button:SetPos(x, 0)
-
-                if (self.Label) then
-                    self.Label:SizeToContents()
-                    self.Label:SetPos(x + 10 + 10, 0)
-                end
+                self.Button:SetPos(0, 1)
+                self.Label:SetPos(20, 0)
+                self.Label:SetSize(w - 20, h)
             end
-
-            if (k == 7) then
-                box:SetToolTip(SGLanguage.GetMessage("stargate_menu_33_tip") .. " " .. SGLanguage.GetMessage("stargate_menu_hint", val[2]))
-            elseif (k == 10) then
-                box:SetToolTip(SGLanguage.GetMessage("stargate_menu_36_tip") .. " " .. SGLanguage.GetMessage("stargate_menu_hint", val[2]))
-            else
-                box:SetToolTip(SGLanguage.GetMessage("stargate_menu_hint", val[2]))
+            local v = SGGetConvar(convar)
+            if (inverted) then v = (v == 1) and 0 or 1 end
+            box:SetValue(v)
+            box:SetToolTip(((tip and (tip .. " ")) or "") .. SGLanguage.GetMessage("stargate_menu_hint", convar))
+            box.OnChange = function(self, on)
+                if (self.AGPFilling) then return end
+                local val = on
+                if (inverted) then val = not val end
+                SGSetConvar(convar, val and 1 or 0)
+                if (self.AGPNext) then self.AGPNext:SetDisabled(not on) end
             end
-
-            if ((k == 2 or k == 3 or k == 4) and not has_energy) then
-                box:SetDisabled(true)
-                box:SetTextColor((AGP and AGP.Colors and AGP.Colors.textDim) or Color(128, 128, 128)) -- AGP: dimmed but readable on our dark box (grey 128 was 4:1)
-                box:SetValue(0)
-            elseif ((k == 3 or k == 6 or k == 9 or k == 11) and not boxes[k - 1]:GetChecked()) then
-                box:SetDisabled(true)
-            end
-
-            box.OnChange = function(box, fValue)
-                local fval = fValue
-
-                if (val[4] == 1) then
-                    fval = not fval
-                end
-
-                local v = 0
-
-                if fval then
-                    v = 1
-                end
-
-                SGSetConvar(val[2], v)
-
-                if (k == 2 or k == 5 or k == 8 or k == 10) then
-                    boxes[k + 1]:SetDisabled(not fValue)
-                end
-            end
+            return box
         end
+        local function off(box)   -- a box that cannot be used here (no energy network): unticked and dimmed, readable
+            box:SetDisabled(true)
+            box.AGPFilling = true
+            box:SetValue(0)
+            box.AGPFilling = nil
+            box:SetTextColor(DIM)
+        end
+        local function needs(box, parent)   -- usable only while the box above it is ticked
+            parent.AGPNext = box
+            if (not parent:GetChecked()) then box:SetDisabled(true) end
+        end
+        local function choice(sc, label, convar, tip, opts)
+            title(sc, label, 8):SetTextColor(TXT)
+            local cb = vgui.Create("DMultiChoice", sc)
+            cb:SetEditable(false)
+            cb:SetTall(22)
+            cb:Dock(TOP)
+            cb:DockMargin(0, 0, 4, 2)
+            cb:SetToolTip(tip .. " " .. SGLanguage.GetMessage("stargate_menu_hint", convar))
+            local now = SGGetConvar(convar)
+            for i, o in ipairs(opts) do
+                cb:AddChoice(o[1], o[2])
+                if (o[2] == now) then cb:ChooseOptionID(i) end
+            end
+            cb.OnSelect = function(_, _, _, data)
+                if (convar == "stargate_group_system") then LocalPlayer():ChatPrint(SGLanguage.GetMessage("stargate_reload_start")) end
+                SGSetConvar(convar, Format("%d", data))
+            end
+            return cb
+        end
+        local function msg(k) return SGLanguage.GetMessage(k) end
+        local function T(k, f) return (AGP and AGP.L and AGP.L(k, f)) or f end
 
-        local offset = 10 + 16 * i
-        local laber = vgui.Create("DLabel", GroupConvarFrame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(20, offset + 15)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_13"))
-        laber:SizeToContents()
-        local slider = vgui.Create("DOldNumSlider", GroupConvarFrame)
-        slider:SetPos(15, offset + 30)
-        slider:SetSize(185, 50)
-        slider:SetText(SGLanguage.GetMessage("stargate_menu_14"))
+        -- column 1: the Stargates
+        local back1, c1 = column(5, colW)
+        title(c1, msg("stargate_menu_12"))
+        local gb = {}
+        for k, val in ipairs(sgsettings) do
+            local text = val[1]
+            if (val[2] == "stargate_global_default") then text = T("agp_sg_global_default", "New Stargates are global") end
+            local tip = (k == 7 and msg("stargate_menu_33_tip")) or (k == 11 and msg("stargate_menu_36_tip")) or nil
+            gb[k] = check(c1, text, val[2], val[4] == 1, tip)
+        end
+        needs(gb[3], gb[2]); needs(gb[6], gb[5]); needs(gb[9], gb[8]); needs(gb[11], gb[10])
+        if (not has_energy) then off(gb[2]); off(gb[3]); off(gb[4]) end
+        title(c1, msg("stargate_menu_13"), 10):SetTextColor(TXT)
+        local slider = vgui.Create("DOldNumSlider", c1)
+        slider:Dock(TOP)
+        slider:DockMargin(0, 0, 4, 0)
+        slider:SetTall(44)
+        slider:SetText(msg("stargate_menu_14"))
         slider:SetMin(0)
         slider:SetMax(32000)
         slider:SetValue(SGGetConvar("stargate_sgu_find_range"))
         slider:SetDecimals(0)
         slider:SetToolTip(SGLanguage.GetMessage("stargate_menu_hint", "stargate_sgu_find_range"))
+        slider.OnValueChanged = function(_, v) SGSetConvar("stargate_sgu_find_range", v) end
+        slider.Wang.OnTextChanged = function() slider:ValueChanged(slider.Wang:GetValue()) end
+        note(c1, msg("stargate_menu_15")):SetTextColor(DIM)
 
-        slider.OnValueChanged = function(Size_x, fValue)
-            SGSetConvar("stargate_sgu_find_range", fValue)
-        end
+        -- column 2: the DHDs
+        local back2, c2 = column(5 + colW + 8, colW)
+        title(c2, msg("stargate_menu_16"))
+        local db = {}
+        for k, val in ipairs(dhdsettings) do db[k] = check(c2, val[1], val[2], val[4] == 1) end
+        needs(db[2], db[1])
+        if (not has_energy) then off(db[3]) end
+        choice(c2, msg("stargate_menu_17"), "stargate_show_inbound_address", msg("stargate_menu_18"),
+            { { msg("stargate_menu_18a"), 2 }, { msg("stargate_menu_18b"), 1 }, { msg("stargate_menu_18c"), 0 } })
+        title(c2, msg("stargate_menu_11"), 8):SetTextColor(TXT)
+        for _, val in ipairs(allowdialgroup) do check(c2, val[1], val[2], val[4] == 1) end
 
-        slider.Wang.OnTextChanged = function(self)
-            slider:ValueChanged(slider.Wang:GetValue())
-        end
-
-        local laber = vgui.Create("DLabel", GroupConvarFrame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(15, offset + 65)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_15"))
-        laber:SizeToContents()
-        local laber = vgui.Create("DLabel", GroupConvarFrame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(220, 10)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_16"))
-        laber:SizeToContents()
-        i = 0
-        local boxes = {}
-
-        for k, val in pairs(dhdsettings) do
-            i = i + 1
-            local box = vgui.Create("DCheckBoxLabel", GroupConvarFrame)
-            boxes[i] = box
-            box:SetPos(215, 10 + 17 * i)
-            box:SetText(val[1])
-            box.Label:SetFont("AGPSettings")
-
-            if (val[4] == 1) then
-                local v = 1
-
-                if (SGGetConvar(val[2]) == 1) then
-                    v = 0
-                end
-
-                box:SetValue(v)
-            else
-                box:SetValue(SGGetConvar(val[2]))
-            end
-
-            box:SizeToContents()
-            box:SetToolTip(SGLanguage.GetMessage("stargate_menu_hint", val[2]))
-
-            box.PerformLayout = function(self)
-                local x = self.m_iIndent or 0
-                self.Button:SetSize(14, 14)
-                self.Button:SetPos(x, 0)
-
-                if (self.Label) then
-                    self.Label:SizeToContents()
-                    self.Label:SetPos(x + 10 + 10, 0)
-                end
-            end
-
-            if (k == 3 and not has_energy) then
-                box:SetDisabled(true)
-                box:SetTextColor((AGP and AGP.Colors and AGP.Colors.textDim) or Color(128, 128, 128)) -- AGP: dimmed but readable on our dark box
-                box:SetValue(0)
-            elseif (k == 2 and not boxes[k - 1]:GetChecked()) then
-                box:SetDisabled(true)
-            end
-
-            box.OnChange = function(box, fValue)
-                local fval = fValue
-
-                if (val[4] == 1) then
-                    fval = not fval
-                end
-
-                local v = 0
-
-                if fval then
-                    v = 1
-                end
-
-                SGSetConvar(val[2], v)
-
-                if (k == 1) then
-                    boxes[k + 1]:SetDisabled(not fValue)
-                end
-            end
-        end
-
-        local offset = 10 + 17 * i
-        local laber = vgui.Create("DLabel", GroupConvarFrame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(220, offset + 17)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_17"))
-        laber:SizeToContents()
-        local select = vgui.Create("DMultiChoice", GroupConvarFrame)
-        select:SetToolTip(SGLanguage.GetMessage("stargate_menu_18") .. " " .. SGLanguage.GetMessage("stargate_menu_hint", "stargate_show_inbound_address"))
-        select:SetPos(215, offset + 32)
-        select:SetSize(190, 20)
-        select:SetEditable(false)
-        select:AddChoice(SGLanguage.GetMessage("stargate_menu_18a"), 2)
-        select:AddChoice(SGLanguage.GetMessage("stargate_menu_18b"), 1)
-        select:AddChoice(SGLanguage.GetMessage("stargate_menu_18c"), 0)
-
-        if (SGGetConvar("stargate_show_inbound_address") == 2) then
-            select:ChooseOptionID(1)
-        elseif (SGGetConvar("stargate_show_inbound_address") == 1) then
-            select:ChooseOptionID(2)
-        else
-            select:ChooseOptionID(3)
-        end
-
-        select.OnSelect = function(panel, index, value, data)
-            SGSetConvar("stargate_show_inbound_address", Format("%d", data))
-        end
-
-        local laber = vgui.Create("DLabel", GroupConvarFrame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(220, offset + 65)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_11"))
-        laber:SizeToContents()
-        local i = 0
-
-        for _, val in pairs(allowdialgroup) do
-            i = i + 1
-            local box = vgui.Create("DCheckBoxLabel", GroupConvarFrame)
-            box:SetPos(215, offset + 63 + 22 * i)
-            box:SetText(val[1])
-            box.Label:SetFont("AGPSettings")
-
-            if (val[4] == 1) then
-                local v = 1
-
-                if (SGGetConvar(val[2]) == 1) then
-                    v = 0
-                end
-
-                box:SetValue(v)
-            else
-                box:SetValue(SGGetConvar(val[2]))
-            end
-
-            box:SizeToContents()
-            box:SetToolTip(SGLanguage.GetMessage("stargate_menu_hint", val[2]))
-
-            box.PerformLayout = function(self)
-                local x = self.m_iIndent or 0
-                self.Button:SetSize(14, 14)
-                self.Button:SetPos(x, 0)
-
-                if (self.Label) then
-                    self.Label:SizeToContents()
-                    self.Label:SetPos(x + 10 + 10, 0)
-                end
-            end
-
-            box.OnChange = function(box, fValue)
-                local v = 0
-
-                if fValue then
-                    v = 1
-                end
-
-                SGSetConvar(val[2], v)
-            end
-        end
-
-        local laber = vgui.Create("DLabel", GroupConvarFrame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(425, 10)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_26"))
-        laber:SizeToContents()
-        local select = vgui.Create("DMultiChoice", GroupConvarFrame)
-        select:SetToolTip(SGLanguage.GetMessage("stargate_menu_27") .. " " .. SGLanguage.GetMessage("stargate_menu_hint", "stargate_block_address"))
-        select:SetPos(420, 25)
-        select:SetSize(155, 20)
-        select:SetEditable(false)
-        select:AddChoice(SGLanguage.GetMessage("stargate_menu_27a"), 2)
-        select:AddChoice(SGLanguage.GetMessage("stargate_menu_27b"), 1)
-        select:AddChoice(SGLanguage.GetMessage("stargate_menu_27c"), 0)
-
-        if (SGGetConvar("stargate_block_address") == 2) then
-            select:ChooseOptionID(1)
-        elseif (SGGetConvar("stargate_block_address") == 1) then
-            select:ChooseOptionID(2)
-        else
-            select:ChooseOptionID(3)
-        end
-
-        select.OnSelect = function(panel, index, value, data)
-            SGSetConvar("stargate_block_address", Format("%d", data))
-        end
-
-        local laber = vgui.Create("DLabel", GroupConvarFrame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(425, 50)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_29"))
-        laber:SizeToContents()
-        local select = vgui.Create("DMultiChoice", GroupConvarFrame)
-        select:SetToolTip(SGLanguage.GetMessage("stargate_menu_30") .. " " .. SGLanguage.GetMessage("stargate_menu_hint", "stargate_vgui_glyphs"))
-        select:SetPos(420, 65)
-        select:SetSize(155, 20)
-        select:SetEditable(false)
-        select:AddChoice(SGLanguage.GetMessage("stargate_menu_30a"), 2)
-        select:AddChoice(SGLanguage.GetMessage("stargate_menu_30b"), 1)
-        select:AddChoice(SGLanguage.GetMessage("stargate_menu_30c"), 0)
-
-        if (SGGetConvar("stargate_vgui_glyphs") == 2) then
-            select:ChooseOptionID(1)
-        elseif (SGGetConvar("stargate_vgui_glyphs") == 1) then
-            select:ChooseOptionID(2)
-        else
-            select:ChooseOptionID(3)
-        end
-
-        select.OnSelect = function(panel, index, value, data)
-            SGSetConvar("stargate_vgui_glyphs", Format("%d", data))
-        end
-
-        local laber = vgui.Create("DLabel", GroupConvarFrame)
-        laber:SetFont("AGPSettings")
-        laber:SetPos(425, 100)
-        laber:SetText(SGLanguage.GetMessage("stargate_menu_23"))
-        laber:SizeToContents()
-        local system = vgui.Create("DMultiChoice", GroupConvarFrame)
-        system:SetToolTip(SGLanguage.GetMessage("stargate_menu_24") .. " " .. SGLanguage.GetMessage("stargate_menu_hint", "stargate_group_system"))
-        system:SetPos(420, 115)
-        system:SetSize(150, 20)
-        system:SetEditable(false)
-        system:AddChoice((AGP and AGP.L and AGP.L("agp_ui_group_system", "Group system") or "Group system"), 1)
-        system:AddChoice((AGP and AGP.L and AGP.L("agp_ui_galaxy_system", "Galaxy system") or "Galaxy system"), 0)
-
-        if (SGGetConvar("stargate_group_system") == 1) then
-            system:ChooseOptionID(1)
-        else
-            system:ChooseOptionID(2)
-        end
-
-        system.OnSelect = function(panel, index, value, data)
-            LocalPlayer():ChatPrint(SGLanguage.GetMessage("stargate_reload_start"))
-            SGSetConvar("stargate_group_system", Format("%d", data))
-        end
-
-        local img = vgui.Create("DImageButton", GroupConvarFrame)
-        img:SetPos(428, 145)
-        img:SetSize(140, 140)
+        -- column 3: addresses, glyphs, group or galaxy system, the logo
+        local back3, c3 = column(5 + 2 * (colW + 8), colW)
+        choice(c3, msg("stargate_menu_26"), "stargate_block_address", msg("stargate_menu_27"),
+            { { msg("stargate_menu_27a"), 2 }, { msg("stargate_menu_27b"), 1 }, { msg("stargate_menu_27c"), 0 } })
+        choice(c3, msg("stargate_menu_29"), "stargate_vgui_glyphs", msg("stargate_menu_30"),
+            { { msg("stargate_menu_30a"), 2 }, { msg("stargate_menu_30b"), 1 }, { msg("stargate_menu_30c"), 0 } })
+        choice(c3, msg("stargate_menu_23"), "stargate_group_system", msg("stargate_menu_24"),
+            { { T("agp_ui_group_system", "Group system"), 1 }, { T("agp_ui_galaxy_system", "Galaxy system"), 0 } })
+        local logoHolder = vgui.Create("DPanel", c3)
+        logoHolder:Dock(TOP)
+        logoHolder:DockMargin(0, 12, 0, 0)
+        logoHolder:SetTall(math.min(140, inner))
+        logoHolder.Paint = function() end
+        local img = vgui.Create("DImageButton", logoHolder)
         img:SetImage("gui/agp_logo_256.png") -- AGP: our logo (was the CAP logo)
-        img:SetToolTip(SGLanguage.GetMessage("agp_about"))
+        img:SetToolTip(msg("agp_about"))
+        img.DoClick = function() RunConsoleCommand("agp_info") end
+        logoHolder.PerformLayout = function(self, w, h) img:SetSize(h, h); img:SetPos(math.floor((w - h) / 2), 0) end
 
-        img.DoClick = function()
-            RunConsoleCommand("agp_info") -- AGP: our info screen (was CAP's news page)
+        -- along the bottom: the note that the settings are saved on map change
+        local info = vgui.Create("DPanel", GroupConvarFrame)
+        info.Paint = function(self, pw, ph)
+            draw.RoundedBox(9, 0, 0, pw, ph, Color(44, 70, 110, self:GetAlpha()))
+            draw.RoundedBox(9, 2, 2, pw - 4, ph - 4, Color(24, 32, 46, self:GetAlpha()))
+        end
+        local infoImg = vgui.Create("DImage", info)
+        infoImg:SetImage("icon16/information.png")
+        infoImg:SetSize(16, 16)
+        local infoText = vgui.Create("DLabel", info)
+        infoText:SetFont("AGPSettings")
+        infoText:SetTextColor(TXT)
+        infoText:SetWrap(true)
+        infoText:SetText(msg("stargate_menu_info"))
+        local infoH = lines(msg("stargate_menu_info"), sizew - 80) + 14
+        GroupConvarFrame.PerformLayout = function(self, w, h)
+            local cw = math.floor((w - 26) / 3)
+            local ch = h - infoH - 15
+            back1:SetPos(5, 5); back1:SetSize(cw, ch)
+            back2:SetPos(5 + cw + 8, 5); back2:SetSize(cw, ch)
+            back3:SetPos(5 + 2 * (cw + 8), 5); back3:SetSize(cw, ch)
+            info:SetPos(5, h - infoH - 5); info:SetSize(w - 10, infoH)
+            infoImg:SetPos(10, math.floor(infoH / 2) - 8)
+            infoText:SetPos(34, 7); infoText:SetSize(w - 10 - 44, infoH - 14)
         end
 
         local CapConvarFrame = vgui.Create("DPanel")
@@ -1128,10 +947,11 @@ else -- CLIENT
             local col2 = Color(24, 32, 46, alpha)
             local bor = 9
             local diff = 2
-            draw.RoundedBox(bor, 5 - diff, 20 - diff, 280 + 2 * diff, sizeh - 93 + 2 * diff, col)
-            draw.RoundedBox(bor, 5, 20, 280, sizeh - 93, col2)
-            draw.RoundedBox(bor, 300 - diff, 20 - diff, 280 + 2 * diff, sizeh - 93 + 2 * diff, col)
-            draw.RoundedBox(bor, 300, 20, 280, sizeh - 93, col2)
+            for _, sc in ipairs(self.AGPScroll or {}) do   -- AGP: around the two lists, wherever they are
+                local x, y = sc:GetPos()
+                draw.RoundedBox(bor, x - 5 - diff, y - diff, sc:GetWide() + 10 + 2 * diff, sc:GetTall() + 2 * diff, col)
+                draw.RoundedBox(bor, x - 5, y, sc:GetWide() + 10, sc:GetTall(), col2)
+            end
         end
 
         local CapConvarsTbl = {}
@@ -1161,8 +981,10 @@ else -- CLIENT
         local limit_sliders = {}
         local DVScrollBar = vgui.Create("DScrollPanel", CapConvarFrame)
         DVScrollBar:SetPos(10, 20)
-        DVScrollBar:SetSize(270, sizeh - 93)
+        DVScrollBar:SetSize(270, 367)   -- (old window coordinates: stretched to the window below)
         DVScrollBar.VBar:DockMargin(0, 5, 0, 5)
+        CapConvarFrame.AGPScroll = CapConvarFrame.AGPScroll or {}
+        table.insert(CapConvarFrame.AGPScroll, DVScrollBar)
         local i = 0
 
         for k, val in pairs(limits) do
@@ -1217,8 +1039,10 @@ else -- CLIENT
         laber:Center()
         local DVScrollBar = vgui.Create("DScrollPanel", CapConvarFrame)
         DVScrollBar:SetPos(305, 20)
-        DVScrollBar:SetSize(270, sizeh - 93)
+        DVScrollBar:SetSize(270, 367)   -- (old window coordinates: stretched to the window below)
         DVScrollBar.VBar:DockMargin(0, 5, 0, 5)
+        CapConvarFrame.AGPScroll = CapConvarFrame.AGPScroll or {}
+        table.insert(CapConvarFrame.AGPScroll, DVScrollBar)
         i = 0
 
         if (game.SinglePlayer()) then
@@ -1385,7 +1209,8 @@ else -- CLIENT
             CfgFrame:UpdateRest()
             CfgEditorFrame.DProperties = vgui.Create("DProperties", CfgEditorFrame)
             CfgEditorFrame.DProperties:SetPos(0, 0)
-            CfgEditorFrame.DProperties:SetSize(567, sizeh - 100)
+            CfgEditorFrame.DProperties:SetSize(567, 360)   -- (old window coordinates: stretched to the window below)
+            CfgEditorFrame:InvalidateLayout()
 
             for name, t in SortedPairs(CfgFrame.CfgTable) do
                 if (table.HasValue(cust, name)) then continue end
@@ -1645,7 +1470,7 @@ else -- CLIENT
 
         local RestScrollBar = vgui.Create("DScrollPanel", CfgRestFrame)
         RestScrollBar:SetPos(0, 0)
-        RestScrollBar:SetSize(567, sizeh - 100)
+        RestScrollBar:SetSize(567, 360)   -- (old window coordinates: stretched to the window below)
 
         local rest_types = {
             ["ent_groups_only"] = "ent",
@@ -2033,6 +1858,8 @@ else -- CLIENT
             laber:SetColor(Color(225, 235, 245))
             laber:Center()
             local GroupList = vgui.Create("DListView", CfgGroupFrame)
+            CfgGroupFrame.AGPLists = CfgGroupFrame.AGPLists or {}
+            table.insert(CfgGroupFrame.AGPLists, GroupList)
             GroupLists[grp_type] = GroupList
             GroupList:SetMultiSelect(true)
             GroupList:SetPos(0, y_pos + 20)
@@ -2367,8 +2194,12 @@ else -- CLIENT
             local col2 = Color(24, 32, 46, alpha)
             local bor = 9
             local diff = 2
-            draw.RoundedBox(bor, 5 - diff, 5 - diff, 577 + 2 * diff, 385 + 2 * diff, col)
-            draw.RoundedBox(bor, 5, 5, 577, 385, col2)
+            local l = self.AGPList   -- AGP: around the list, wherever it is
+            local lx, ly = 10, 30
+            local lw, lh = 567, 355
+            if (IsValid(l)) then lx, ly = l:GetPos(); lw, lh = l:GetWide(), l:GetTall() end
+            draw.RoundedBox(bor, lx - 5 - diff, 5 - diff, lw + 10 + 2 * diff, ly + lh - 5 + 2 * diff, col)
+            draw.RoundedBox(bor, lx - 5, 5, lw + 10, ly + lh - 5, col2)
         end
 
         local laber = vgui.Create("DLabel", BackupFrame)
@@ -2380,7 +2211,8 @@ else -- CLIENT
         local CfgList = vgui.Create("DListView", BackupFrame)
         CfgList:SetMultiSelect(true)
         CfgList:SetPos(10, 30)
-        CfgList:SetSize(567, sizeh - 105)
+        CfgList:SetSize(567, 355)   -- (old window coordinates: stretched to the window below)
+        BackupFrame.AGPList = CfgList
         CfgList:AddColumn(SGLanguage.GetMessage("stargate_cfg_backup_file"))
 
         CfgList.DoDoubleClick = function(self, line, data)
@@ -2554,6 +2386,62 @@ else -- CLIENT
             PropertySheet:__SetActiveTab(active)
         end
 
+        -- AGP: the tabs after the first were laid out by hand for the old 600 x 460 window and left the right side
+        -- and the bottom of the bigger window empty. Each keeps its layout in those old coordinates and is stretched
+        -- to the window: x and widths with the width; the panels in `grow` (rows of them) take the extra height
+        -- and everything below a row moves down (the button rows end at the bottom edge); the controls in the scroll
+        -- lists of `inner` widen with their list.
+        local function relayout(frame, dw, dh, grow, inner)
+            local base = frame.PerformLayout
+            frame.PerformLayout = function(self, w, h)
+                if (base) then base(self, w, h) end
+                if (w < 100 or h < 100) then return end
+                local kids = {}
+                for _, c in ipairs(self:GetChildren()) do
+                    if (c.ClassName ~= "DFrame") then   -- (the pop-up questions place themselves)
+                        if (not c.AGPOrig) then local x, y = c:GetPos(); c.AGPOrig = { x, y, c:GetWide(), c:GetTall() } end
+                        kids[#kids + 1] = c
+                    end
+                end
+                local rows, isGrow = {}, {}
+                for _, row in ipairs(grow or {}) do
+                    local r = {}
+                    for _, g in ipairs(row) do
+                        if (isfunction(g)) then g = g() end
+                        if (IsValid(g) and g.AGPOrig) then r[#r + 1] = g; isGrow[g] = true end
+                    end
+                    if (#r > 0) then rows[#rows + 1] = r[1].AGPOrig end
+                end
+                local share = (#rows > 0) and math.floor(math.max(0, h - dh) / #rows) or 0
+                local fx = w / dw
+                for _, c in ipairs(kids) do
+                    local o, shift = c.AGPOrig, 0
+                    for _, g in ipairs(rows) do if (o[2] >= g[2] + g[4] - 2) then shift = shift + share end end
+                    c:SetPos(math.floor(o[1] * fx), o[2] + shift)
+                    if (c.ClassName ~= "DImage") then c:SetSize(math.floor(o[3] * fx), o[4] + (isGrow[c] and share or 0)) end
+                    local sub = c:GetChildren()   -- a title strip: its one label stays centred
+                    if (c.ClassName == "DPanel" and #sub == 1 and sub[1].ClassName == "DLabel") then sub[1]:Center() end
+                end
+                for _, sc in ipairs(inner or {}) do
+                    if (IsValid(sc) and sc.AGPOrig and sc.GetCanvas and IsValid(sc:GetCanvas())) then
+                        local fi = (sc:GetWide() - 15) / math.max(1, sc.AGPOrig[3] - 15)
+                        for _, c in ipairs(sc:GetCanvas():GetChildren()) do
+                            if (not c.AGPOrig) then local x, y = c:GetPos(); c.AGPOrig = { x, y, c:GetWide(), c:GetTall() } end
+                            c:SetPos(math.floor(c.AGPOrig[1] * fi), c.AGPOrig[2])
+                            if (c.ClassName ~= "DImage") then c:SetWide(math.floor(c.AGPOrig[3] * fi)) end   -- (icons keep their size)
+                            local sub = c:GetChildren()
+                            if (c.ClassName == "DPanel" and #sub == 1 and sub[1].ClassName == "DLabel") then sub[1]:Center() end
+                        end
+                    end
+                end
+            end
+        end
+        relayout(CapConvarFrame, 585, 428, { CapConvarFrame.AGPScroll }, CapConvarFrame.AGPScroll)
+        relayout(AdminFrame, 587, 428)
+        relayout(BackupFrame, 587, 428, { { BackupFrame.AGPList } })
+        relayout(CfgEditorFrame, 567, 390, { { function() return CfgEditorFrame.DProperties end } })
+        relayout(CfgRestFrame, 567, 390, { { RestScrollBar } }, { RestScrollBar })
+        relayout(CfgGroupFrame, 567, 390, { { function() return CfgGroupFrame.AGPLists and CfgGroupFrame.AGPLists[1] end }, { function() return CfgGroupFrame.AGPLists and CfgGroupFrame.AGPLists[2] end } })
         PropertySheet:AddSheet(SGLanguage.GetMessage("stargate_menu_t1"), GroupConvarFrame, "gui/agp_logo.png", false, false)
         PropertySheet:AddSheet(SGLanguage.GetMessage("stargate_menu_t2"), CapConvarFrame, "icon16/server.png", false, false)
         PropertySheet:AddSheet(SGLanguage.GetMessage("stargate_menu_t4"), CfgFrame, "icon16/wrench.png", false, false)

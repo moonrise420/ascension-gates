@@ -19,6 +19,9 @@ local SETTINGS = {
     agp_hatak_health = { def = 100000, min = 10000, max = 1000000, help = "Ha'tak: hull health (new ships)" },
     agp_hatak_cloak = { def = 1, min = 0, max = 1, help = "Ha'tak: the cloak may be used" },
     agp_hatak_glider_respawn = { def = 1, min = 0, max = 1, help = "Ha'tak glider bay: lost gliders come back on their pads" },
+    -- Ha'tak weapons: Wire may fire them; the cannons' charge (0 = as before, sandbox)
+    agp_hatak_wire_weapons = { def = 1, min = 0, max = 1, help = "Ha'tak: Wire may set the weapon mode and fire the staff cannons (never at the crew)" },
+    agp_hatak_weapon_charge = { def = 0, min = 0, max = 1, help = "Ha'tak: each staff cannon volley uses charge that refills with the weapons' power (0 = fire as fast as they cool down)" },
     agp_hatak_glider_respawn_time = { def = 60, min = 10, max = 600, help = "Ha'tak glider bay: seconds until a lost glider comes back" },
     -- every ship with a shield: the bubble always visible while the shield is up (default: only when it is hit or
     -- switched on / off); the countdown of the ships' self-destruct key

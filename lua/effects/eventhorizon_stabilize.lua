@@ -91,8 +91,8 @@ function EFFECT:Render()
 		self.Parent:SetAlpha(math.Clamp(mul*350,150,255),true);
 	end
 	if(show <= 0) then return end;
-	-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought over
-	-- the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
+	-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought
+	-- over the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
 	render.MaterialOverride(self.Material);
 	-- AGP: its own strength (130 of 255) also when the horizon draws it in its turn: the engine sets only the
 	-- strength of the thing it draws itself, so it came out solid white over the horizon. The horizon sets its own

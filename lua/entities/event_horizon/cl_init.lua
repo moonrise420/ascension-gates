@@ -95,6 +95,27 @@ local function HDMaterial(self)
 	if (m:IsError()) then return end
 	return m
 end
+-- AGP: an HD horizon is 70 to 105 MB. Loaded the first time it showed, it froze the game for a quarter of a second
+-- about a second after the gate opened (picture and sound stuttered there, once per gate type). It loads now as soon
+-- as a gate of that type stands in this player's game, one per second: the pause comes with the spawn, not in the
+-- middle of the kawoosh. (Test dialsmooth.)
+local hdNextLoad = 0
+hook.Add("Think", "AGP_EHHDPreload", function()
+	if (CurTime() < hdNextLoad) then return end
+	hdNextLoad = CurTime() + 1
+	if (not cvHD:GetBool()) then return end
+	local types = StarGate.EventHorizonTypes or {}
+	for _, g in ipairs(ents.FindByClass("stargate_*")) do
+		if (g.IsStargate and g:GetClass() ~= "stargate_supergate") then
+			local hd = HD_OF[g:GetNWString("EventHorizonType", "")]
+			local hdd = hd and types[hd]
+			if (hdd and not hdMats[hd] and hdd.Material and hdd.Material ~= "") then
+				hdMats[hd] = Material(bare(hdd.Material))
+				return
+			end
+		end
+	end
+end)
 
 -- AGP: the order of what is drawn at the horizon while a kawoosh is out. The horizon, its white overlays, the ripple and the
 -- vortex are see-through things in the same place, and the engine sorts such things by their middle: it was chance whether

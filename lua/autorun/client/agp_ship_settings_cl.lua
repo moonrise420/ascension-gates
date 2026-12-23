@@ -12,6 +12,8 @@ local TIPS = {
     agp_hatak_blast_size = { "agp_ship_tip_blast", "How far the exploding ship (also self-destruct) kills and hurts, and how big the naquadah blast is." },
     agp_hatak_health = { "agp_ship_tip_health", "Hull health of new ships. Only heavy hits (50+) count." },
     agp_hatak_cloak = { "agp_ship_tip_cloak", "Allow the cloak (needs 30 % shield power)." },
+    agp_hatak_wire_weapons = { "agp_ship_tip_wirefire", "Yes: Wire can set the weapon mode and fire the staff cannons (Fire, Target, Target Pos). Never at the crew." },
+    agp_hatak_weapon_charge = { "agp_ship_tip_wcharge", "Yes: each volley uses part of the cannons' charge; it refills with the weapons' power (about 30 s from empty). No: they fire as fast as they cool down." },
     agp_hatak_glider_respawn = { "agp_ship_tip_gliderrespawn", "Yes: a lost or destroyed glider comes back on its pad." },
     agp_hatak_glider_respawn_time = { "agp_ship_tip_gliderrespawntime", "Seconds until a lost glider comes back." },
     agp_ship_shield_visible = { "agp_ship_tip_shieldvis", "Always: every ship's shield bubble glows faintly while the shield is up. Otherwise it only shows when it is hit or switched on or off." },
@@ -97,6 +99,12 @@ local function build(panel)
     choice("agp_hatak_cloak", L("agp_ship_cloak", "Cloak allowed"), {
         [0] = L("agp_ship_no", "No"), [1] = L("agp_ship_yes", "Yes"),
     })
+    choice("agp_hatak_wire_weapons", L("agp_ship_wirefire", "Wire may fire the cannons"), {
+        [0] = L("agp_ship_no", "No"), [1] = L("agp_ship_yes", "Yes"),
+    })
+    choice("agp_hatak_weapon_charge", L("agp_ship_wcharge", "Cannons need charge"), {
+        [0] = L("agp_ship_no", "No"), [1] = L("agp_ship_yes", "Yes"),
+    })
     choice("agp_hatak_glider_respawn", L("agp_ship_gliderrespawn", "Glider bay: lost gliders come back"), {
         [0] = L("agp_ship_no", "No"), [1] = L("agp_ship_yes", "Yes"),
     })
@@ -104,7 +112,7 @@ local function build(panel)
     -- every ship with a shield / a self-destruct key
     panel:Help(L("agp_ship_title_all", "All ships"))
     choice("agp_ship_shield_visible", L("agp_ship_shieldvis", "Shield bubble"), {
-        [0] = L("agp_ship_shieldvis0", "Only when hit or switched"), [1] = L("agp_ship_shieldvis1", "Always visible"),
+        [0] = L("agp_ship_shieldvis0", "Only when needed"), [1] = L("agp_ship_shieldvis1", "Always visible"),
     })
     slider("agp_ship_destruct_time", L("agp_ship_destructtime", "Self-destruct countdown (seconds)"), 1, 600)
     choice("agp_weapon_energy", L("agp_ship_wenergy", "Weapons use energy"), {

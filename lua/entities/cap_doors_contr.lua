@@ -62,10 +62,7 @@ function ENT:Initialize()
 	elseif (self.Entity:GetModel() == "models/madman07/ring_panel/goauld_panel.mdl") then self.Entity.TypeS = 3;
 	elseif (self.Entity:GetModel() == "models/madman07/ring_panel/ancient/panel.mdl") then self.Entity.TypeS = 4;
 
-	elseif (self.Entity:GetModel() == "models/elan/scpsl/doors/panels/button_panel.mdl") then self.Entity.TypeS = 1;
-	elseif (self.Entity:GetModel() == "models/elan/scpsl/doors/panels/elevator_panel.mdl") then self.Entity.TypeS = 1;
-	elseif (self.Entity:GetModel() == "models/elan/scpsl/doors/panels/keycard_panel.mdl") then self.Entity.TypeS = 1;
-	elseif (self.Entity:GetModel() == "models/elan/scpsl/doors/panels/touch_panel.mdl") then self.Entity.TypeS = 1;
+	elseif (string.StartWith(self.Entity:GetModel(), "models/agp/doorpanels/agp_sgc_")) then self.Entity.TypeS = 1; -- AGP: our SGC panels (blast door, keycard, elevator, touch)
 	else self.Entity.TypeS = 5; end
 end
 

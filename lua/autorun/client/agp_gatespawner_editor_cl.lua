@@ -15,7 +15,12 @@ local NICE = { -- readable names for the list
     stargate_orlin = "Stargate (Orlin)", stargate_supergate = "Supergate", stargate_alteran = "Stargate (Alteran)", stargate_wormholex = "Stargate (Wormhole X-Treme!)",
     stargate_virgo = "Stargate (Virgo)", stargate_iris = "Iris", goauld_iris = "Goa'uld iris", mobile_dhd = "Mobile DHD",
 }
+local ALIAS = { gravitycontroller = "stool_gravc", ramp = "ramp_kill" }   -- class -> language key where they differ
 local function nice(c)
+    local SL = SGLanguage
+    for _, k in ipairs({ ALIAS[c] or c, (c:gsub("^ring_base_", "ring_")) }) do
+        if SL and SL.ValidMessage and SL.ValidMessage(k) then return SL.GetMessage(k) end
+    end
     if NICE[c] then return NICE[c] end
     if c:find("^dhd_") then return "DHD (" .. c:sub(5) .. ")" end
     return (c:gsub("_", " "))
@@ -56,6 +61,21 @@ local function refreshPanel()
     for _, e in ipairs(state.list) do
         local line = p.AGPList:AddLine(nice(e.class), e.address, e.name)
         line.AGPKey = e.k
+        line:SetTooltip(string.Trim(nice(e.class) .. "   " .. (e.address or "") .. "   " .. (e.name or "")))
+        local layout = line.DataLayout
+        line.DataLayout = function(s, lv)
+            local r = layout(s, lv)
+            for _, c in pairs(s.Columns or {}) do
+                surface.SetFont(c:GetFont() or "DermaDefault")
+                local tw = surface.GetTextSize(c:GetText() or "")
+                local long = tw > c:GetWide() - 6
+                local need = long and (math.ceil(tw * 1.15 / math.max(20, c:GetWide() - 10)) * 14 + 4) or 17   -- (lines it needs)
+                if (need > lv:GetDataHeight()) then lv:SetDataHeight(need); lv:InvalidateLayout() end
+                c:SetWrap(long); c:SetAutoStretchVertical(false); c:SetContentAlignment(4)
+                if (long) then c:SetTextInset(5, 0) end
+            end
+            return r
+        end
         -- AGP: ground AND text colours set together (the skin's own list ground came out white with white text on a
         -- player's menu skin: the rows could not be read, in every language). Dark ground, light text, same for all skins.
         local alt = (#p.AGPList:GetLines() % 2 == 0)
@@ -97,9 +117,11 @@ local function build(panel)
     list:SetTall(260)
     list:SetMultiSelect(false)
     list.Paint = function(_, w, h) surface.SetDrawColor(24, 26, 32); surface.DrawRect(0, 0, w, h) end   -- (the empty list too)
+    -- AGP: address and name fixed, the part gets the rest; a part name too long for it wraps onto a second line (all
+    -- rows get the taller height then), the whole row is in its tooltip
     list:AddColumn(L("agp_gs_col_part", "Part"))
-    list:AddColumn(L("agp_gs_col_address", "Address")):SetFixedWidth(70)
-    list:AddColumn(L("agp_gs_col_name", "Name"))
+    list:AddColumn(L("agp_gs_col_address", "Address")):SetFixedWidth(60)
+    list:AddColumn(L("agp_gs_col_name", "Name")):SetFixedWidth(66)
     list.DoDoubleClick = function(_, _, line) send("goto", line.AGPKey) end
     list.OnRowRightClick = function(_, _, line)
         local m = DermaMenu()

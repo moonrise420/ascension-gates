@@ -1,13 +1,13 @@
 -- Replicators: the way in 3D. The side view of sv_surfnav.lua sees only the upright slice through a bug and its goal:
--- the wall beside a door, a pillar next to a deck, the part of a wall without a window lay off that slice and were
--- never found. Here the swarm maps the surfaces themselves: points about a step apart on floors, walls and
+-- the wall beside a door, a pillar next to a deck, the part of a wall without a window lay off that slice and
+-- were never found. Here the swarm maps the surfaces themselves: points about a step apart on floors, walls and
 -- ceilings, each with its own "up", linked where a bug can crawl from one to the next - along a face, into an inside
 -- corner (floor to wall, wall to ceiling) or round an outside edge (onto the face beyond it). The links are found by
 -- feeling with rays the way its legs do (sv_walk.lua), so a way found is a way it can walk. The map is felt out
--- only where bugs want to go and kept for the whole game (the map's own surfaces for good, a player's props for a
--- few seconds - they move). Over it the shortest way to the goal (A*), in the background, a few milliseconds a tick,
--- and handed over as the same kind of plan the side view makes (N.Step follows it on rails). When the 3D way finds
--- nothing the side view still gets its turn. agp_rep_surf3d 0 turns it off.
+-- only where bugs want to go and kept for the whole game (the map's own surfaces for good, a player's props for
+-- a few seconds - they move). Over it the shortest way to the goal (A*), in the background, a few milliseconds a
+-- tick, and handed over as the same kind of plan the side view makes (N.Step follows it on rails). When the 3D
+-- way finds nothing the side view still gets its turn. agp_rep_surf3d 0 turns it off.
 local R = AGP.Rep
 local N = R.SurfNav
 local G = N.Graph or {}
@@ -349,8 +349,8 @@ hook.Add("PostCleanupMap", "AGPRepSurf3DClear", function()
 end)
 
 -- the map felt out once: the points and links over the map's own surfaces are kept per map in
--- data/agp_replicators/<map>_surf.txt and read when the map is up - after that only a player's props (and doors) are
--- felt out live. Links that touched a prop are not kept: they are felt again where they are now.
+-- data/agp_replicators/<map>_surf.txt and read when the map is up - after that only a player's props (and doors)
+-- are felt out live. Links that touched a prop are not kept: they are felt again where they are now.
 --
 local function fileName() return "agp_replicators/" .. game.GetMap():lower():gsub("[^%w_]", "_") .. "_surf.txt" end
 local function r1(x) return math.Round(x, 1) end

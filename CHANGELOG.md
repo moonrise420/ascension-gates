@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.1.5
+**New**
+- Ship keys > Big ships: the keys of the Al'kesh, Ha'tak, Destiny and the other big ships can be changed there (they had no key page).
+- A gate connected to a black hole shows a blue swirling tunnel inside the ring after a minute, for everyone (before, a purple funnel that stuck out behind the gate, and only with another addon installed).
+- Four Earth door panels for the Door Controller: blast door button, keycard reader, elevator call panel and touch panel; they light up green, amber or red when pressed (opening, closing, locked).
+- The Movie gate can show the symbols from the 1994 film (right-click: Show film symbols): the Giza gate's symbols, or the Abydos gate's when the point of origin is Abydos. Two new spawn entries, Stargate (Movie, Giza) and Stargate (Movie, Abydos), spawn it ready set.
+- Spawn entry Stargate (SG-1, Antarctic): the SG-1 gate with the Antarctic point of origin.
+- The Ha'tak's staff cannons can be fired by Wire: inputs Fire, Target, Target Pos and Weapon Mode, outputs Weapons Ready and Weapon Charge. Never at the crew. Admin setting (AGP Ships): Wire may fire the cannons, on by default.
+- Admin setting (AGP Ships) Cannons need charge, off by default: each Ha'tak volley uses part of a charge that refills with the weapons' power (about 30 s from empty); the weapons console shows CHARGING meanwhile.
+- DHD (Movie), a DHD in the style of the 1994 film's gate (the film itself never showed one): the SG-1 DHD's shape in the film gate's weathered metal, the film's symbols on the keys and a quartz centre; pressed keys glow ice-blue. Next to a gate with Abydos as its point of origin (or with no gate near) it shows the Abydos symbols, next to an Earth gate the Giza symbols. Dials like the SG-1 DHD. Name in all 12 languages.
+- DHD (Movie, Altar), a second film-style DHD: a painted sandstone offering altar with a winged sun disc, papyrus columns and cream keys with the film's symbols in blue. Dials and switches between the Abydos and Giza symbols like DHD (Movie); the address plate on the front switches with them. Name in all 12 languages.
+
+**Changed**
+- The City DHD and the DHD (City, Milky Way) power their gate like every other DHD. Before, they ran on a city's power only and stood dead beside a gate without one.
+- The concept DHD (Atlantean stand) shows its letters only around the point you look at, like the other DHDs: full near it, smaller and fading further out; nothing when you look beside the stand. It works the same on the middle button, the edges and between the keys. The three corner keys (IRIS, *, @) have no symbol of their own, so their letters stay whenever the others show.
+- The tool tab's categories have names in every language (Settings, Ancient and Alien Tech, Energy, Weapons, Ramps, Ship keys).
+- The "Server settings" button (About page and welcome window) shows only for admins. The welcome window's buttons sit in two rows and no longer run out of the window.
+- A gate connected to a black hole no longer spins its horizon in jerks; it stays still, like in the series.
+- New spawn icons for all Stargates, each showing its own point of origin where the series shows one.
+- The Ha'tak's staff cannons fire from the dark outer ring, on its top side and underside, as in the series (24 points, never from the gold pyramid). The old 7 firing points partly floated off the hull. A volley uses the cannons that face the target, so a target below is fired at from the underside; still at most 7 bolts per volley, same damage. The gunner seat has 6 cannon groups (front, right, left; top and underside).
+
+**Fixed**
+- The City DHDs' middle button (the point of origin, #) had no letter. It shows "#" like the point-of-origin key of the other DHDs: on the City DHDs when one looks at it or near it, on the DHD (Pegasus concept) always, with its other letters.
+- The first time a gate type opened, the game froze for about a quarter of a second, a second after the horizon formed; picture and sound stuttered there. The HD horizon (70 to 105 MB) was only loaded then. It now loads as soon as a gate of that type stands in the game, so the short pause comes with the spawn. (Test dialsmooth: worst frame at the first opening 239-269 ms before, 41-83 ms now.)
+- The Ha'tak's door list (ship window, DOORS) showed the doors' English names in every language. All 21 doors have their names in the 12 languages, sorted in the player's language.
+- Gravity controllers (also the ones of the map's gate spawner) sent their hum's pitch to every player every tick, and while one moved two settings fought, so the hum wobbled. The pitch is sent only when it changes, and only one setting decides it.
+- The server settings window (stargate_settings), first tab: the energy boxes (Stargates need energy, destroyed DHDs give energy and others) were greyed out and could not be ticked, and in most languages the texts ran over the column borders. The tab is rebuilt in three columns with every text inside its column; boxes that only matter when another one is on are greyed until it is. Plain names instead of "convars", the window is bigger, and the note at the bottom says when the settings are saved. The other tabs fill the bigger window too; on the Limits tab the Restore / Save buttons lay on top of the lists, and the Config Editor's Restore / Reload / Save buttons were hidden under its list.
+- The server settings window ran any console command a client sent it. It only changes the settings it shows.
+- The Ha'tak did not count against the ship limit (sbox / CAP_ships_max), so a server's limit could not stop it.
+- Texts cut or outside their boxes in several languages: drop-down choices of the Replicator and AGP ship pages (shorter choices, the detail is in the tooltip), the credit buttons on the About page (a second row when needed), key names on the ship key pages, and the Gate Spawner list (part names in every language, small font when long, the whole row in its tooltip).
+- With some menu skins of other addons, every slider label on the AGP pages sat under a dark box and looked greyed out.
+- A gate shutting on a build held at its ring no longer kills a player sitting on the build in front of the horizon; only what is really inside the horizon is destroyed.
+- The letters on DHD (Movie, Altar) are dark with a light edge, so they can be read on its cream keys.
+- Big welded builds pressed into an open horizon no longer drop the game to a few fps (the clipping message was sent for every part on every tick).
+- Without PowerGrid installed, the reactor core, the Asgard ion generator and the Destiny lights did not pulse.
+
+**Removed**
+- Two unused leftovers of CAP Enhanced: a "debug" setting that nothing read and an unfinished main menu that could not be opened.
+
+New content zips (Resources 1: the film DHDs, Earth door panels, black-hole tunnel and film gate ring; Resources 3: the film DHDs' textures and the new spawn icons).
+
 ## 1.1.4
 **Fixed**
 - Midway station: a gate spawned while looking into one of its open ends stood on top of the station. It now locks into the holder at the end you look at, from outside, inside or the side; if that end is taken, into the other one.

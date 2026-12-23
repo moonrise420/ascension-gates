@@ -41,8 +41,8 @@ if SERVER then
     -----------------------------------INIT----------------------------------
     function ENT:Initialize()
         self.Entity:SetName("Kino")
-        -- AGP: the model first, then the physics (PhysicsInit before SetModel gave a kino spawned without a model set
-        -- beforehand a static, unmovable physics object: the remote could not fly it)
+        -- AGP: the model first, then the physics (PhysicsInit before SetModel gave a kino spawned without a model
+        -- set beforehand a static, unmovable physics object: the remote could not fly it)
         util.PrecacheModel("models/Boba_Fett/kino/kino.mdl")
         self.Entity:SetModel("models/Boba_Fett/kino/kino.mdl")
         self.Entity:PhysicsInit(SOLID_VPHYSICS)

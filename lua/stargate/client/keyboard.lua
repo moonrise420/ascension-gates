@@ -183,8 +183,8 @@ local LastVGUIOpen
 
 local function IsKeyDown(k, allow_opened_vgui)
     -- VGUI is opened - Do not allow any hooks to be called
-    -- AGP: a ship menu you can play with (the walk-in Destiny's, AGP.ShipMenuUI.MakeWindow) is open and the keyboard is
-    -- with the game: the keyboard keys still fly the ship, the mouse buttons stay with the window
+    -- AGP: a ship menu you can play with (the walk-in Destiny's, AGP.ShipMenuUI.MakeWindow) is open and the keyboard
+    -- is with the game: the keyboard keys still fly the ship, the mouse buttons stay with the window
     local mouseKey = (k == MOUSE_LEFT or k == MOUSE_RIGHT or k == MOUSE_MIDDLE or k == MOUSE_4 or k == MOUSE_5 or k == MOUSE_WHEEL_DOWN or k == MOUSE_WHEEL_UP)
     if (not allow_opened_vgui and not mouseKey and vgui.CursorVisible() and AGP and AGP.ShipMenuUI and AGP.ShipMenuUI.KeysPass and AGP.ShipMenuUI.KeysPass()) then
         allow_opened_vgui = true

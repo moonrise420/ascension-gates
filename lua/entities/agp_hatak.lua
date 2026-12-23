@@ -185,17 +185,40 @@ ENT.Layout = {
 
 -- staff cannon points on the hull (shared: the gunner's view is made on the client)
 ENT.Cannons = {   -- hull space: where the staff blasts leave the hull, and which way that cannon looks out
-	{ pos = Vector(0, 0, 1400), out = Vector(0, 0, 1) },          -- 1 top
-	{ pos = Vector(1450, 0, 250), out = Vector(1, 0, 0.3) },      -- 2 front
-	{ pos = Vector(400, 1350, 300), out = Vector(0, 1, 0.2) },    -- 3 left side
-	{ pos = Vector(400, -1350, 300), out = Vector(0, -1, 0.2) },  -- 4 right side
-	{ pos = Vector(-1500, 2500, -450), out = Vector(-0.4, 1, 0) },  -- 5 rear arm left
-	{ pos = Vector(-1500, -2500, -450), out = Vector(-0.4, -1, 0) }, -- 6 rear arm right
-	{ pos = Vector(800, 0, -1300), out = Vector(0.3, 0, -1) },    -- 7 bottom
+	-- AGP (series look): the blasts leave the dark outer ring, upper side and underside, never the gold pyramid; 2
+	-- points per ring spike and side, each 1-2 units over the hull surface (measured on agp_hatak_hull.mdl), out = the
+	-- surface normal tilted 25 degrees outward. (The 7 points before floated off the hull or sat inside it.)
+	{ pos = Vector(-1530, -618, 125), out = Vector(-0.58, -0.24, 0.78) },    -- 1 top, front lobe, inner
+	{ pos = Vector(-2258, -1086, -129), out = Vector(-0.62, -0.28, 0.73) },  -- 2 top, front lobe, spike
+	{ pos = Vector(-1530, 618, 126), out = Vector(-0.58, 0.24, 0.78) },      -- 3 top, front lobe, inner
+	{ pos = Vector(-2258, 1086, -129), out = Vector(-0.62, 0.28, 0.73) },    -- 4 top, front lobe, spike
+	{ pos = Vector(230, 1634, 112), out = Vector(0.08, 0.62, 0.78) },        -- 5 top, right lobe, inner
+	{ pos = Vector(188, 2498, -148), out = Vector(0.07, 0.68, 0.73) },       -- 6 top, right lobe, spike
+	{ pos = Vector(1300, 1016, 105), out = Vector(0.49, 0.38, 0.78) },       -- 7 top, right lobe, inner
+	{ pos = Vector(2070, 1412, -157), out = Vector(0.55, 0.40, 0.73) },      -- 8 top, right lobe, spike
+	{ pos = Vector(1300, -1016, 103), out = Vector(0.49, -0.38, 0.78) },     -- 9 top, left lobe, inner
+	{ pos = Vector(2070, -1412, -159), out = Vector(0.55, -0.40, 0.73) },    -- 10 top, left lobe, spike
+	{ pos = Vector(230, -1634, 111), out = Vector(0.08, -0.62, 0.78) },      -- 11 top, left lobe, inner
+	{ pos = Vector(188, -2498, -150), out = Vector(0.07, -0.68, 0.73) },     -- 12 top, left lobe, spike
+	{ pos = Vector(-1530, -618, -1144), out = Vector(-0.58, -0.24, -0.78) }, -- 13 underside, front lobe, inner
+	{ pos = Vector(-2258, -1086, -889), out = Vector(-0.62, -0.28, -0.73) }, -- 14 underside, front lobe, spike
+	{ pos = Vector(-1530, 618, -1145), out = Vector(-0.58, 0.24, -0.78) },   -- 15 underside, front lobe, inner
+	{ pos = Vector(-2258, 1086, -890), out = Vector(-0.62, 0.28, -0.73) },   -- 16 underside, front lobe, spike
+	{ pos = Vector(230, 1634, -1131), out = Vector(0.08, 0.62, -0.78) },     -- 17 underside, right lobe, inner
+	{ pos = Vector(188, 2498, -871), out = Vector(0.07, 0.68, -0.73) },      -- 18 underside, right lobe, spike
+	{ pos = Vector(1300, 1016, -1123), out = Vector(0.49, 0.38, -0.78) },    -- 19 underside, right lobe, inner
+	{ pos = Vector(2070, 1412, -862), out = Vector(0.55, 0.40, -0.73) },     -- 20 underside, right lobe, spike
+	{ pos = Vector(1300, -1016, -1122), out = Vector(0.49, -0.38, -0.78) },  -- 21 underside, left lobe, inner
+	{ pos = Vector(2070, -1412, -860), out = Vector(0.55, -0.40, -0.73) },   -- 22 underside, left lobe, spike
+	{ pos = Vector(230, -1634, -1129), out = Vector(0.08, -0.62, -0.78) },   -- 23 underside, left lobe, inner
+	{ pos = Vector(188, -2498, -869), out = Vector(0.07, -0.68, -0.73) },    -- 24 underside, left lobe, spike
 }
 -- the ship's front is the hangar side (-X of the hull model): FrontYaw turns "forward" around
 ENT.FrontYaw = 180
-ENT.CannonGroups = { { "Top", { 1 } }, { "Front", { 5, 6 } }, { "Sides", { 3, 4 } }, { "Rear", { 2 } }, { "Bottom", { 7 } } }
+ENT.CannonGroups = {   -- gunner groups (R = next); group 2 is the one a gunner starts with
+	{ "Right top", { 5, 6, 7, 8 } }, { "Front top", { 1, 2, 3, 4 } }, { "Left top", { 9, 10, 11, 12 } },
+	{ "Right underside", { 17, 18, 19, 20 } }, { "Front underside", { 13, 14, 15, 16 } }, { "Left underside", { 21, 22, 23, 24 } },
+}
 
 local hkTell   -- (set below: one player's message in their language)
 if SERVER then
@@ -295,6 +318,12 @@ if SERVER then
 	end
 
 	function ENT:SpawnFunction(ply, tr)
+		-- AGP: counts against the ship limit like every other ship (it had none)
+		local limit = GetConVar("CAP_ships_max")
+		if (IsValid(ply) and limit and ply:GetCount("CAP_ships") + 1 > limit:GetInt()) then
+			ply:SendLua("GAMEMODE:AddNotify(SGLanguage.GetMessage(\"entity_limit_ships\"), NOTIFY_ERROR, 5); surface.PlaySound(\"buttons/button2.wav\")")
+			return
+		end
 		local e = ents.Create("agp_hatak")
 		local yaw = ply:EyeAngles().y
 		e:SetAngles(Angle(0, yaw + (self.FrontYaw or 180), 0))   -- its front (hangar side) looks where the player looks
@@ -312,6 +341,7 @@ if SERVER then
 		end
 		if (e.CPPISetOwner) then e:CPPISetOwner(ply) end
 		e:BuildInterior(ply)
+		if (IsValid(ply)) then ply:AddCount("CAP_ships", e) end
 		return e
 	end
 
@@ -353,9 +383,9 @@ if SERVER then
 		self:SetNWFloat("AGPHull", 1)
 		self.WireCtl = {}
 		if (self.CreateWireInputs) then
-			self:CreateWireInputs("Fly", "Forward", "Up", "Turn", "Boost", "Jump", "Jump Target [VECTOR]", "Shield", "Cloak")
+			self:CreateWireInputs("Fly", "Forward", "Up", "Turn", "Boost", "Jump", "Jump Target [VECTOR]", "Shield", "Cloak", "Fire", "Target [ENTITY]", "Target Pos [VECTOR]", "Weapon Mode")
 			self:CreateWireOutputs("Flying", "Speed", "Pilot [ENTITY]", "Charging", "Power", "Weapons Power", "Hyperdrive Power", "Engines Power", "Shield", "Shield Strength", "Cloaked", "Hull", "Hull %", "Life Support",
-				"Contacts", "Attackers", "Nearest [ENTITY]", "Nearest Dist", "Nearest Pos [VECTOR]", "Nearest Height", "Nearest Class [STRING]", "Nearest Type [STRING]", "Nearest Name [STRING]", "Contact List [ARRAY]")
+				"Contacts", "Attackers", "Nearest [ENTITY]", "Nearest Dist", "Nearest Pos [VECTOR]", "Nearest Height", "Nearest Class [STRING]", "Nearest Type [STRING]", "Nearest Name [STRING]", "Contact List [ARRAY]", "Weapons Ready", "Weapon Charge")
 		end
 	end
 
@@ -1122,6 +1152,10 @@ if SERVER then
 		if (k == "Jump" and v > 0 and isvector(self.WireCtl["Jump Target"])) then self:Jump(self.WireCtl["Jump Target"]) end
 		if (k == "Shield" and self.SetShield) then self:SetShield(v > 0) end
 		if (k == "Cloak" and self.SetCloak) then self:SetCloak(v > 0) end
+		-- AGP (Ha'tak weapons by Wire, admin setting agp_hatak_wire_weapons): Weapon Mode 0 off / 1 defend / 2 auto; Fire held
+		-- = volleys at Target (only what the radar may aim at, never the crew) or else at Target Pos
+		if (k == "Weapon Mode" and self:WireWeapons()) then self.WeaponMode = math.Clamp(math.floor(v or 0), 0, 2) end
+		if (k == "Fire" and (v or 0) > 0 and self:WireWeapons()) then self:WireFire() end
 	end
 
 	-- the hangar door on the flying hull as well: the twin of the interior's hangar door (they open and close together).
@@ -1799,14 +1833,85 @@ if SERVER then
 		return t
 	end
 
+	-- AGP: agp_hatak_wire_weapons 1 (default): Wire may set the weapon mode and fire (Fire,
+	-- Target, Target Pos). agp_hatak_weapon_charge 1 (default 0 = as before): the cannons have a charge; a
+	-- volley takes WeaponChargeCost of it, it refills in WeaponChargeTime seconds at full weapons power (faster with more,
+	-- slower with less, none without).
+	ENT.WeaponChargeCost = 0.15
+	ENT.WeaponChargeTime = 30
+	function ENT:WireWeapons() return cv("agp_hatak_wire_weapons", 1) == 1 end
+	function ENT:UsesCharge() return cv("agp_hatak_weapon_charge", 0) == 1 end
+	function ENT:WeaponCharge()   -- 0 .. 1, refilled since the last look
+		local now = CurTime()
+		local c = self.WCharge or 1
+		local dt = now - (self.WChargeAt or now)
+		self.WChargeAt = now
+		if (dt > 0 and c < 1) then c = math.min(1, c + dt / self.WeaponChargeTime * math.max(self:SystemPower("weapons"), 0)) end
+		self.WCharge = c
+		return c
+	end
+	-- seconds until the next volley may leave (cooldown, and the charge when the admin wants one)
+	function ENT:WeaponWait()
+		local w = math.max(0, (self.NextVolley or 0) - CurTime())
+		if (self:UsesCharge()) then
+			local c, wp = self:WeaponCharge(), self:SystemPower("weapons")
+			if (c < self.WeaponChargeCost) then
+				w = math.max(w, wp > 0 and (self.WeaponChargeCost - c) * self.WeaponChargeTime / wp or 999)
+			end
+		end
+		return w
+	end
+	function ENT:WireFiring()
+		return self:WireWeapons() and self.WireCtl ~= nil and (self.WireCtl.Fire or 0) > 0
+	end
+	-- Wire Fire: the Target entity when the radar may aim at it (never the crew, unless friendly fire is allowed), else
+	-- Target Pos when it is set and in range
+	function ENT:WireFire(scan)
+		local W = self.WireCtl or {}
+		local e = W.Target
+		if (IsValid(e) and e ~= self) then
+			for _, c in ipairs(scan or self:WeaponTargets()) do
+				if (c.ent == e) then return self:FireVolley(e) end
+			end
+			return 0
+		end
+		local p = W["Target Pos"]
+		if (isvector(p) and p ~= vector_origin and p:Distance(self:GetPos()) <= self:WeaponRange()) then return self:FireAt(p) end
+		return 0
+	end
+	function ENT:WeaponWireOut()
+		if (not self.SetWire) then return end
+		local wait = self:WeaponWait()
+		self:SetWire("Weapons Ready", (wait <= 0 and self:SystemPower("weapons") > 0 and not self.Jumping) and 1 or 0)
+		self:SetWire("Weapon Charge", self:UsesCharge() and math.Round(self:WeaponCharge() * 100) or 100)
+	end
+
 	-- fire the given cannons (default: all) at a point; each cannon needs a free line (never through the own hull)
+	-- AGP: the points of 'list' (default: all) that look toward 'aim', best facing first, at most 'max' (a target
+	-- below draws fire from the underside, one above from the top; a volley stays 7 bolts, a gunner's 2)
+	function ENT:FacingCannons(aim, list, max)
+		local t = {}
+		for _, i in ipairs(list or table.GetKeys(self.Cannons)) do
+			local c = self.Cannons[i]
+			if (c) then
+				local from = self:LocalToWorld(c.pos)
+				local d = self:LocalToWorldAngles(c.out:Angle()):Forward():Dot((aim - from):GetNormalized())
+				if (d > 0.15) then t[#t + 1] = { i, d } end
+			end
+		end
+		table.sort(t, function(a, b) return a[2] > b[2] end)
+		local r = {}
+		for k = 1, math.min(max, #t) do r[k] = t[k][1] end
+		return r
+	end
 	function ENT:FireAt(aim, target, list)
 		if ((self.NextVolley or 0) > CurTime() or self.Jumping) then return 0 end
 		local wp = self:SystemPower("weapons")   -- engine room: no power, no shots; less power, slower recharge
 		if (wp <= 0) then self.LastVolley = 0 return 0 end
+		if (self:UsesCharge() and self:WeaponCharge() < self.WeaponChargeCost) then self.LastVolley = 0 return 0 end
 		if (self.Cloaked) then self:SetCloak(false) end   -- a cloaked ship shows itself to fire
 		local n = 0
-		for _, i in ipairs(list or { 1, 2, 3, 4, 5, 6, 7 }) do
+		for _, i in ipairs(self:FacingCannons(aim, list, list and 2 or 7)) do
 			local c = self.Cannons[i]
 			local from = self:LocalToWorld(c.pos)
 			local tr = util.TraceLine({ start = from, endpos = aim, filter = function(e) return e ~= self end, mask = MASK_SHOT })
@@ -1833,6 +1938,7 @@ if SERVER then
 		if (n > 0) then
 			self:EmitSound("weapons/hatak_fire.mp3", 140, math.random(88, 102))
 			self.NextVolley = CurTime() + self.WeaponCooldown / math.max(wp, 0.25)
+			if (self:UsesCharge()) then self.WCharge = math.max(0, self:WeaponCharge() - self.WeaponChargeCost) end
 		end
 		self.LastVolley = n
 		return n
@@ -1876,7 +1982,7 @@ if SERVER then
 		net.WriteBool(self.WeaponHold and true or false)
 		net.WriteUInt(IsValid(self.WeaponTarget) and self.WeaponTarget:EntIndex() or 0, 16)
 		net.WriteBool(self.ComputerOK ~= nil and not self:ComputerOK("sensors"))   -- blind: too few sensor crystals
-		net.WriteFloat(math.max(0, (self.NextVolley or 0) - CurTime()))
+		net.WriteFloat(self:WeaponWait())   -- (cooldown, or the charge still missing)
 		net.WriteFloat(self:WeaponRange())
 		net.WriteUInt(n, 8)
 		local npcs = list.GetForEdit("NPC")   -- list.Get copies the whole list: once per send at most, never per target
@@ -1933,9 +2039,12 @@ if SERVER then
 		timer.Create(id, 0.5, 0, function()
 			if (not IsValid(self)) then timer.Remove(id) return end
 			local pilot, wired = self:Pilot(), self:RadarWired()
-			local t = ((self.WeaponMode or 0) ~= 0 or IsValid(pilot) or IsValid(self.Gunner) or wired) and self:RadarContacts() or nil   -- one scan for all
+			local wfire = self:WireFiring()
+			local t = ((self.WeaponMode or 0) ~= 0 or IsValid(pilot) or IsValid(self.Gunner) or wired or wfire) and self:RadarContacts() or nil   -- one scan for all
 			local aim = t and self:WeaponTargets(t)
+			if (wfire) then self:WireFire(aim) end
 			self:WeaponsThink(aim)
+			self:WeaponWireOut()
 			if (IsValid(pilot)) then self:SendWeapons(pilot, 1, t) end
 			if (IsValid(self.Gunner)) then self:SendWeapons(self.Gunner, 1, t) end
 			if (wired) then self:RadarWire(aim) end
@@ -4002,7 +4111,7 @@ if CLIENT then
 				surface.DrawPoly({ { x = x + cx2 * 12, y = y + cy2 * 12 }, { x = x + cx2 * 22 + px * 5, y = y + cy2 * 22 + py * 5 }, { x = x + cx2 * 22 - px * 5, y = y + cy2 * 22 - py * 5 } })
 			end
 			draw.RoundedBox(2, x - 2, y - 2, 4, 4, Color(255, 230, 160))
-			local names = { AGP.L("agp_hk_g_top", "TOP"), AGP.L("agp_hk_g_front", "FRONT"), AGP.L("agp_hk_g_sides", "SIDES"), AGP.L("agp_hk_g_rear", "REAR"), AGP.L("agp_hk_g_bottom", "BOTTOM") }
+			local names = { AGP.L("agp_hk_g_c1", "RIGHT TOP"), AGP.L("agp_hk_g_c2", "FRONT TOP"), AGP.L("agp_hk_g_c3", "LEFT TOP"), AGP.L("agp_hk_g_c4", "RIGHT UNDERSIDE"), AGP.L("agp_hk_g_c5", "FRONT UNDERSIDE"), AGP.L("agp_hk_g_c6", "LEFT UNDERSIDE") }
 			local g = LocalPlayer():GetNWInt("AGPGunGroup", 2)
 			plate(x - 190, ScrH() - 120, 380, 64, 12, Color(10, 8, 4, 210), GOLD)
 			draw.SimpleText(AGP.L("agp_hk_cannons", "CANNONS: %s", names[g] or "?"), "AGPHatakTitle", x, ScrH() - 106, GOLD, TEXT_ALIGN_CENTER)
@@ -4419,6 +4528,34 @@ if CLIENT then
 	-- the master menu: SHIP (status, helm, hyperspace, weapons, engineering), DOORS (every door), SYSTEMS (shields,
 	-- cloak, alarm, lockdown, addresses, log, self-destruct). Opened at the command console or from the throne.
 	local CMD = {}
+	-- the doors' names in the player's language (the ship knows them by their English names)
+	local HK_DOOR_KEYS = {
+		["Goa'uld quarters"] = "agp_hk_dn_goauld_quarters",
+		["Jaffa barracks"] = "agp_hk_dn_jaffa_barracks",
+		["armoury"] = "agp_hk_dn_armoury",
+		["cargo hold"] = "agp_hk_dn_cargo",
+		["computer core"] = "agp_hk_dn_core",
+		["engine room"] = "agp_hk_dn_engine",
+		["gate deck corridor"] = "agp_hk_dn_gate_corridor",
+		["glider bay"] = "agp_hk_dn_glider_bay",
+		["hangar back door"] = "agp_hk_dn_hangar_back",
+		["hangar deck corridor"] = "agp_hk_dn_hangar_corridor",
+		["hangar"] = "agp_hk_dn_hangar",
+		["holding cells"] = "agp_hk_dn_cells",
+		["kel'no'reem room"] = "agp_hk_dn_kelnoreem",
+		["ring room A"] = "agp_hk_dn_ring_a",
+		["ring room B (peltak)"] = "agp_hk_dn_ring_b",
+		["ring room C (gate room)"] = "agp_hk_dn_ring_c",
+		["ring room D (command deck)"] = "agp_hk_dn_ring_d",
+		["ring room E (engineering)"] = "agp_hk_dn_ring_e",
+		["shield room"] = "agp_hk_dn_shield",
+		["glider slot left"] = "agp_hk_dn_slot_left",
+		["glider slot right"] = "agp_hk_dn_slot_right",
+	}
+	local function hkDoorName(n)
+		local k = HK_DOOR_KEYS[n]
+		return k and AGP.L(k, (n:gsub("^%l", string.upper))) or (n:gsub("^%l", string.upper))
+	end
 	local function cmdSend(kind, arg) net.Start("AGP_HatakCommandOpen"); net.WriteEntity(CMD.ship); net.WriteString(kind); net.WriteString(arg or ""); net.SendToServer() end
 	-- buttons in two columns when every label fits half the width, else one under the other; returns the y under them
 	local function buttonGrid(parent, items, y, wd)
@@ -4484,8 +4621,12 @@ if CLIENT then
 			elseif (page == "doors") then
 				local y = buttonGrid(cvs, { { AGP.L("agp_hk_doors_open", "ALL DOORS OPEN"), function() cmdSend("doors_open") end }, { AGP.L("agp_hk_doors_closed", "ALL DOORS CLOSED"), function() cmdSend("doors_close") end } }, 0, wd) + 10
 				local bw = 110
-				for _, d in ipairs(s2.doors) do
-					local name = (d.name:gsub("^%l", string.upper))
+				-- each door under its name in the player's language, in that language's order
+				local shown = {}
+				for _, d in ipairs(s2.doors) do shown[#shown + 1] = { d = d, n = hkDoorName(d.name) } end
+				table.sort(shown, function(a, b) return a.n:lower() < b.n:lower() end)
+				for _, sd in ipairs(shown) do
+					local d, name = sd.d, sd.n
 					local stT = d.locked and AGP.L("agp_hk_locked", "LOCKED") or (d.open and AGP.L("agp_hk_d_open", "open") or AGP.L("agp_hk_d_closed", "closed"))
 					local stC = d.locked and Color(235, 90, 60) or (d.open and Color(140, 230, 140) or GOLD2)
 					-- one line when the name, the state and both buttons fit; else the buttons go under the name
@@ -4658,7 +4799,7 @@ if CLIENT then
 	hook.Add("CalcView", "AGP.HatakGunner", function(ply, pos, ang, fov)
 		local s = gunShip()
 		if (not s or ply ~= LocalPlayer()) then return end
-		local g = math.Clamp(ply:GetNWInt("AGPGunGroup", 2), 1, #s.Cannons)
+		local g = math.Clamp(ply:GetNWInt("AGPGunGroup", 2), 1, #s.CannonGroups)
 		local groups = s.CannonGroups
 		local c = s.Cannons[groups[g][2][1]]
 		W.gunAim = ang:Forward()   -- what the crosshair points at, sent with every shot

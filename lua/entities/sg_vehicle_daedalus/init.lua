@@ -363,8 +363,8 @@ function ENT:Think(ply)
             self.Driver:SetPos(self.Entity:GetPos())
         end
 
-        -- AGP: rail guns (FIRE) and Asgard beam (FIRE2) in every mode, aimed at the crosshair (self.Target, set above).
-        -- They fired only in the two gun views, and aimed at AimVector*10^14 (a point from the map centre).
+        -- AGP: rail guns (FIRE) and Asgard beam (FIRE2) in every mode, aimed at the crosshair (self.Target, set
+        -- above). They fired only in the two gun views, and aimed at AimVector*10^14 (a point from the map centre).
         if self.Driver:KeyDown(self.Vehicle, "FIRE2") and CurTime() >= (self.AGPNextBeam or 0) then
             self.AGPNextBeam = CurTime() + 3 -- AGP balance: one Asgard beam per 3 s, like the O'Neill (was one per 0.1 s)
             self:FireAsgard(self.Target)

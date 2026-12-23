@@ -668,7 +668,7 @@ sg_err_14 = [[Tu Wiremod está desactualizado; actualízalo a la última versió
 
 // ===== de stargate_settings.lua =====
 // Menú Stargate
-stargate_menu_t1 = Convars de Stargate
+stargate_menu_t1 = Ajustes de Stargate
 stargate_menu_t2 = Límites de Ascension Gates
 stargate_menu_t3 = Convars varias
 stargate_menu_t4 = Editor de configuración
@@ -680,7 +680,7 @@ stargate_menu_23 = Sistema Stargate:
 stargate_menu_24 = La recarga se hará en unos 5 segundos.
 stargate_menu_25 = ¡El soporte de energía no está disponible!\nTienes que instalar el addon SpaceBuild o Environments.
 stargate_menu_25b = El soporte de energía se ha activado correctamente.\n¡Casi todas las entidades de Ascension Gates necesitan energía!
-stargate_menu_info = Las convars de Stargate se guardan automáticamente en cada cambio de mapa o al apagar el servidor.\n¡Si el servidor se cuelga antes, las convars no se guardarán!\nAscension Gates
+stargate_menu_info = Estos ajustes se guardan al cambiar de mapa o al apagar el servidor. Si el servidor se cuelga antes, se pierden.
 stargate_menu_26 = Función de bloqueo de direcciones:
 stargate_menu_27 = Función de bloqueo de direcciones en el menú.
 stargate_menu_27a = Para todas las puertas (por defecto)

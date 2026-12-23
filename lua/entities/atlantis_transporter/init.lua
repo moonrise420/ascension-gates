@@ -67,8 +67,8 @@ function ENT:Initialize()
 	self.TLocal = false;
 	self.TGroup = "ATL";
 	-- AGP (the dial menu should list spawned transporters by itself, like the Stargate dial menu): a transporter
-	-- without a name never showed in any list and could not be called. A new one gets the first free name "Transporter
-	-- 1", "Transporter 2"... once spawning is over (map spawner and dupes set their own name first).
+	-- without a name never showed in any list and could not be called. A new one gets the first free name
+	-- "Transporter 1", "Transporter 2"... once spawning is over (map spawner and dupes set their own name first).
 	timer.Simple(0, function() if (IsValid(self) and (self.TName or "") == "") then self:SetAtlName(self:AGPFreeName()) end end)
 
 	self.Disallowed = {};
@@ -349,8 +349,8 @@ function ENT:TriggerInput(k,v)
 	elseif k == "Destination" then
 		self.Destination = v;
 	elseif k == "Group" then
-		-- AGP: the input was declared but never handled; sets the group the way the edit menu does (an empty name leaves
-		-- the name as it is)
+		-- AGP: the input was declared but never handled; sets the group the way the edit menu does (an empty name
+		-- leaves the name as it is)
 		self:SetAtlNameGrp("",v,nil,true);
 	elseif k == "Toggle Doors" and v>0 then
 		self:ToggleDoors();
@@ -562,8 +562,8 @@ function ENT:DoTeleport(target)
 	if (IsValid(self.Target)) then
 		self.Target.Fail = true;
 		-- AGP (rcbeam): FindInBox gives everything whose box touches the booth's - on a ship that is the ship itself (a
-		-- SpaceGrid hall's keel, its hull with it, went down to the target booth). Only what stands in the booth, and nothing the
-		-- booth is built onto.
+		-- SpaceGrid hall's keel, its hull with it, went down to the target booth). Only what stands in the booth, and nothing
+		-- the booth is built onto.
 		local own = constraint.GetAllConstrainedEntities(self) or {}
 		local function inBooth(v)
 			if (own[v]) then return false end
@@ -593,10 +593,10 @@ function ENT:DoTeleport(target)
 						end
 					);
 					-- fix by AlexALX
-					-- AGP (test: arrived "a little in the floor" and could not move): the same spot in the target booth, but
-					-- standing on its floor (found from above) with the player's whole hull free; a few units around only
-					-- when that spot is taken. Was: the same height as at the start + 4, so a player a bit lower (noclip,
-					-- a slope) ended up inside the floor.
+					-- AGP (test: arrived "a little in the floor" and could not move): the same spot in the target booth,
+					-- but standing on its floor (found from above) with the player's whole hull free; a few units around
+					-- only when that spot is taken. Was: the same height as at the start + 4, so a player a bit lower
+					-- (noclip, a slope) ended up inside the floor.
 					local dest = pos + Vector(0, 0, 4)
 					if (v:IsPlayer()) then
 						local mins, maxs = v:GetHull()

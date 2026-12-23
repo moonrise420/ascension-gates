@@ -161,4 +161,4 @@ stargate_settings_05 = Si tu veux traduire Ascension Gates dans ta langue :
 stargate_settings_06 = Entre le code de ta langue :
 stargate_settings_07 = Les changements s'appliquent après le redémarrage de la map ou de Garry's Mod.
 stargate_settings_08 = Traduit et retraduit par Juge Gabranth\n\nTraduction française par Juge Gabranth, Relic, Xenon, glomzubuk, Jcfag2, Graywolf & rorog2
-stargate_settings_09 = Bibliothèque multilingue créée par AlexALX.
+stargate_settings_09 = Bibliothèque multilingue par AlexALX.

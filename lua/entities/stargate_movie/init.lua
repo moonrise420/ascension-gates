@@ -297,7 +297,7 @@ function ENT:ChangeSystemType(groupsystem,reload)
 end
 
 function ENT:GateWireInputs(groupsystem)
-	self:CreateWireInputs("Dial Address","Dial String [STRING]","Dial Mode","Start String Dial","Close","Disable Autoclose","Transmit [STRING]","Chevron Light","Classic Mode","Rotate Ring","Ring Speed Mode","Chevron Encode","Chevrons Lock","Encode Symbol [STRING]","Lock Symbol [STRING]","Activate chevron numbers [STRING]","SGC Type","Set Point of Origin","Disable Menu","Event Horizon Type [STRING]","Event Horizon Color [VECTOR]","TargetGate [ENTITY]","Switch Gate","Pause Routing","Resume Routing");
+	self:CreateWireInputs("Dial Address","Dial String [STRING]","Dial Mode","Start String Dial","Close","Disable Autoclose","Transmit [STRING]","Chevron Light","Classic Mode","Rotate Ring","Ring Speed Mode","Chevron Encode","Chevrons Lock","Encode Symbol [STRING]","Lock Symbol [STRING]","Activate chevron numbers [STRING]","SGC Type","Set Point of Origin","Film Symbols","Disable Menu","Event Horizon Type [STRING]","Event Horizon Color [VECTOR]","TargetGate [ENTITY]","Switch Gate","Pause Routing","Resume Routing");
 end
 
 function ENT:GateWireOutputs(groupsystem)
@@ -860,6 +860,15 @@ function ENT:TriggerInput(k,v,mobile,mdhd)
 		end
 		if (not self.Active and (not self.NewActive or self.WireManualDial)) then
 			self:ApplyClassic()
+		end
+	elseif(k == "Film Symbols") then -- AGP: the film's symbols on the ring (Giza, or Abydos when the point of origin is Abydos)
+		self.FilmGlyphs = (v >= 1);
+		self.Entity:SetNWBool("AGP_FilmGlyphs",self.FilmGlyphs);
+		local poo = self.Entity:GetNWInt("AGP_PoO",0);
+		if (self.FilmGlyphs and poo >= 3 and poo <= 5) then
+			self:TriggerInput("Set Point of Origin",1); -- the film ring has no Antarctic / P7J-989 / Phoenix symbol
+		elseif (self.AGPApplyPoO) then
+			self:AGPApplyPoO();
 		end
 	elseif(k == "Encode Symbol" and not self.Active and (not self.NewActive or self.WireManualDial) and not self.WireBlock) then
 		if (v != "" and v:len()==1 and not self.Ring.WireMoving) then

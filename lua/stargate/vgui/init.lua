@@ -162,6 +162,14 @@ function PANEL:PerformLayout()
     local w, h = self:GetSize()
     self.Label:SetPos(2, 0)
     self.Label:SetSize(w * 0.6 - 4, h)
+    -- AGP: an action name longer than its column gets the smaller font (it ran under the key)
+    if (not AGP_SMALL_FONT) then AGP_SMALL_FONT = true; surface.CreateFont("AGPSmall", { extended = true, font = "Tahoma", size = 11, weight = 500 }) end
+    if (w > 0 and self.Label.GetText) then
+        self.Label.AGPFont = self.Label.AGPFont or self.Label:GetFont()
+        surface.SetFont(self.Label.AGPFont or "DermaDefault")
+        local tw = surface.GetTextSize(self.Label:GetText() or "")
+        self.Label:SetFont(tw > w * 0.6 - 6 and "AGPSmall" or self.Label.AGPFont)
+    end
     self.Key:SetPos(w * 0.6 + 2, 0)
     self.Key:SetSize(w * 0.4 - 4, h)
 end

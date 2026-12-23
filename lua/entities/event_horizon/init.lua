@@ -114,6 +114,8 @@ BUFFER.ClipIgnore = {
 	"ramp",
 	"kino_ball",
 	"models/madman07/stargate/ring_sg1.mdl",
+	"models/agp/gates/agp_ring_sg1_poo.mdl",
+	"models/agp/gates/agp_ring_movie.mdl",
 	"energy_pulse",
 	"energy_pulse_stun",
 	"rpg_missile",
@@ -566,6 +568,9 @@ function ENT:AGPReached(v,pos,radius,target)
 	if (IsValid(target)) then
 		if (v == target or v == target.SGHull) then return true end
 		for _,c in pairs(constraint.GetAllConstrainedEntities(target) or {}) do if (c == v) then return true end end
+		-- AGP (bug hunt, suite hunt1216g seat_big): a shutting horizon cuts a build held at the ring; a player or NPC sitting on
+		-- it in front of the plane died with it (his box met the small cut sphere). Only who really reaches into it.
+		if ((v:IsPlayer() or v:IsNPC()) and self.AGPInPlane) then return self:AGPInPlane(v) end
 	end
 	return StarGate.ShapeNear(v,pos,radius);
 end
@@ -1764,6 +1769,12 @@ function BUFFER:Touch(EventHorizon,e)
 		end
 	end
 
+	-- AGP (bug hunt, suite hunt1216g lag: 300 welded plates at a horizon sent ~20000 of these a second and the game fell
+	-- to 2 fps): the clip plane is sent again only when it changed (side, horizon, the gate moved or turned), else at
+	-- most once a second
+	local last, gp, gf = e.AGPClipSent, EventHorizon:GetPos(), EventHorizon:GetForward()
+	if (last and last.dir == e.dir and last.eh == EventHorizon and last.pos:DistToSqr(gp) < 0.01 and last.fwd:Dot(gf) > 0.99999 and CurTime() - last.t < 1) then return end
+	e.AGPClipSent = { dir = e.dir, eh = EventHorizon, pos = gp, fwd = gf, t = CurTime() }
 	umsg.Start("StarGate.EventHorizon.ClipStart")
 		umsg.Short(e.dir)
 		umsg.Entity(e)
@@ -1785,6 +1796,7 @@ function ENT:CleanBufferVars(e)
 		e.EventHorizonNoCollide:Remove();
 	end
 
+	e.AGPClipSent = nil
 	umsg.Start("StarGate.EventHorizon.ClipStop");
 		umsg.Entity(e);
 	umsg.End()
@@ -1872,6 +1884,7 @@ function BUFFER:EndTouch(EventHorizon,e,ignore,tdir)
 
 	e.___dir = nil;
 
+	e.AGPClipSent = nil
 	umsg.Start("StarGate.EventHorizon.ClipStop");
 		umsg.Entity(e);
 	umsg.End();

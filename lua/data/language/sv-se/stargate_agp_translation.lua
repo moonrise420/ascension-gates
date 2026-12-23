@@ -688,7 +688,7 @@ entity_limit_stat_rail = Gränsen för stationära rälsvapen är nådd!
 
 // ===== från stargate_settings.lua =====
 // Inställningsmenyn
-stargate_menu_t1 = Stjärnportens convars
+stargate_menu_t1 = Stjärnportsinställningar
 stargate_menu_t2 = Ascension Gates-gränser
 stargate_menu_t3 = Övriga convars
 stargate_menu_t4 = Konfigurationsredigerare
@@ -707,11 +707,11 @@ stargate_menu_08 = Förstörbara server-DHD:er
 stargate_menu_09 = Förstörda DHD:er ger energi
 stargate_menu_10 = Tillåt stängning av inkommande
 stargate_menu_11 = Tillåt 8-9-chevronsuppringning med:
-stargate_menu_12 = Stjärnportens convars
+stargate_menu_12 = Stjärnportar
 stargate_menu_13 = Stargate Universe
 stargate_menu_14 = Sökräckvidd
 stargate_menu_15 = 0 - obegränsat
-stargate_menu_16 = DHD-convars
+stargate_menu_16 = DHD:er
 stargate_menu_17 = Visa inkommande adress:
 stargate_menu_18 = På DHD:er eller med wire.
 stargate_menu_18a = Visa alltid (standard)
@@ -725,7 +725,7 @@ stargate_menu_23 = Stjärnportssystem:
 stargate_menu_24 = Omladdningen sker om ungefär 5 sekunder.
 stargate_menu_25 = Energistöd är inte tillgängligt!\nDu måste installera SpaceBuild eller addonet Environments.
 stargate_menu_25b = Energistödet är aktiverat.\nEnergi krävs för nästan alla entiteter i Ascension Gates!
-stargate_menu_info = Stjärnportens convars sparas automatiskt vid varje kartbyte eller när servern stängs av.\nOm servern kraschar innan dess sparas inte convars!\nAscension Gates
+stargate_menu_info = De här inställningarna sparas när kartan byts eller servern stängs av. Kraschar servern innan dess går de förlorade.
 stargate_menu_26 = Funktionen blockera adress:
 stargate_menu_27 = Funktionen blockera adress i menyn.
 stargate_menu_27a = För alla portar (standard)

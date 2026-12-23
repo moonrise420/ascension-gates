@@ -99,6 +99,57 @@ properties.Add( "Stargate.MChevL.Off",
 
 });
 
+-- AGP: the film's symbols on the ring (Giza; Abydos when the point of origin is Abydos), a player's wish
+properties.Add( "Stargate.AGPFilm.On",
+{
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_agp_film"),
+	Order		=	-143,
+	MenuIcon	=	"icon16/plugin_disabled.png",
+
+	Filter		=	function( self, ent, ply )
+						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || ent.IsStargateMovieType ~= true || ent:GetNWBool("GateSpawnerProtected",false) || ent:GetNWBool("AGP_FilmGlyphs",false)) then return false end
+						if ( !gamemode.Call( "CanProperty", ply, "stargatemodify", ent ) ) then return false end
+						return true
+					end,
+
+	Action		=	function( self, ent )
+						self:MsgStart()
+							net.WriteEntity( ent )
+						self:MsgEnd()
+					end,
+
+	Receive		=	function( self, length, player )
+						local ent = net.ReadEntity()
+						if ( !self:Filter( ent, player ) ) then return false end
+						ent:TriggerInput("Film Symbols",1);
+					end
+});
+
+properties.Add( "Stargate.AGPFilm.Off",
+{
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_agp_filmd"),
+	Order		=	-143,
+	MenuIcon	=	"icon16/plugin.png",
+
+	Filter		=	function( self, ent, ply )
+						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || ent.IsStargateMovieType ~= true || ent:GetNWBool("GateSpawnerProtected",false) || !ent:GetNWBool("AGP_FilmGlyphs",false)) then return false end
+						if ( !gamemode.Call( "CanProperty", ply, "stargatemodify", ent ) ) then return false end
+						return true
+					end,
+
+	Action		=	function( self, ent )
+						self:MsgStart()
+							net.WriteEntity( ent )
+						self:MsgEnd()
+					end,
+
+	Receive		=	function( self, length, player )
+						local ent = net.ReadEntity()
+						if ( !self:Filter( ent, player ) ) then return false end
+						ent:TriggerInput("Film Symbols",0);
+					end
+});
+
 properties.Add( "Stargate.MCl.On",
 {
 	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_15"),

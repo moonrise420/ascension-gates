@@ -287,7 +287,7 @@ function EFFECT:Render(draw_anyway)
 		self.Entity.AutomaticFrameAdvance = true;
 		self.Entity:SetColor(Color(self.Color.r,self.Color.g,self.Color.b,alpha));
 		if(not self.Draw) then return end;
-		--################### Refract is always limited to time. But not the "always-drawing" above for the owner
+		--################### Refract is always limited to time. But not the "always-drawing" above
 		if(not self.UseShader or not self.Material) then return end;
 		self.Material:SetFloat("$refractamount",refract);
 		render.UpdateScreenEffectTexture();

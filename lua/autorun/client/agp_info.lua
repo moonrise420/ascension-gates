@@ -65,50 +65,61 @@ local function open()
 	text(L("agp_info_licence", ""), nil, Color(170, 180, 190), 8)
 	text(L("agp_info_mgm", ""), nil, Color(170, 180, 190), 2)
 
+	-- AGP: two rows. All buttons in one row with the check box did not fit the window (Help and Settings were pushed out
+	-- of it on the left, the check box sat under the update button): the check box and "Let's go!" on top, the other
+	-- buttons below, sharing the full width.
+	local links = vgui.Create("DPanel", frame)
+	links:Dock(BOTTOM)
+	links:SetTall(30)
+	links:DockMargin(10, 2, 10, 8)
+	links.Paint = nil
 	local bottom = vgui.Create("DPanel", frame)
 	bottom:Dock(BOTTOM)
-	bottom:SetTall(34)
-	bottom:DockMargin(10, 4, 10, 6)
+	bottom:SetTall(30)
+	bottom:DockMargin(10, 4, 10, 0)
 	bottom.Paint = nil
+	local go = vgui.Create("DButton", bottom)
+	go:Dock(RIGHT)
+	go:SetWide(150)
+	go:SetText(L("agp_info_btn_close", "Let's go!"))
+	go.DoClick = function() frame:Close() end
 	local dont = vgui.Create("DCheckBoxLabel", bottom)
-	dont:Dock(LEFT)
-	dont:SetWide(300)
+	dont:Dock(FILL)
+	dont:DockMargin(0, 7, 10, 0)
 	dont:SetText(L("agp_info_dontshow", "Do not show this at start again"))
 	dont:SetValue(cvSeen:GetString() == INFO_VERSION and 1 or 0)
 	dont.OnChange = function(_, v) RunConsoleCommand("agp_info_seen", v and INFO_VERSION or "") end
-	local go = vgui.Create("DButton", bottom)
-	go:Dock(RIGHT)
-	go:SetWide(130)
-	go:SetText(L("agp_info_btn_close", "Let's go!"))
-	go.DoClick = function() frame:Close() end
+	local btns = {}
+	local function button(text, fn)
+		local b = vgui.Create("DButton", links)
+		b:SetText(text)
+		b.DoClick = fn
+		btns[#btns + 1] = b
+	end
+	button(L("agp_wiki_menu", "Help (Wiki)"), function() frame:Close(); RunConsoleCommand("agp_wiki") end)   -- the in-game help (agp_wiki.lua)
+	local lp = LocalPlayer()
+	if (not IsValid(lp) or lp:IsAdmin() or game.SinglePlayer()) then   -- the admin window; others only got "You are not an admin!"
+		button(L("agp_info_btn_server", "Server settings"), function() frame:Close(); RunConsoleCommand("stargate_settings") end)
+	end
 	for _, l in ipairs(AGP and AGP.LinkList and AGP.LinkList() or {}) do
-		local b = vgui.Create("DButton", bottom)
-		b:Dock(RIGHT)
-		b:DockMargin(0, 0, 8, 0)
-		b:SetWide(150)
-		b:SetText(l[1]:gsub("^Ascension Gates %(", ""):gsub("%)$", ""))
-		b.DoClick = function() gui.OpenURL(l[2]) end
+		local url = l[2]
+		button((l[1]:gsub("^Ascension Gates %(", ""):gsub("%)$", "")), function() gui.OpenURL(url) end)
 	end
 	if AGP.UpdateCheckWanted and AGP.UpdateCheckWanted() then   -- manual (GitHub) installs; the Workshop updates by itself
-		local upd = vgui.Create("DButton", bottom)
-		upd:Dock(RIGHT)
-		upd:DockMargin(0, 0, 8, 0)
-		upd:SetWide(150)
-		upd:SetText(L("agp_upd_button", "Check for updates"))
-		upd.DoClick = function() AGP.CheckForUpdate() end
+		button(L("agp_upd_button", "Check for updates"), function() AGP.CheckForUpdate() end)
 	end
-	local set = vgui.Create("DButton", bottom)
-	set:Dock(RIGHT)
-	set:DockMargin(0, 0, 8, 0)
-	set:SetWide(130)
-	set:SetText(L("agp_info_btn_settings", "Settings"))
-	set.DoClick = function() frame:Close(); RunConsoleCommand("stargate_settings") end
-	local help = vgui.Create("DButton", bottom)   -- the in-game help (agp_wiki.lua)
-	help:Dock(RIGHT)
-	help:DockMargin(0, 0, 8, 0)
-	help:SetWide(130)
-	help:SetText(L("agp_wiki_menu", "Help (Wiki)"))
-	help.DoClick = function() frame:Close(); RunConsoleCommand("agp_wiki") end
+	links.PerformLayout = function(self, w, h)
+		local n = #btns
+		local bw = math.floor((w - 8 * (n - 1)) / n)
+		for i, b in ipairs(btns) do
+			b:SetPos((i - 1) * (bw + 8), 0); b:SetSize(bw, h)
+			b.AGPFont = b.AGPFont or b:GetFont() or "DermaDefault"
+			surface.SetFont(b.AGPFont)
+			local long = surface.GetTextSize(b:GetText() or "") > bw - 10
+			b:SetWrap(long); b:SetContentAlignment(5)
+			b:SetFont(long and "AGPSmall" or b.AGPFont)   -- two short lines instead of "Check for upd..."
+		end
+	end
 end
 
 concommand.Add("agp_info", open)
@@ -134,7 +145,8 @@ local function buildAbout(panel)
 	panel:Help(L("agp_info_intro", ""))
 	panel:Button(L("agp_about", "About Ascension Gates"), "agp_info")
 	panel:Button(L("agp_wiki_menu", "Help (Wiki)"), "agp_wiki")
-	panel:Button(L("agp_info_btn_settings", "Settings"), "stargate_settings")
+	local sb = panel:Button(L("agp_info_btn_server", "Server settings"), "stargate_settings")
+	if (AGP_AdminOnly) then AGP_AdminOnly(sb) else local lp = LocalPlayer(); sb:SetVisible(not IsValid(lp) or lp:IsAdmin()) end
 	if AGP.UpdateCheckWanted and AGP.UpdateCheckWanted() then
 		panel:Button(L("agp_upd_button", "Check for updates")).DoClick = function() AGP.CheckForUpdate() end
 	end

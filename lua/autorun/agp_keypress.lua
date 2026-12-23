@@ -1,9 +1,9 @@
 --[[
-	Ascension Gates: one press = one action. Many ship keys
-	were read as "held" every tick and called a toggle: holding the key a moment flipped the state back and forth (view,
-	cloak, lights, shield ...), or restarted a door animation every tick so nothing seemed to happen. AGP.KeyPress(ent,
-	ply, layout, key) is true only in the tick the key goes down (StarGate keyboard keys). AGP.KeyPressIN(ent,
-	ply, inKey) does the same for the normal player keys (IN_USE, IN_ATTACK2 ...).
+	Ascension Gates: one press = one action. Many ship
+	keys were read as "held" every tick and called a toggle: holding the key a moment flipped the state back and forth
+	(view, cloak, lights, shield ...), or restarted a door animation every tick so nothing seemed to happen.
+	AGP.KeyPress(ent, ply, layout, key) is true only in the tick the key goes down (StarGate keyboard keys).
+	AGP.KeyPressIN(ent, ply, inKey) does the same for the normal player keys (IN_USE, IN_ATTACK2 ...).
 ]]
 if SERVER then AddCSLuaFile() end
 AGP = AGP or {}
@@ -41,8 +41,8 @@ function AGP.KeyPressIN(ent, ply, inKey)
 end
 
 -- free look (hold ALT to look around without steering). The ships steer toward where the pilot looks; while ALT (+walk)
--- is held they keep the direction they had when it was pressed, and the camera (which follows the mouse) is free. On
--- release the view turns back to that direction, so the ship flies on without a jerk.
+-- is held they keep the direction they had when it was pressed, and the camera (which follows the mouse) is free.
+-- On release the view turns back to that direction, so the ship flies on without a jerk.
 function AGP.SteerAim(ship, ply)
 	if (not IsValid(ply)) then return ship:GetForward() end
 	if (ply:KeyDown(IN_WALK)) then

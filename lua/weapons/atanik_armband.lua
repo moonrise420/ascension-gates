@@ -63,8 +63,8 @@ function SWEP:Initialize()
 end
 
 -- AGP (the night's weapon sweep: "a punch into the air is silent, a hit sounds like a fall-pain grunt and leaves a
--- bullet hole"): a fist - a short trace with blunt damage (CAP fired a bullet), the whoosh of the swing always, a
--- real impact sound on a hit (HL2's own recordings).
+-- bullet hole"): a fist - a short trace with blunt damage (CAP fired a bullet), the whoosh of the swing always,
+-- a real impact sound on a hit (HL2's own recordings).
 function SWEP:Punch(damage, delay, seq, force)
     if (CurTime() < self.NextHit) then return end
     self.NextHit = CurTime() + delay
