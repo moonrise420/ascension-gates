@@ -43,7 +43,7 @@ function StarGate.LifeSupportAndWire(ENT)
     ENT.PreEntityCopy = StarGate.WireRD.PreEntityCopy
     ENT.PostEntityPaste = StarGate.WireRD.PostEntityPaste
 
-    if (Environments) then
+    if (Environments and StarGate and StarGate.SpacebuildRD) then
         ENT.Link = function(self, ent, delay)
             if self.node and IsValid(self.node) then
                 self:Unlink()

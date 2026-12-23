@@ -15,7 +15,7 @@ ENT.WireDebugName = "ZPM Hub Mk2"
 ENT.Spawnable = false
 ENT.AdminSpawnable = false
 
-if (Environments) then
+if (Environments and StarGate and StarGate.SpacebuildRD) then
     ENT.IsNode = false
 else
     ENT.IsNode = true
@@ -86,7 +86,7 @@ if SERVER then
 
         self.ZPM_energyDiff = 0
 
-        if (CAF and CAF.GetAddon("Resource Distribution")) then
+        if (StarGate and StarGate.SpacebuildRD and CAF and CAF.GetAddon("Resource Distribution")) then
             self.HaveRD3 = true
         end
 
@@ -97,7 +97,7 @@ if SERVER then
             self.range = 2048
             self:SetNWInt("range", self.range)
             self.RDEnt = CAF.GetAddon("Resource Distribution")
-        elseif (RES_DISTRIB == 2) then
+        elseif (StarGate and StarGate.SpacebuildRD and RES_DISTRIB == 2) then
             self:AddResource("energy", 1)
         end
 
@@ -795,13 +795,13 @@ if SERVER then
         if StarGate.AGPPower and AGP.Power then AGP.Power.Link(self, ent) return end -- AGP: Grid Power (PowerGrid): the ZPM is part of the hub's network
         if self.HaveRD3 then
             CAF.GetAddon("Resource Distribution").Link(ent, self.netid)
-        elseif Environments then
+        elseif Environments and StarGate and StarGate.SpacebuildRD then
             ent:Link(self.node)
 
             if (self.node) then
                 self.node:Link(ent)
             end
-        elseif (RES_DISTRIB == 2) then
+        elseif (StarGate and StarGate.SpacebuildRD and RES_DISTRIB == 2) then
             Dev_Link(ent, self, nil, nil, nil, nil, nil)
         end
     end
@@ -810,9 +810,9 @@ if SERVER then
         if StarGate.AGPPower and AGP.Power then AGP.Power.Unlink(self, ent) return end -- AGP: Grid Power
         if self.HaveRD3 and CAF then
             CAF.GetAddon("Resource Distribution").Unlink(ent)
-        elseif Environments then
+        elseif Environments and StarGate and StarGate.SpacebuildRD then
             ent:Unlink()
-        elseif (RES_DISTRIB == 2 and Dev_Unlink_All) then
+        elseif (StarGate and StarGate.SpacebuildRD and RES_DISTRIB == 2 and Dev_Unlink_All) then
             Dev_Unlink_All(ent)
         end
     end
@@ -1134,7 +1134,7 @@ if SERVER then
         StarGate.WireRD.PostEntityPaste(self, Player, Ent, CreatedEntities)
     end
 
-    if (Environments) then
+    if (Environments and StarGate and StarGate.SpacebuildRD) then
         ENT.Link = function(self, ent, delay)
             if self.node and IsValid(self.node) then
                 self:Unlink()

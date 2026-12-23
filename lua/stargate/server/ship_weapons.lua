@@ -222,7 +222,7 @@ function StarGate.WeaponEnergyUsed(ent)
 	if (not (IsValid(ent) and ent.HasRD and StarGate.HasResourceDistribution)) then return false end
 	-- (PowerGrid switched off - agp_power_mode 0 - means free energy; with Spacebuild installed its own network counts,
 	-- as for every other device of the pack)
-	if (PowerGrid and not PowerGrid.SpacebuildInstalled) then
+	if (PowerGrid and not StarGate.SpacebuildRD) then   -- (was "Spacebuild not installed")
 		local pm = GetConVar("agp_power_mode")
 		if (pm and pm:GetInt() == 0) then return false end
 	end

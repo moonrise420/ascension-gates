@@ -41,6 +41,15 @@ function StarGate.Init()
         StarGate.HasResourceDistribution = true
         StarGate.AGPPower = true
     end
+    -- AGP (PowerGrid always uses its own network, also with Spacebuild installed): Spacebuild's (or Environments')
+    -- network is used only when PowerGrid's admin setting asks for it (agp_power_use_rd 1). Otherwise PowerGrid's
+    -- own network runs, or with PowerGrid off (agp_power_mode 0) everything has free energy. Before, a ZPM with
+    -- Spacebuild installed was handed to Spacebuild's network. StarGate.SpacebuildRD: Spacebuild's network is in use.
+    StarGate.SpacebuildRD = StarGate.HasResourceDistribution and not StarGate.AGPPower
+    if (PowerGrid and PowerGrid.UseSpacebuildRD == false and not StarGate.AGPPower) then
+        StarGate.HasResourceDistribution = false
+        StarGate.SpacebuildRD = false
+    end
     -- endless power sources (Asgard ion generator): off by default; changes right away
     if (not ConVarExists("agp_zpm_overload")) then
         CreateConVar("agp_zpm_overload", "0", { FCVAR_ARCHIVE, FCVAR_NOTIFY, FCVAR_REPLICATED }, "Ascension Gates: 1 = a ZPM without a hub overloads and explodes when too much energy is drawn, 0 = never (default)", 0, 1)

@@ -20,7 +20,7 @@ end
 ENT.WireDebugName = "Apple Core"
 list.Set("CAP.Entity", ENT.PrintName, ENT)
 
-if (Environments) then
+if (Environments and StarGate and StarGate.SpacebuildRD) then
     ENT.IsNode = false
 else
     ENT.IsNode = true
@@ -48,7 +48,7 @@ if SERVER then
 
 
         --RD3 needed!
-        if (CAF and CAF.GetAddon("Resource Distribution")) then
+        if (StarGate and StarGate.SpacebuildRD and CAF and CAF.GetAddon("Resource Distribution")) then
             self.HaveRD3 = true
         end
 
