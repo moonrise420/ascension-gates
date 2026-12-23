@@ -91,7 +91,9 @@ if (SERVER) then
     end)
 
     local function attachment(w)
-        w:SetupBones()
+        -- not every game has SetupBones on the server (a player's error: attempt to call method 'SetupBones'); the bones
+        -- are then the ones of the last server tick, close enough for a muzzle
+        if (w.SetupBones) then w:SetupBones() end
         local p, a = AGP.MuzzleOf(w)
         return p and { Pos = p, Ang = a }
     end

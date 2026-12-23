@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.7
+**Fixed**
+- The Ori staff (and the Goa'uld staff, Wraith blaster, Asuran gun and Ronon's gun) could stop firing with a Lua error (agp_muzzle.lua: attempt to call method 'SetupBones') when the player's game had not yet reported where the weapon's tip is; the server then looked for the tip itself with a function the server does not have. It now works without it.
+
+Content zips uploaded again under this version (no changes since 1.1.5).
+
 ## 1.1.6
 **Changed**
 - With Spacebuild / CAF installed, the ZPM hubs (Atlantis, SGC, Asuran, chair) and the Apple Core keep using PowerGrid's network and make no Spacebuild network of their own. Before, ZPMs in a hub could give no power with Spacebuild installed. Needs PowerGrid 1.1.3; Spacebuild's network is used only when an admin switches PowerGrid's "Always PowerGrid" off.
