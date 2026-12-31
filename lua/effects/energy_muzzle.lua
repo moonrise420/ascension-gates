@@ -84,7 +84,7 @@ function EFFECT:Render()
 	if(not IsValid(viewmodel)) then return end;
 	local attach = viewmodel:GetAttachment(1);
 	if(not attach) then return end;
-	start = attach.Pos;
+	start = AGP and AGP.EffectMuzzle and AGP.EffectMuzzle(self.Parent) or attach.Pos; -- AGP: also right in third person
 	render.SetMaterial(self.Glow);
 	render.DrawSprite(
 		start,

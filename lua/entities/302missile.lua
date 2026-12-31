@@ -44,7 +44,7 @@ if CLIENT then
     --################### Init @aVoN
     function ENT:Initialize()
         self.Created = CurTime()
-        self.Emitter = ParticleEmitter(self:GetPos())
+        self.Emitter = AGP.KeepEmitter(self, ParticleEmitter(self:GetPos()))
     end
 
     --################# Draw @aVoN

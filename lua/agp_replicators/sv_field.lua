@@ -37,7 +37,7 @@ end
 -- (the map's own fixed brushes only: a door, a moving platform or a breakable wall felt once stayed in the felt map where
 -- it was - an open door felt shut. Near those, as near props, bugs walk with their legs, agp_replicator.lua)
 local function worldOnly(e) return e:IsWorld() end
-local function feltFilter() return not (R.TestOff and R.TestOff.feltWorld) and worldOnly or nil end   -- (TestOff: test runs only)
+local function feltFilter() return not (R.TestOff and R.TestOff.feltWorld) and worldOnly or nil end   --
 
 -- the map is felt in blocks of 4 x 4 x 4 points (48 units), not point by point - the same values, a fraction of the
 -- work:
@@ -82,11 +82,11 @@ local function budgetLeft(b)
 		local big = (R.Count and R.Count("bugs") or 0) > 20
 		askAllow = math.min(askAllow + (big and 0.0003 or BUDGET) * R.Ease(), 0.003)
 	end
-	if F.testBudget then return F.spent < F.testBudget end   -- (test runs only)
-	-- (the way across the map checks its steps on the felt map, sv_nav.lua: it has its own time budget and gives way)
+	if F.testBudget then return F.spent < F.testBudget end   --
+	--
 	if not b and F.force then return true end
-	-- (test runs only, A/B: a few bugs feel what they need at once - up to 8 ms a tick - instead of walking with their
-	-- legs that tick and the felt map the next: the author's free play wobbled where nothing was felt yet)
+	--
+	--
 	if not b and R.TestOn and R.TestOn.feltMust and (R.Count and R.Count("bugs") or 0) <= 5 then return F.spent < 0.008 end
 	if b then return F.spent < b end
 	return askAllow > 0

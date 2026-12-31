@@ -50,6 +50,7 @@ if (SERVER) then
 		host:SetNWBool("AGPGoauldHost", true)
 		AGP.GoauldEyes(host, 2.2)
 		if (host:IsPlayer()) then
+			host.AGPGoauldMax = host:GetMaxHealth()
 			host:SetMaxHealth(math.max(host:GetMaxHealth(), HOST_HEALTH))
 			host:SetHealth(math.max(host:Health(), HOST_HEALTH))
 			host:ViewPunch(Angle(-8, 0, 0))
@@ -60,6 +61,11 @@ if (SERVER) then
 			end
 		else
 			host.AGPGoauldBy = IsValid(by) and by or nil
+			-- (what he was before, for AGP.GoauldFree)
+			local was = { npc = host.AGPNPC, max = host:GetMaxHealth(), sees = {}, seen = {} }
+			for _, o in ipairs(ents.FindByClass("npc_*")) do if (o ~= host and o.Disposition) then was.sees[o] = host:Disposition(o) was.seen[o] = o:Disposition(host) end end
+			for _, p in ipairs(player.GetAll()) do was.sees[p] = host:Disposition(p) end
+			host.AGPGoauldBefore = was
 			host.AGPNPC = host.AGPNPC and (side(host) == "goauld") and host.AGPNPC or "agp_npc_gou"   -- from now on the Goa'uld's side
 			host:SetMaxHealth(math.max(host:GetMaxHealth(), HOST_HEALTH)); host:SetHealth(host:GetMaxHealth())
 			if (not IsValid(host:GetActiveWeapon())) then host:Give("weapon_zat") end
@@ -85,9 +91,51 @@ if (SERVER) then
 		ply:SetNWBool("AGPGoauldHost", false)
 		npcsSee(ply)
 	end
+	-- the symbiote dies and its host lives (Thor's Hammer)
+	function AGP.GoauldFree(host)
+		if (not IsValid(host) or not host.AGPGoauldHost) then return false end
+		AGP.GoauldEyes(host, 0.8)
+		if (host:IsPlayer()) then
+			free(host)
+			host:SetMaxHealth(host.AGPGoauldMax or 100)
+			host:SetHealth(math.min(host:Health(), host:GetMaxHealth()))
+			return true
+		end
+		local was = host.AGPGoauldBefore
+		host.AGPGoauldHost, host.AGPGoauldBy, host.AGPGoauldBefore = nil, nil, nil
+		host:SetNWBool("AGPGoauldHost", false)
+		if (was) then
+			host.AGPNPC = was.npc
+			host:SetMaxHealth(was.max)
+			host:SetHealth(math.min(host:Health(), was.max))
+			for o, d in pairs(was.sees) do if (IsValid(o)) then host:AddEntityRelationship(o, d, 99) end end
+			for o, d in pairs(was.seen) do if (IsValid(o)) then o:AddEntityRelationship(host, d, 99) end end
+			-- (who came after he was taken knows him only as a Goa'uld)
+			local own = side(host)
+			for _, o in ipairs(ents.FindByClass("npc_*")) do
+				if (own and o ~= host and was.sees[o] == nil and side(o) and o.AddEntityRelationship) then
+					local d = side(o) == own and D_LI or D_HT
+					host:AddEntityRelationship(o, d, 99); o:AddEntityRelationship(host, d, 99)
+				end
+			end
+			for _, p in ipairs(player.GetAll()) do
+				if (was.sees[p] == nil) then host:AddEntityRelationship(p, (own == "tauri" or not own) == not p.AGPGoauldHost and D_LI or D_HT, 99) end
+			end
+			if (host.ClearEnemyMemory) then host:ClearEnemyMemory() end
+		end
+		return true
+	end
 	hook.Add("PlayerDeath", "AGP.GoauldHost", free)
 	hook.Add("PlayerSilentDeath", "AGP.GoauldHost", free)
-	hook.Add("PlayerSpawn", "AGP.GoauldHost", function(ply) if (ply.AGPGoauldHost) then free(ply) end end)
+	hook.Add("PlayerSpawn", "AGP.GoauldHost", function(ply)
+		if (not ply.AGPGoauldHost) then return end
+		if (not ply.AGPShipLeaving) then free(ply) return end   -- (out of a wormhole or a ship: the same life goes on)
+		timer.Simple(0, function()
+			if (not IsValid(ply) or not ply.AGPGoauldHost) then return end
+			ply:SetMaxHealth(math.max(ply:GetMaxHealth(), HOST_HEALTH))
+			npcsSee(ply)
+		end)
+	end)
 
 	-- new NPCs of ours meet the hosts; a host NPC meets new players
 	hook.Add("PlayerSpawnedNPC", "AGP.GoauldHost", function(_, npc)
@@ -158,7 +206,7 @@ hook.Add("PostDrawTranslucentRenderables", "AGP.GoauldEyes", function(depth, sky
 		local l = IsValid(e) and level(a) or 0
 		if (not IsValid(e) or CurTime() > a.t0 + a.len) then
 			active[e] = nil
-		elseif (l > 0 and not (e == me and not me:ShouldDrawLocalPlayer()) and not e:GetNoDraw() and not e:IsDormant()) then
+		elseif (l > 0 and not (e:IsPlayer() and (e:GetNWBool("AGPPhased", false) or e:GetNWBool("pCloaked", false) or e:GetNWBool("ArthurCloaked", false))) and not (e == me and not me:ShouldDrawLocalPlayer()) and not e:GetNoDraw() and not e:IsDormant()) then
 			local id = e:LookupAttachment("eyes")
 			local att = id and id > 0 and e:GetAttachment(id)
 			if (att) then
@@ -166,8 +214,8 @@ hook.Add("PostDrawTranslucentRenderables", "AGP.GoauldEyes", function(depth, sky
 				render.SetMaterial(glow)
 				for _, s in ipairs({ -1.3, 1.3 }) do
 					local p = att.Pos + r * s + f * 0.6
-					render.DrawSprite(p, 5.5 * l + 1, 5.5 * l + 1, Color(255, 236, 170, 255 * l))
-					render.DrawSprite(p, 2.2, 2.2, Color(255, 255, 255, 255 * l))
+					render.DrawSprite(p, 5.5 * l + 1, 5.5 * l + 1, Color(255 * l, 236 * l, 170 * l))   -- (an additive sprite: dimmed by its colour, its alpha does nothing)
+					render.DrawSprite(p, 2.2, 2.2, Color(255 * l, 255 * l, 255 * l))
 				end
 			end
 		end
@@ -175,11 +223,17 @@ hook.Add("PostDrawTranslucentRenderables", "AGP.GoauldEyes", function(depth, sky
 end)
 
 -- the host himself: his sight flares gold for a moment
-hook.Add("RenderScreenspaceEffects", "AGP.GoauldEyes", function()
+local EDGES = { Material("vgui/gradient-l"), Material("vgui/gradient-r"), Material("vgui/gradient-u"), (Material("vgui/gradient-d")) }
+hook.Add("HUDPaintBackground", "AGP.GoauldEyes", function()
 	local a = active[LocalPlayer()]
 	if (not a) then return end
 	local l = level(a)
 	if (l <= 0) then return end
-	surface.SetDrawColor(255, 225, 140, 70 * l)
-	surface.DrawRect(0, 0, ScrW(), ScrH())
+	local w, h = ScrW(), ScrH()
+	surface.SetDrawColor(255, 190, 60, 42 * l)
+	for i, m in ipairs(EDGES) do
+		surface.SetMaterial(m)
+		if (i == 1) then surface.DrawTexturedRect(0, 0, w * 0.22, h) elseif (i == 2) then surface.DrawTexturedRect(w * 0.78, 0, w * 0.22, h)
+		elseif (i == 3) then surface.DrawTexturedRect(0, 0, w, h * 0.28) else surface.DrawTexturedRect(0, h * 0.72, w, h * 0.28) end
+	end
 end)

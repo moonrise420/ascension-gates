@@ -304,11 +304,11 @@ local function msg(key, fallback)
 end
 local AGP_CLASS_GROUP = {
     control_chair = "weapons",            -- the Ancient drone chair is a weapon, not a ship
-    agp_goauld_power_hub = "power", agp_goauld_power_crystal = "power",
+    agp_goauld_power_hub = "power", agp_goauld_power_crystal = "power", agp_orban_reactor = "power",
     -- two ship categories - "capital" = walk-in motherships with a TARDIS interior (bigger inside), everything else
     -- that flies (big or small, really hollow or not) is "ships"
     agp_hatak = "capital",
-    agp_destiny_walkin = "capital",   -- (the author's wish): the walk-in Destiny next to the Ha'tak
+    agp_destiny_walkin = "capital",   --
     sg_vehicle_prometheus = "ships",
     -- "Misc devices" was one long list - split up; our energy devices go to SpaceGrid
     black_hole_power = "power", powercell_small = "power", zpm_analyser = "power", zpm_analyser_mk2 = "power",
@@ -317,9 +317,14 @@ local AGP_CLASS_GROUP = {
     molecular_construction_device = "tech", industrial_molecular_construction_device = "tech", shield_core = "tech",
     destiny_console = "tech", destiny_timer = "tech",
     destiny_node = "power",   -- the Destiny Power Node is a network part of PowerGrid
-    atlantis_transporter = "transport", transporter = "transport", malp = "transport", kino_dispenser = "transport",
-    ship_hangar = "transport",
+    agp_furling_door = "transport", agp_thors_hammer = "transport", agp_thors_hammer_arch = "transport",
+    atlantis_transporter = "transport", transporter = "transport", malp = "transport", agp_film_malp = "transport", agp_film_malp_six = "transport", kino_dispenser = "transport",
+    agp_ra_pyramid = "buildings", agp_ra_pyramid_abydos = "buildings", ship_hangar = "buildings",   --
     call_forwarding_device = "gates", iris_computer = "gates",
+    stargate_wormholex_ramp = "ramps",   -- the ramps are a group of their own
+    agp_anti_phase = "tech",   -- (it stood alone under Misc devices)
+    agp_pin_orb = "tech",
+    agp_crystal_skull = "tech",
     agp_brazier = "base", agp_force_field = "base", agp_goauld_door = "base", goauld_armory = "base", tauri_armory = "base",
 }
 local AGP_NAME_GROUP = {
@@ -331,7 +336,10 @@ local AGP_NAME_GROUP = {
     ["replicators"] = "replicators",   -- our own Replicators (block, bug, queen)
 }
 local AGP_GROUP_NAME = {
-    gates = function() return msg("stargate_category", "StarGates and Rings") end,
+    gates = function() return msg("agp_head_gates", "Stargates") end,
+    dhds = function() return msg("agp_head_dhds", "DHDs") end,
+    ramps = function() return msg("agp_head_ramps", "Ramps") end,
+    rings = function() return msg("agp_head_ringramps", "Rings & Ramps") end,
     weapons = function() return msg("entity_weapon_cat", "Weapons") end,
     ships = function() return msg("agp_cat_fleet", "Fleet: Ships and Fighters") end,
     capital = function() return msg("agp_cat_walkin", "Bigger Motherships") end,
@@ -340,6 +348,7 @@ local AGP_GROUP_NAME = {
     tech = function() return msg("agp_cat_tech", "Ancient and Alien Tech") end,
     transport = function() return msg("agp_cat_transport", "Transport and Exploration") end,
     base = function() return msg("agp_cat_base", "Base and Ship Fittings") end,
+    buildings = function() return msg("agp_cat_buildings", "Buildings") end,
     misc = function() return msg("entity_main_cat", "Misc devices") end,
 }
 -- already translated names: an entity's Category is translated once, when it loads. After a language switch in the
@@ -353,8 +362,21 @@ local function RememberNames()
     end
 end
 RememberNames()
+-- the two groups of hand weapons: their names are translated when a weapon loads, too
+local AGP_SEEN_GUNS = { ["player weapons"] = "guns", ["misc"] = "misc", ["misc weapons"] = "misc" }
+local function GunGroup(cat)
+    local names = { guns = msg("weapon_cat", "Player Weapons"), misc = msg("weapon_misc_cat", "Misc") }
+    for g, n in pairs(names) do AGP_SEEN_GUNS[tostring(n):lower()] = g end
+    return names[AGP_SEEN_GUNS[tostring(cat or ""):lower()] or ""] or cat or names.misc
+end
+GunGroup()
+-- the DHDs are a group of their own, too, and the rings with the ramps for rings
+local function OwnGroup(cls)
+    if (cls:find("^dhd_") or cls == "agp_dhd_laptop") then return "dhds" end
+    if (cls:find("^ring_")) then return "rings" end
+end
 function StarGate.TabCategory(ent)
-    local g = AGP_CLASS_GROUP[ent.ClassName or ""]
+    local g = AGP_CLASS_GROUP[ent.ClassName or ""] or OwnGroup(tostring(ent.ClassName or ""))
     if (not g) then
         local c = tostring(ent.Category or ""):lower()
         g = AGP_NAME_GROUP[c]
@@ -366,12 +388,39 @@ function StarGate.TabCategory(ent)
     return AGP_GROUP_NAME[g or "misc"]()
 end
 
+-- the hints of the devices (the box that comes up over an icon), in the player's language: the text in the code -> its key
+local AGP_HINT = {
+    ["Use this with wiremod."] = "wire",
+    ["Press USE."] = "use",
+    ["Touch gate or Iris, press USE to change settings"] = "iris",
+    ["Mobile Analysis Laboratory Probe"] = "malp",
+    ["Place where desired, USE to set its address."] = "rings",
+    ["Touch once to a Ring Transporter Base to pair, USE to begin."] = "ringpanel",
+    ["Press USE to enter and to leave."] = "sarc",
+    ["Kill the blue Aliens!"] = "blue",
+    ["Kill the Goa'uld!"] = "goauld",
+    ["Kill the Tau'ri!"] = "tauri",
+    ["Kill the Wraith!"] = "wraith",
+    ["Press E to use and set a frequency with the Wire Advanced"] = "shieldid",
+    ["Only for Ancients."] = "ancients",
+    ["May include Carter's toaster."] = "toaster",
+}
+
+-- (a weapon's own hint was translated when the game loaded: looked up again, the language may have been changed since)
+local function HintOf(ent, enttype)
+    local text = ent.Instructions
+    if (not text or text == "") then return text end
+    if (enttype == "cap_weapon") then return AGP.WeaponHint(ent.ClassName, text) end
+    return AGP_HINT[text] and AGP.L("agp_ih_" .. AGP_HINT[text], text) or text
+end
+
 -- the PowerGrid list sorted by role, inside a role by size, not by name. 1xx sources (small
 -- to large, the endless ones last), 2xx storage, 3xx network, 4xx life support, 5xx tools. Classes not listed
 -- here come after these, by name.
 local AGP_POWER_ORDER = {}
 for i, cls in ipairs({
-    "agp_solar_small", "agp_solar_large", "agp_wind_turbine", "ion_generator", "agp_goauld_power_hub",
+    "agp_solar_small", "agp_solar_large", "agp_wind_turbine", "agp_hydro_generator", "agp_steam_turbine", "agp_fusion_reactor",
+    "agp_heavy_water_extractor", "ion_generator", "agp_orban_reactor", "agp_goauld_power_hub",
     "black_hole_power", "asgard_ion_generator", "agp_reactor_core",
 }) do AGP_POWER_ORDER[cls] = 100 + i end
 for i, cls in ipairs({
@@ -385,9 +434,10 @@ for i, cls in ipairs({
     "agp_power_pump", "agp_display_small", "agp_display_large",
 }) do AGP_POWER_ORDER[cls] = 300 + i end
 for i, cls in ipairs({
-    "agp_ls_core", "agp_air_compressor", "agp_water_pump", "agp_suit_dispenser",
+    "agp_ls_core", "agp_air_compressor", "agp_water_pump", "agp_suit_dispenser", "agp_water_splitter", "agp_fuel_cell", "agp_ram_scoop",
     "agp_ls_heater_small", "agp_ls_heater", "agp_ls_heater_large", "agp_ls_heater_xl",
     "agp_ls_cooler_small", "agp_ls_cooler", "agp_ls_cooler_large", "agp_ls_cooler_xl",
+    "agp_env_probe", "agp_hydroponics_small", "agp_hydroponics_large", "agp_gravity_regulator", "agp_terraformer",
 }) do AGP_POWER_ORDER[cls] = 400 + i end
 for i, cls in ipairs({ "zpm_analyser", "zpm_analyser_mk2" }) do AGP_POWER_ORDER[cls] = 500 + i end
 
@@ -407,31 +457,107 @@ local function GroupOrder(CategoryName, v)
     return out
 end
 
--- AGP (the author's wish): the gates group in sections, each under a headline: the ramps first (the models of the three
--- ramp tools as spawn icons, spawned as the tools do - lua/stargate/server/agp_ramp_spawn.lua), then the gates, the DHDs,
--- the rings and the devices for gates. The ramp tools stay as they are.
-local GATE_SECTIONS = {
-    { "ramps", "agp_head_ramps", "Ramps" },
-    { "gates", "agp_head_gates", "Stargates" },
-    { "dhds", "agp_head_dhds", "DHDs" },
-    { "rings", "agp_head_rings", "Rings" },
-    { "devices", "agp_head_devices", "Gate devices" },
+--
+--
+--
+--
+local GROUP_ORDER = { "ramps", "gates", "dhds", "rings", "transport", "ships", "capital", "weapons", "tech", "buildings", "base", "misc" }
+
+-- every group's own picture (materials/agp/menu/<name>.png, 16 px), with a stock icon should the file be missing
+local GROUP_ICON = {
+    gates = "bricks", dhds = "bricks", ramps = "bricks", rings = "bricks", transport = "bricks", ships = "bricks", capital = "bricks", weapons = "bricks", tech = "bricks",
+    buildings = "house", base = "bricks", misc = "bricks", power = "lightning", handguns = "gun", handmisc = "gun", npcs = "monkey",
+    props = "folder", info = "information",
 }
-local function GateSection(cls)
-    cls = tostring(cls or "")
-    if (cls:find("_ramp$")) then return "ramps" end
-    if (cls:find("^stargate_") or cls:find("^agp_film_gate_") or cls == "agp_antarctic_gate") then return "gates" end   -- (+ our spawn entries for the film and Antarctic gates)
-    if (cls:find("^dhd_")) then return "dhds" end
-    if (cls:find("^ring_")) then return "rings" end
-    return "devices"
+local function MenuIcon(name)
+    local own = "agp/menu/" .. tostring(name) .. ".png"
+    if (name and file.Exists("materials/" .. own, "GAME")) then return own end
+    return "icon16/" .. (GROUP_ICON[name or ""] or "bricks") .. ".png"
+end
+local function GroupIcon(CategoryName, enttype)
+    if (enttype == "cap_npc") then return MenuIcon("npcs") end
+    if (enttype == "cap_weapon") then return MenuIcon(CategoryName == msg("weapon_misc_cat", "Misc") and "handmisc" or "handguns") end
+    if (CategoryName == AGP_GROUP_NAME.replicators()) then return "agp/icon16_replicator.png" end
+    for id, name in pairs(AGP_GROUP_NAME) do
+        if (GROUP_ICON[id] and CategoryName == name()) then return MenuIcon(id) end
+    end
+    return MenuIcon()
 end
 
+-- the long groups in sections, each under a headline (GMod's own "header" content type).
+-- The gates and the DHDs under the same few headlines: from the series, the films, the drawings and other worlds of our own; a list's order is the order in the menu.
+local ORIGIN = {
+    { "series", "stargate_sg1", "agp_antarctic_gate", "agp_earth_gate", "stargate_orlin", "agp_orlin_gate_full", "stargate_tollan", "stargate_ori", "stargate_ori_gate",
+        "stargate_supergate", "stargate_wormholex", "stargate_wormholex_gate", "stargate_atlantis", "agp_pegasus_gate_mw", "agp_pegasus_gate_u", "stargate_universe",
+        "dhd_sg1", "agp_dhd_laptop", "dhd_tollan", "dhd_atlantis", "dhd_city", "dhd_city_mw", "dhd_universe" },
+    { "movie", "stargate_movie", "agp_film_gate_giza", "agp_film_gate_abydos", "dhd_movie", "dhd_movie_altar" },
+    { "concept", "agp_film_gate_concept", "agp_orlin_gate_concept", "agp_tollan_gate_concept", "agp_destiny_gate_concept", "stargate_infinity", "stargate_virgo", "stargate_alteran",
+        "dhd_concept", "dhd_city_concept", "dhd_infinity", "dhd_virgo" },
+}
+local ORIGIN_OF, ORIGIN_RANK = {}, {}
+for _, l in ipairs(ORIGIN) do for i = 2, #l do ORIGIN_OF[l[i]], ORIGIN_RANK[l[i]] = l[1], i end end
+local function GateSection(cls) return ORIGIN_OF[cls] or (cls:find("^stargate_") and "series") or "devices" end
+local function DHDSection(cls) return ORIGIN_OF[cls] or "series" end
+local SERIES, MOVIE, CONCEPT = { "series", "agp_head_series", "Series" }, { "movie", "agp_head_movie", "Movie" }, { "concept", "agp_head_concept", "Concept" }
+local SMALL_SHIPS = { puddle_jumper = true, sg_vehicle_dart = true, sg_vehicle_f302 = true, sg_vehicle_gate_glider = true, sg_vehicle_glider = true, agp_film_glider = true,
+    sg_vehicle_shuttle = true, sg_vehicle_teltac = true, sg_vehicle_alkesh = true }
+local WEAPON_SECTION = {
+    asgard_beam = "ship", hatak_staff_cannon = "ship", ori_beam_cannon = "ship", vanir_plasma_cannon = "ship", wraith_plasma_cannon = "ship",
+    sg_turret_destmain = "ship", sg_turret_destmed = "ship", sg_turret_destsmall = "ship", sg_turret_shiprail = "ship",
+    ag_3 = "super", ori_satellite = "super", stargate_asuran = "super", asuran_gate_weapon = "super", attero_device = "super", dakara_building = "super",
+    directional_nuke = "bomb", gate_overloader = "bomb", horizon = "bomb",
+}
+local GROUP_SECTIONS = {
+    gates = { GateSection, SERIES, MOVIE, CONCEPT, { "devices", "agp_head_devices", "Gate devices" } },
+    dhds = { DHDSection, SERIES, MOVIE, CONCEPT },
+    ramps = { function() return "earth" end, { "earth", "agp_head_ramps_earth", "Earth and the SGC" }, { "atlantis", "", "Stargate Atlantis" },
+        { "universe", "", "Stargate Universe" }, { "worlds", "agp_head_ramps_worlds", "Other worlds" } },
+    rings = { function() return "rings" end, { "rings", "agp_head_rings", "Rings" }, { "ringramps", "stool_ring_ramps", "Ring Ramps" } },
+    ships = { function(cls) return SMALL_SHIPS[cls] and "small" or "big" end, { "small", "agp_head_ships_small", "Fighters and small ships" },
+        { "big", "agp_head_ships_big", "Big ships" } },
+    weapons = { function(cls) return WEAPON_SECTION[cls] or "stand" end, { "stand", "agp_head_w_stand", "Stationary weapons" },
+        { "ship", "agp_head_w_ship", "Ship guns" }, { "super", "agp_head_w_super", "Satellites and superweapons" }, { "bomb", "agp_head_w_bomb", "Bombs and missiles" } },
+    power = { function(cls) return ({ "source", "store", "net", "life" })[math.floor((AGP_POWER_ORDER[cls] or 0) / 100)] or "tool" end,
+        { "source", "agp_head_p_source", "Power sources" }, { "store", "agp_head_p_store", "Storage" }, { "net", "agp_head_p_net", "Network" },
+        { "life", "agp_head_p_life", "Life support" }, { "tool", "agp_head_p_tool", "Tools and more" } },
+}
+
 -- "models/boba_fett/ramps/sgu_ramp/sgu_ramp_small.mdl" -> "SGU Ramp Small"
+local RAMP_NAMES = { alpha3_ramp = { "agp_ramp_alpha3", "Alpha Site Ramp" }, roller_cradle = { "agp_ramp_cradle", "Universe Gate Cradle" },
+    gate_clamps = { "agp_ramp_clamps", "Goa'uld Gate Clamps" }, thin_clamps = { "agp_ramp_clamps_thin", "Gate Clamps, Thin" }, ["agp/wishes/future_ramp"] = { "agp_ramp_future", "SGC Ramp, Future" },
+    sgc_ramp_free = { "agp_ramp_noclamps", "SGC Ramp, No Clamps" }, moebius_ramp_walk = { "agp_ramp_moebius_walk", "Moebius Ramp, Walkway" },
+    agp_orlin_ramp_full = { "agp_ramp_orlin_full", "Orlin Ramp, Large" }, agp_sun_dais = { "agp_ramp_abydos", "Abydos Ramp" }, agp_ori_gate_base = { "agp_ramp_ori_base", "Ori Gate Base" }, creek_ramp = { "agp_ramp_creek", "Creek Mountain Ramp" },
+    sgu_ramp_old = { "agp_ramp_sgu_old", "SGU Ramp, Old" }, sgu_ramp_small = { "agp_ramp_sgu_small", "SGU Ramp, Small" },
+    hover_ramp = { "agp_ramp_hover", "Hover Ramp" }, brick_01 = { "agp_ramp_brick", "Brick Ramp" },
+    ring_platform = { "agp_ramp_ring_platform", "Ring Platform" }, spawn_ring = { "agp_ramp_ring_wall", "Ring Ramp with Wall" } }
 local function RampName(mdl)
+    local own = RAMP_NAMES[string.GetFileFromFilename(mdl):gsub("%.mdl$", "")] or RAMP_NAMES[mdl:gsub("^models/", ""):gsub("%.mdl$", "")]
+    if (own) then return AGP.L(own[1], own[2]) end
     local n = string.GetFileFromFilename(mdl):gsub("%.mdl$", ""):gsub("^agp_", ""):gsub("_", " "):gsub("(%a)(%d)", "%1 %2")
     n = n:gsub("(%a)([%w]*)", function(a, b) return a:upper() .. b end)
     for _, w in ipairs({ "Sgu", "Sgc", "Sga", "Wxt" }) do n = n:gsub("%f[%a]" .. w .. "%f[%A]", w:upper()) end
+    -- the word "Ramp" in the player's language: "Ramp 3", "Ring Ramp 2", "SGC Ramp"
+    local num = n:match("^Ramp( ?%d*)$")
+    if (num) then return AGP.L("agp_ramp_plain", "Ramp") .. num end
+    num = n:match("^Ring Ramp( ?%d*)$")
+    if (num) then return AGP.L("agp_ramp_ring", "Ring Ramp") .. num end
+    local whose = n:match("^(.+) Ramp$")
+    if (whose) then return AGP.L("agp_ramp_of", "%s Ramp", whose) end
     return n
+end
+
+-- whose world a ramp comes from (its section): by its model, the ring ramps by their tool
+local RAMP_WORLD = {
+    atlantis = { "sga_ramp", "hover_ramp", "midway" },
+    universe = { "sgu_ramp", "roller_cradle", "icarus_ramp" },
+    earth = { "agp/earth/", "agp_orlin_ramp_full", "moebius_ramp", "sgc_ramp", "2010_ramp", "alpha3_ramp", "agp/wishes/future_ramp", "creek_ramp" },
+}
+local function RampSection(mdl, tool)
+    if (tool == "ring_ramps") then return "ringramps" end
+    for world, l in pairs(RAMP_WORLD) do
+        for _, part in ipairs(l) do if (mdl:find(part, 1, true)) then return world end end
+    end
+    return "worlds"
 end
 
 -- the ramp models of the three tools that are installed: each model once (an animated ramp before the same model
@@ -445,11 +571,28 @@ function StarGate.MenuRamps()
             mdl = mdl:lower()
             if (not seen[mdl] and file.Exists(mdl, "GAME")) then
                 seen[mdl] = true
-                table.insert(l[4], { model = mdl, tool = l[2], toolname = l[3], name = RampName(mdl) })
+                table.insert(l[4], { model = mdl, tool = l[2], toolname = l[3], name = RampName(mdl), section = RampSection(mdl, l[2]) })
             end
         end
     end
-    local function byName(x, y) if (x.name ~= y.name) then return x.name < y.name end return x.model < y.model end
+    local function key(n) return (n:gsub("%d+", function(d) return ("%04d"):format(tonumber(d)) end)) end   -- ("Ramp 2" before "Ramp 10")
+    local function byName(x, y) if (x.name ~= y.name) then return key(x.name) < key(y.name) end return x.model < y.model end
+    table.sort(gate, byName)
+    table.sort(ring, byName)
+    -- no name twice (three makers have a "SGU Ramp"): the later ones get the next free number
+    local all, used = {}, {}
+    for _, l in ipairs({ gate, ring }) do for _, r in ipairs(l) do all[r.name] = true end end
+    for _, l in ipairs({ gate, ring }) do
+        for _, r in ipairs(l) do
+            if (used[r.name]) then
+                local base, k = r.name:gsub(" %d+$", ""), 2
+                while (all[base .. " " .. k]) do k = k + 1 end
+                r.name = base .. " " .. k
+                all[r.name] = true
+            end
+            used[r.name] = true
+        end
+    end
     table.sort(gate, byName)
     table.sort(ring, byName)
     for _, r in ipairs(ring) do gate[#gate + 1] = r end
@@ -494,24 +637,30 @@ local function RampIcon(container, r)
     return icon
 end
 
--- the gates group: a headline per section with its icons under it (GMod's own "header" content type); a section
--- with nothing in it has no headline
-local function PopulateGates(panel, items, addIcon)
-    local by = {}
-    for _, ent in ipairs(items) do
-        local s = GateSection(ent.ClassName)
-        by[s] = by[s] or {}
-        table.insert(by[s], ent)
+-- a group in sections: a headline per section with its icons under it; a section with nothing in it has no headline.
+-- The ramps (models of the three ramp tools, spawned as the tools do: lua/stargate/server/agp_ramp_spawn.lua) go into theirs.
+local function PopulateSections(panel, group, items, addIcon)
+    local S, by = GROUP_SECTIONS[group], {}
+    local function put(sec, draw)
+        by[sec] = by[sec] or {}
+        table.insert(by[sec], draw)
     end
-    local ramps = StarGate.MenuRamps()
-    for _, sec in ipairs(GATE_SECTIONS) do
-        local group = by[sec[1]] or {}
-        if (#group > 0 or (sec[1] == "ramps" and #ramps > 0)) then
-            spawnmenu.CreateContentIcon("header", panel, { text = msg(sec[2], sec[3]) })
-            for _, ent in ipairs(group) do addIcon(ent) end
-            if (sec[1] == "ramps") then
-                for _, r in ipairs(ramps) do RampIcon(panel, r) end
-            end
+    if (group == "gates" or group == "dhds") then -- (in the order of the lists above, anything unknown by its name after them)
+        local l = {}
+        for i, ent in ipairs(items) do l[i] = { ent, (ORIGIN_RANK[tostring(ent.ClassName or "")] or 100) * 1000 + i } end
+        table.sort(l, function(x, y) return x[2] < y[2] end)
+        items = {}
+        for i, e in ipairs(l) do items[i] = e[1] end
+    end
+    for _, ent in ipairs(items) do put(S[1](tostring(ent.ClassName or "")), function() addIcon(ent) end) end
+    if (group == "ramps" or group == "rings") then
+        for _, r in ipairs(StarGate.MenuRamps()) do if ((r.section == "ringramps") == (group == "rings")) then put(r.section, function() RampIcon(panel, r) end) end end
+    end
+    for i = 2, #S do
+        local sec = S[i]
+        if (by[sec[1]]) then
+            spawnmenu.CreateContentIcon("header", panel, { text = sec[2] ~= "" and msg(sec[2], sec[3]) or sec[3] })
+            for _, draw in ipairs(by[sec[1]]) do draw() end
         end
     end
 end
@@ -520,33 +669,27 @@ local function StargateAddTab(Categorised, pnlContent, tree, node)
     --
     -- Add a tree node for each category
     --
-    -- AGP: groups by name as before, but PowerGrid as the last group of the entities, so it sits right above the
-    -- player weapons (they follow in their own pass)
-    local powerName = AGP_GROUP_NAME.power()
-    local order = {}
-    for CategoryName in SortedPairs(Categorised) do
-        if (CategoryName ~= powerName) then order[#order + 1] = CategoryName end
-    end
-    if (Categorised[powerName]) then order[#order + 1] = powerName end
+    -- the groups of our tab in the order of GROUP_ORDER, anything else by name after them, PowerGrid last of the entities
+    -- (right above the player weapons, which follow in their own pass)
+    local powerName, rank = AGP_GROUP_NAME.power(), {}
+    for i, id in ipairs(GROUP_ORDER) do rank[AGP_GROUP_NAME[id]()] = i end
+    rank[powerName] = 1000
+    rank[msg("weapon_cat", "Player Weapons")], rank[msg("weapon_misc_cat", "Misc")] = 1001, 1002
+    local order = table.GetKeys(Categorised)
+    table.sort(order, function(a, b)
+        local ra, rb = rank[a] or 500, rank[b] or 500
+        if (ra ~= rb) then return ra < rb end
+        return tostring(a) < tostring(b)
+    end)
 
     for _, CategoryName in ipairs(order) do
         local v = Categorised[CategoryName]
         -- Add a node to the tree
-        local icon = "icon16/bricks.png"
         local enttype = v[1].__enttype
+        local icon = GroupIcon(CategoryName, enttype)
         local adminonly, disabled = "ent_groups_only", "cap_disabled_ent"
-        if (CategoryName == powerName and enttype == "cap_entity") then icon = "icon16/lightning.png" end   -- thunderbolt
-        if (CategoryName == AGP_GROUP_NAME.replicators() and enttype == "cap_entity") then icon = "agp/icon16_replicator.png" end
-
-        if (enttype == "cap_weapon") then
-            icon = "icon16/gun.png"
-            adminonly, disabled = "swep_groups_only", "cap_disabled_swep"
-        end
-
-        if (enttype == "cap_npc") then
-            icon = "icon16/monkey.png"
-            adminonly, disabled = "npc_groups_only", "cap_disabled_npc"
-        end
+        if (enttype == "cap_weapon") then adminonly, disabled = "swep_groups_only", "cap_disabled_swep" end
+        if (enttype == "cap_npc") then adminonly, disabled = "npc_groups_only", "cap_disabled_npc" end
 
         if (enttype == "cap_npc") then
             -- Add a node to the tree
@@ -624,11 +767,13 @@ local function StargateAddTab(Categorised, pnlContent, tree, node)
                         material = "entities/" .. ent.ClassName .. ".png",
                         admin = adm_only,
                         author = ent.Author,
-                        info = ent.Instructions
+                        info = HintOf(ent, enttype)
                     })
                 end
-                if (enttype == "cap_entity" and CategoryName == AGP_GROUP_NAME.gates()) then
-                    PopulateGates(PropPanel, shown, addIcon)   -- in sections with headlines, the ramps first
+                local group
+                for id in pairs(GROUP_SECTIONS) do if (enttype == "cap_entity" and CategoryName == AGP_GROUP_NAME[id]()) then group = id end end
+                if (group) then
+                    PopulateSections(PropPanel, group, shown, addIcon)
                 else
                     for _, ent in ipairs(shown) do addIcon(ent) end
                 end
@@ -652,6 +797,7 @@ hook.Add("StargateTab", "AddEntityContent", function(pnlContent, tree, node)
         for k, v in pairs(SpawnableEntities) do
             v.__ClassName = k
             v.__enttype = "cap_entity"
+            v.PrintName = AGP.ItemName(v.ClassName, v.PrintName)   -- (list.Get gives a copy)
             local cat = StarGate.TabCategory(v)
             Categorised[cat] = Categorised[cat] or {}
             table.insert(Categorised[cat], v)
@@ -671,8 +817,10 @@ hook.Add("StargateTab", "AddEntityContent", function(pnlContent, tree, node)
     for k, weapon in pairs(Weapons) do
         weapon.__ClassName = k
         weapon.__enttype = "cap_weapon"
-        Categorised[weapon.Category] = Categorised[weapon.Category] or {}
-        table.insert(Categorised[weapon.Category], weapon)
+        weapon.PrintName = AGP.ItemName(weapon.ClassName, weapon.PrintName)
+        local cat = GunGroup(weapon.Category)
+        Categorised[cat] = Categorised[cat] or {}
+        table.insert(Categorised[cat], weapon)
     end
 
     StargateAddTab(Categorised, pnlContent, tree, node)
@@ -695,7 +843,7 @@ hook.Add("StargateTab", "AddEntityContent", function(pnlContent, tree, node)
     StargateAddTab(Categorised, pnlContent, tree, node)
 
     if (StarGate.CheckModule("misc")) then
-        local node = tree:AddNode(SGLanguage.GetMessage("cap_prop_cat"), "icon16/folder.png", true)
+        local node = tree:AddNode(SGLanguage.GetMessage("cap_prop_cat"), MenuIcon("props"), true)
         local self = node
         -- If we've already populated it - forget it.
         if (self.PropPanel) then return end
@@ -736,7 +884,7 @@ hook.Add("StargateTab", "AddEntityContent", function(pnlContent, tree, node)
         end
     end
 
-    local node = tree:AddNode(SGLanguage.GetMessage("spawninfo_title"), "icon16/information.png", true)
+    local node = tree:AddNode(SGLanguage.GetMessage("spawninfo_title"), MenuIcon("info"), true)
     -- AGP: our info screen + the projects this pack is built on (credits); no news/forum/donate links of CAP
     local cats = {{(SGLanguage.ValidMessage("agp_wiki_menu") and SGLanguage.GetMessage("agp_wiki_menu")) or "Help (Wiki)", "agp_wiki", "icon16/book_open.png"},
         {(SGLanguage.ValidMessage("agp_about") and SGLanguage.GetMessage("agp_about")) or "About Ascension Gates", "agp_info", "icon16/star.png"},
@@ -753,8 +901,11 @@ hook.Add("StargateTab", "AddEntityContent", function(pnlContent, tree, node)
         end
     end
 
-    -- Select the first node
+    -- Open on the gates (the ramps stand above them in the list), else on the first node
     local FirstNode = tree:Root():GetChildNode(0)
+    for _, n in ipairs(tree:Root():GetChildNodes()) do
+        if (n:GetText() == AGP_GROUP_NAME.gates()) then FirstNode = n break end
+    end
 
     if (IsValid(FirstNode)) then
         FirstNode:InternalDoClick()

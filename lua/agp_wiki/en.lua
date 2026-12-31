@@ -20,7 +20,7 @@ pages = {
 - **This help:** console command **agp_wiki**, or [Q] > Ascension Gates > Config > **Help (Wiki)**.
 # First steps
 1. Press [Q] and open the **Ascension Gates** tab.
-2. Spawn two Stargates and a DHD (category **StarGates and Rings**).
+2. Spawn two Stargates and a DHD (categories **Stargates** and **DHDs**).
 3. Look at the DHD and press [E]. Dial the other gate.
 4. Walk through.
 > Hover the mouse over a setting: a short line tells you what it does.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargates, DHD and rings", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Spawn a gate and a DHD, press E on the DHD, dial. Rings move you between ring platforms close by.
 # Get them
-- [Q] > Ascension Gates > **StarGates and Rings**: gates, DHDs, rings and ring panels.
+- [Q] > Ascension Gates > **Stargates**: gates. **Ramps**: ramps for gates. **DHDs**: every DHD. **Rings & Ramps**: rings, ring panels and their ramps.
 - Tools ([Q] > right side > Ascension Gates > Tech): Mobile DHD, Supergate DHD, Iris, Goa'uld Iris.
 # Dial with the DHD
 1. Put the DHD near the gate (closer than 1000 units).
@@ -58,10 +58,23 @@ pages = {
 1. Look at the gate, hold [C] and right-click the gate.
 2. Pick an entry. Each gate type has its own, e.g. **Event horizon type**, **Event Horizon Colour**, auto-close.
 - **Point of origin** (gates with the SG-1 ring): the gate's home symbol, e.g. **Earth (Antarctic gate)**, Abydos, P7J-989, **Phoenix planet**.
+- **Ring symbols** (Atlantis gate): Pegasus, Milky Way or Universe. They change the look only; addresses stay the same.
+- Orlin gates (small and full size) burn out after about a minute, or 3 s after somebody went through, and then rest for a minute. **Stargate (Earth-Built, Small)** never burns out. It has its own address and can be dialled.
+- **Stargate (Orlin, Concept)** and **Stargate (Destiny, Concept)** were drawn for the series but never shown in it. They work like the normal ones.
+- **DHD (Laptop):** a mobile DHD for field work. [E] opens the dial menu; its screen shows the gate, the lit chevrons and whether it is ready, dialling, open or has an incoming wormhole.
+- **Furling Doorway:** place two or more. Every doorway has a code of four signs, carved under its round locks. Turn the pointer to the four signs of another doorway with [E] on the crystals: both fill with light for 15 seconds, and whoever or whatever goes through one comes out of the other. The middle of the lock shuts it or takes the signs back.
+- **Thor's Hammer:** its blue light passes over everybody who comes near. People go their way, a Goa'uld is taken into its labyrinth. The only way out leads under the hammer: its red light kills the symbiote, the host lives. With the labyrinth switched off in the settings, he is taken to a **Thor's Hammer (Way Out)** on the map. That one also frees whoever is pushed through it.
+- **Asgard Dialer:** dials a Stargate from the hand. The gate opens at once, without a burst.
+- **Crystal Skull:** look into its eyes for four seconds and you are out of phase. Nobody sees or hurts you and you walk through people and doors, but you cannot hold or use anything. Look into it again to come back.
+- **Alien Orb:** [E] wakes it. Its rods pin whoever is in its sight to the wall. It lets go when somebody who is free holds [E] on it, or when a Stargate near it opens.
+- Ramps for gates (own group, **Ramps**): the SGC ramp also comes without the clamps that hang from the wall, the Moebius ramp also with a walkway. The door tool has the **SGC door**.
+- **SGC Ramp, Future:** a line of blue light around its deck turns brighter while the gate is open. **Goa'uld Gate Clamps** close around a gate by themselves; [E] opens and closes them.
+- **Creek Mountain Ramp:** the gate support of the 1994 film, with four clamps, a walkway through the ring, light tubes along it and steps.
+- Two more: the **Alpha Site** platform, whose warning lanterns light up while its gate dials or is open, and a cradle for the Universe gate, whose rollers turn with the ring. Wire: Lights 1 = on, -1 = off, 0 = follow the gate.
 > The Antarctic gate is a point of origin, not a group. Address, group and name: [E] on the gate.
 # Iris
 - Tool **Iris**: left click on a gate. Keys: numpad [2] toggles it.
-- **Iris Computer** (StarGates and Rings): touch it to a gate with an iris, [E] = menu (codes, auto close).
+- **Iris Computer** (Stargates): touch it to a gate with an iris, [E] = menu (codes, auto close).
 - **GDO** (weapon): right click = type your code, left click = send it to an open gate.
 # Rings
 - Ring platform + ring panel, close together (panel works for rings within 500 units).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: landing mode (stays level).
 - [E] get out. [Backspace] self-destruct.
 # Capital ships
-- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser.
+- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser, Ra's Ship, Apophis' Mothership, Anubis' Mothership, Gadmeer Ship, Daedalus (Concept).
 - Same keys as the Al'kesh. Also [Mouse2] track target, [G] shield.
+- Goa'uld motherships: [Mouse2] volley. Anubis' Mothership: [Mouse2] opens the dome, its heavy beam burns at the crosshair (every 20 s). Ra's Ship: land it with [Enter], also on top of a pyramid.
+- Gadmeer Ship: [Mouse1] one heavy shot. Hold [Mouse2]: a wall of fire falls from the ship and burns what is below.
+- Daedalus (Concept): the first design of the Daedalus. [Mouse1] missiles that fly to the crosshair. Hold [Mouse2]: rail guns.
+- Pyramid of Ra: [E] on the stone door opens it. Inside, behind the pillar hall, is room for a Stargate and a DHD. **Pyramid of Ra + Gate** comes with the Abydos gate, its ramp and a DHD.
+- Both pyramids and the hangar are in the group **Buildings**.
 # Small ships
 - **Puddle Jumper:** [Mouse1] drones (opens the pods by itself), [Mouse2] hold = drones follow your aim, [Alt] cloak, [2] door, [T] hover, [G] shield, [R] dial the nearest gate.
 - **Tel'tak:** [Mouse2] staff cannons, [G] shield, [Alt] cloak, hold [R] hyperspace, [2] door. Ring beam: [Enter] (landing mode), then [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Spacebuild installed? Then Spacebuild's network is used, and PowerGrid's power nodes act as Spacebuild nodes: link with the PowerGrid Connector. Admins can switch on **Always PowerGrid**.
 # Energy sources
 - **ZPM:** tool **ZPM MK III**. Put it into a ZPM hub or a {page:goauldpower|Goa'uld power hub}.
-- **Naquadah generator:** tool in Energy.
+- **Naquadah generator:** tool in Energy. The **Orbanian Naquadah Reactor** lies in the PowerGrid group: [E] switches it on, stronger than the Mk1, weaker than the Mk2.
 - **Goa'uld power crystals:** in the {page:goauldpower|Goa'uld power hub}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Glider bay: lost gliders come back:** yes or no, and after how many seconds (default 60).
 - **Shield bubble (all ships):** only when hit or switched on or off (default), or always visible.
 - **Self-destruct countdown (all ships):** 1 to 600 seconds (default 5).
+- **Goa'uld motherships:** strength of hull and shield, strength of the weapons, Anubis' dome weapon on or off.
+# Devices: [Q] > Ascension Gates > Config > AGP Devices
+- Thor's Hammer: labyrinth on or off. Crystal Skull: when a player comes back by himself (default 300 s). Alien Orb: when it lets go (default 120 s), whether it pins players, whether they can break free, whether it can kill.
 # Power settings: [Q] > PowerGrid > Settings > PowerGrid
 - **How parts connect:** Manual / Automatic / Mix / Off. See {page:spacegrid|PowerGrid}.
 - **Always PowerGrid:** use PowerGrid even with Spacebuild (needs a map change).

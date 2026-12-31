@@ -50,6 +50,9 @@ function EFFECT:Init(data)
 	self.Emitter = ParticleEmitter(self.StartPos)
 
 	if (not self.Emitter) then self:Remove(); return end
+	AGP.KeepOutOfSky(self.Emitter)
+	-- (the ground under it: the cloud stays above it, it was cut off there in a straight line)
+	self.Floor = AGP.GroundUnder(self.StartPos+Vector(0,0,60), 3000*math.max(self.Scale,0.2))
 
 	self.Entity:SetModel(Model("models/zup/shields/1024_shield.mdl"))
 	self.Entity:SetPos(self.StartPos)
@@ -70,8 +73,10 @@ function EFFECT:Init(data)
 		part:SetVelocity(math.Rand(30,33)*vec*self.Scale)
 		part:SetDieTime(20)
 		part:SetStartAlpha(math.Rand(230,250))
-		part:SetStartSize(math.Rand(130,190)*self.Scale)
-		part:SetEndSize(math.Rand(310,450)*self.Scale)
+		local s0, s1 = math.Rand(130,190)*self.Scale, math.Rand(310,450)*self.Scale
+		part:SetStartSize(s0)
+		part:SetEndSize(s1)
+		AGP.StaysAbove(part, self.Floor, s0, s1, 20)
 		part:SetRoll(math.Rand(480,540))
 		part:SetRollDelta(math.Rand(-1,1))
 		part:SetColor(math.random(100,200), math.random(50,150), 255)
@@ -89,8 +94,10 @@ function EFFECT:Init(data)
 			part:SetDieTime(20)
 			part:SetStartAlpha(math.Rand(230, 250))
 			part:SetEndAlpha(0)
-			part:SetStartSize((((31-k)*math.Rand(3,4))^1.2)*self.Scale)
-			part:SetEndSize((((31-k)*math.Rand(5,6))^1.2)*self.Scale)
+			local s0, s1 = (((31-k)*math.Rand(3,4))^1.2)*self.Scale, (((31-k)*math.Rand(5,6))^1.2)*self.Scale
+			part:SetStartSize(s0)
+			part:SetEndSize(s1)
+			AGP.StaysAbove(part, self.Floor, s0, s1, 20)
 			part:SetRoll(math.Rand(20,80))
 			part:SetRollDelta(math.random(-1,1))
 			part:SetColor(math.random(100,200), math.random(50,150), 255)
@@ -101,11 +108,13 @@ end
 function EFFECT:Think()
 	self.Time = CurTime()
 	self.Relative = self.Time-self.Init
-	if self.Relative > 25 then return end
+	if self.Relative > 25 then AGP.FinishEmitter(self.Emitter) return end
 
 	if not StarGate.VisualsWeapons("cl_gate_nuke_rings") then return true end
 
-	if (self.Relative < 10) then
+	-- (24 times a second, not once a frame: at 100 pictures a second an emitter's 8192 were used up and half of a ring stayed away)
+	if (self.Relative < 10 and self.Time >= (self.NextRing or 0)) then
+		self.NextRing = self.Time+1/24
 		local num = self.Relative*25
 
 		for _,ang in pairs(self.Aim) do
@@ -126,14 +135,17 @@ function EFFECT:Think()
 			end
 
 			for i=1,num do
-				if (not draw) or (draw and (not CannotSpawn[i])) then
-					local part = self.Emitter:Add("particle/Explode"..math.random(1,2), spawn[i])
-
+				local size = math.random(600,680)*self.Scale
+				local at, low = spawn[i], self.Floor and self.Floor+size*1.1
+				local under = low and at.z < self.Floor-size   -- (the upright ring's part deep in the ground)
+				if low and at.z < low then at = Vector(at.x, at.y, low) end
+				local part = not under and ((not draw) or (not CannotSpawn[i])) and self.Emitter:Add("particle/Explode"..math.random(1,2), at)
+				if part then
 					part:SetVelocity(Vector(0,0,0))
 					part:SetDieTime(0.5)
 					part:SetStartAlpha(255)
 					part:SetEndAlpha(0)
-					part:SetStartSize(math.random(600,680)*self.Scale)
+					part:SetStartSize(size)
 					part:SetEndSize(math.random(520,600)*self.Scale)
 					part:SetRoll(math.Rand(20, 80))
 					part:SetRollDelta(math.random(-1, 1))
@@ -146,6 +158,8 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
+	AGP.DrawBigSmoke(self.Emitter)
 	local size = 30-self.Relative
 	local a = math.Clamp((25-self.Relative)*12, 0, 255)
 
@@ -155,6 +169,7 @@ function EFFECT:Render()
 		mat:Scale(Vector(1,1,1)*size)
 		self.Entity:EnableMatrix( "RenderMultiply", mat )
 		self.Entity:SetColor(Color(255,255,255,255))
+		render.UpdateRefractTexture()   -- (the wave shows what is behind it: with the cloud just drawn)
 		self.Entity:DrawModel()
 	end
 
@@ -177,7 +192,7 @@ function EFFECT:Render()
 		matRefraction:SetFloat( "$refractamount", math.sin(self.Relative/2)*0.2)
 		render.SetMaterial(matRefraction)
 		render.UpdateRefractTexture()
-		render.DrawSprite(Pos, self.Relative*1000*self.Scale, self.Relative*1000*self.Scale)
+		AGP.NoFog(function() render.DrawSprite(Pos, self.Relative*1000*self.Scale, self.Relative*1000*self.Scale) end)
 	end
 
 
@@ -186,8 +201,10 @@ function EFFECT:Render()
 		render.UpdateRefractTexture()
 		render.SetMaterial(matRefraction)
 		size = (self.Relative*6000+1000)*self.Scale
-		render.DrawQuadEasy(self.StartPos, Vector(0,0,1), size, size)
-		render.DrawQuadEasy(self.StartPos, self.Aim[2]:Forward(), size, size)
+		AGP.NoFog(function()
+			render.DrawQuadEasy(self.StartPos, Vector(0,0,1), size, size)
+			render.DrawQuadEasy(self.StartPos, self.Aim[2]:Forward(), size, size)
+		end)
 	end
 
 	if self.Relative < 2 then

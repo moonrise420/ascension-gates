@@ -133,7 +133,7 @@ function ENT:CloakEnt(b,nosound,alpha,s,owner,sound)
 			self:SetColor(Color(self.RGB.r,self.RGB.g,self.RGB.b,alpha));
 		end
 	end
-	timer.Create("cloak",delay-0.1,1,function() reset(self) end);
+	timer.Create("AGP.VirusCloak"..self:EntIndex(),math.max(delay-0.1,0),1,function() reset(self) end);
 	self:CloakingEffect(self.Entity,s)
 	if(not nosound)then
 		self:EmitSound(sound,60,math.random(180,200));

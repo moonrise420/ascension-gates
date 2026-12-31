@@ -115,6 +115,7 @@ function EFFECT:Init(data)
 			dynlight.DieTime = CurTime()+1;
 		end
 	end
+	if (em) then em:Finish() end   -- (closed, or every shot left one open)
 end
 
 function EFFECT:Think() return false end; -- Make it die instantly

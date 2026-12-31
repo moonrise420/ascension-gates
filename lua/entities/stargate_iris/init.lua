@@ -300,7 +300,7 @@ function ENT:PreEntityCopy()
 end
 
 function ENT:PostEntityPaste(Player, Ent, CreatedEntities)
-	if (StarGate.NotSpawnable(Ent:GetClass(),ply)) then self.Entity:Remove(); return end
+	if (StarGate.NotSpawnable(Ent:GetClass(),Player)) then self.Entity:Remove(); return end
 	if (Ent.EntityMods.Iris) then
 		if (Ent.EntityMods.Iris.Gate) then
 			self.GateLink = CreatedEntities[Ent.EntityMods.Iris.Gate] or NULL;

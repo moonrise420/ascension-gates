@@ -1286,7 +1286,7 @@ end
 ENT.WireCharters = ENT.WireCharters or "A-Z0-9@#";
 --################# Sets the address @aVoN
 function ENT:SetGateAddress(s)
-	if (self.Entity:GetClass()=="stargate_orlin") then return end
+	if (self.Entity:GetClass()=="stargate_orlin" and not self.AGPEarth) then return end -- (AGP: the small gate built on Earth has an address and can be dialled)
 	s = tostring(s or ""):gsub("[^"..self.WireCharters:gsub("#","").."]","");
 	if(s:len() == 6 or s == "") then
 		if not self:CheckAddress(s,self.GateGroup) then return end
@@ -1370,7 +1370,7 @@ end
 
 --################# Set local by AlexALX
 function ENT:SetLocale(b)
-	if (self.Entity:GetClass()=="stargate_supergate" or self.Entity:GetClass()=="stargate_orlin") then return end
+	if (self.Entity:GetClass()=="stargate_supergate" or self.Entity:GetClass()=="stargate_orlin" and not self.AGPEarth) then return end
 	if (not GetConVar("stargate_group_system"):GetBool()) then
 		self.GateLocal = false;
 		self:SetEntityModifier("Locale",false); -- Entity Modifiers for Duplicator
@@ -1393,7 +1393,7 @@ function ENT:GetGalaxy()
 end
 
 function ENT:SetGalaxy(b)
-	if (self.Entity:GetClass()=="stargate_supergate" or self.Entity:GetClass()=="stargate_orlin") then return end
+	if (self.Entity:GetClass()=="stargate_supergate" or self.Entity:GetClass()=="stargate_orlin" and not self.AGPEarth) then return end
 	if (GetConVar("stargate_group_system"):GetBool()) then
 		self.GateGalaxy = false;
 		self:SetEntityModifier("Galaxy",false); -- Entity Modifiers for Duplicator
@@ -1418,7 +1418,7 @@ end
 
 --################# Set it blocked by AlexALX
 function ENT:SetBlocked(b)
-	if (self.Entity:GetClass()=="stargate_supergate" or self.Entity:GetClass()=="stargate_orlin") then return end
+	if (self.Entity:GetClass()=="stargate_supergate" or self.Entity:GetClass()=="stargate_orlin" and not self.AGPEarth) then return end
 	b = util.tobool(b);
 	local override = hook.Call("StarGate.SetBlocked",GAMEMODE,self.Entity,self.GateBlocked or false,b);
 	if(type(override) == "boolean") then b = override end;
@@ -1432,13 +1432,14 @@ end
 concommand.Remove("_StarGate.SetValue"); -- In case of a sent_reload (or lua_reload? How is that new command named?)
 concommand.Add("_StarGate.SetValue",
 	function(p,_,arg)
-		local e = ents.GetByIndex(tonumber(arg[1])); -- Entity
+		local e = ents.GetByIndex(tonumber(arg[1]) or -1); -- Entity
+		if(not IsValid(p) or not IsValid(e) or not e.IsStargate) then return end;
 		local c = arg[2]; -- Command
 		local d = arg[3]; -- Data
 		local d2 = arg[4]; -- Data2 (e.g. for dial!)
 		if(IsValid(e) and c and d) then
 			--##### Allowed? (Prevents clients using the clientside functions to cheat on my system)
-			if(c == "Address" or c == "Name" or c == "Private" or c == "Group" or c == "Locale") then
+			if(c == "Address" or c == "Name" or c == "Private" or c == "Group" or c == "Locale" or c == "Galaxy" or c == "Blocked") then
 				-- Is he allowed to change an address/name/private state?
 				if(hook.Call("StarGate.Player.CanModifyGate",GAMEMODE,p,e) == false) then return end; -- On any gate?
 				if(e.GateSpawnerProtected) then -- On a protected gate?
@@ -1446,7 +1447,7 @@ concommand.Add("_StarGate.SetValue",
 					if(allowed == nil) then allowed = (p:IsAdmin() or game.SinglePlayer()) end;
 					if(not allowed) then return end;
 				end
-			elseif(c == "Dial" or c == "AbortDialling") then
+			elseif(c == "Dial" or c == "NoxDial" or c == "AbortDialling") then
 				if(hook.Call("StarGate.Player.CanDialGate",GAMEMODE,p,e) == false) then return end;
 			end
 			if(c == "Address") then
@@ -1505,7 +1506,7 @@ function ENT:IsBlocked(only_by_iris,no_open,only_block)
 			for phi=0,20 do
 				local phi = math.pi*phi/10; -- Fraction of 2pi
 				local pos = self.Entity:LocalToWorld(Vector(0,r*math.cos(phi),r*math.sin(phi))); -- Position on the surface of the eventhorizon
-				local trace = util.QuickTrace(pos,self.Entity:GetForward()*15,{self.Entity,self.Iris,self.EventHorizon});
+				local trace = util.QuickTrace(pos,self.Entity:GetForward()*15,{self.Entity,self.AGPFace or self.Entity,self.Iris,self.EventHorizon});
 				if(trace.Hit) then
 					if(trace.HitWorld) then -- Just the boring world. World always counts as a hit
 						hits = hits + 1;

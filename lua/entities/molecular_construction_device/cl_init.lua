@@ -29,8 +29,8 @@ ENT.Sounds = {
 }
 
 function ENT:Initialize()
-    self.Emitter = ParticleEmitter(Vector(0, 0, 0))
-    self.Emitter2 = ParticleEmitter(Vector(0, 0, 0))
+    self.Emitter = AGP.KeepEmitter(self, ParticleEmitter(Vector(0, 0, 0)))
+    self.Emitter2 = AGP.KeepEmitter(self, ParticleEmitter(Vector(0, 0, 0)))
     self.IdleSound = self.IdleSound or CreateSound(self.Entity, self.Sounds.Idle)
     self.Entity:SetNWInt("Advance", 0)
     self.KillTime = 0
@@ -145,6 +145,7 @@ function VGUI:Init()
     surface.PlaySound("destiny/dest_screen_sound.wav")
     local DermaPanel = vgui.Create("DFrame")
     if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+    if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, function() return self.Entity end) end
     DermaPanel:SetSize(500, 455)
     DermaPanel:Center()
     DermaPanel:SetTitle(SGLanguage.GetMessage("mcd_title"))
@@ -397,6 +398,11 @@ function VGUI:Init()
             ComboBox:AddLine(AGP.L("agp_ui_atlantis_medical_kit", "Atlantis Medical Kit"), "sg_medkit"):SetToolTip(SGLanguage.GetMessage("mcd_device_desc") .. "\n" .. SGLanguage.GetMessage("mcd_classname", "sg_medkit"))
         end
 
+        -- (only the industrial device offers it; this menu opens for both, so there it was missing)
+        if (classes["ancient_obelisk"]) then
+            ComboBox:AddLine(SGLanguage.GetMessage("ancient_obelisk"), "ancient_obelisk"):SetToolTip(SGLanguage.GetMessage("mcd_device_desc") .. "\n" .. SGLanguage.GetMessage("mcd_classname", "ancient_obelisk"))
+        end
+
         if (classes["naquadah_bottle"]) then
             ComboBox:AddLine(AGP.L("agp_ui_naquadah_bottle", "Naquadah Bottle"), "naquadah_bottle"):SetToolTip(SGLanguage.GetMessage("mcd_device_desc") .. "\n" .. SGLanguage.GetMessage("mcd_classname", "naquadah_bottle"))
         end
@@ -505,9 +511,9 @@ function VGUI:Init()
                 net.WriteBit(util.tobool(containment))
                 net.WriteBit(util.tobool(antiNC))
                 net.WriteInt(NumPad.NumPad1:GetValue(), 16)
-                net.WriteInt(col.r, 8)
-                net.WriteInt(col.g, 8)
-                net.WriteInt(col.b, 8)
+                net.WriteUInt(col.r, 8)
+                net.WriteUInt(col.g, 8)
+                net.WriteUInt(col.b, 8)
             end
 
             net.SendToServer()
@@ -522,6 +528,7 @@ function VGUI_AbortScreen:Init()
     surface.PlaySound("destiny/dest_screen_sound.wav")
     local DermaPanel = vgui.Create("DFrame")
     if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+    if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, function() return self.Entity end) end
     DermaPanel:SetSize(370, 100)
     DermaPanel:Center()
     DermaPanel:SetTitle(AGP.L("agp_ui_imd_options", "IMD options"))

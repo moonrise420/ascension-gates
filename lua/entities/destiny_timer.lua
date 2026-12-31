@@ -78,7 +78,7 @@ if SERVER then
 
     net.Receive("CAP.DestinyTimer", function(len, ply)
         local self = net.ReadEntity()
-        if (not IsValid(self)) then return end
+        if (not IsValid(self) or self:GetClass() ~= "destiny_timer") then return end
         if (self:GetWire("Disable Use") >= 1) then return end
         local type = net.ReadInt(4)
 
@@ -513,6 +513,7 @@ if CLIENT then
         local val_font = util.tobool(net.ReadBit())
         local DermaPanel = vgui.Create("DFrame")
         if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+        if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, ent) end
         DermaPanel:SetSize(300, 160)
         DermaPanel:Center()
         DermaPanel:SetTitle("")

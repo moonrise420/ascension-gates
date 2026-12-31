@@ -12,6 +12,7 @@ function EFFECT:Init(data)
 	self.PartAlpha	= 255
 	self.PartAim	= {}
 	self.Emit	= ParticleEmitter(self.StartPos)
+	AGP.KeepOutOfSky(self.Emit)
 	self.Start	= CurTime()
 	self.End	= self.Start+15
 
@@ -44,7 +45,7 @@ end
 
 function EFFECT:Think()
 	self.Time = CurTime()
-	if self.Time > self.End then return end
+	if self.Time > self.End then AGP.FinishEmitter(self.Emit) return end
 	for i=1,self.Num do
 		local pos = self.Part[i]:GetPos()
 		self.PartAim[i] = (pos-self.PartPos[i]):GetNormal()
@@ -68,6 +69,7 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	local a = math.Clamp(self.PartAlpha, 0 ,255)
 	render.SetMaterial(matBlue)
 

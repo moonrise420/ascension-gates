@@ -43,6 +43,9 @@ if SERVER then
 
     function ENT:AcceptInput(name, activator, caller, data)
         if (name == "hurt") then
+            --
+            --
+            if (self.AGPTarget ~= nil and (not IsValid(self.AGPTarget) or (self.AGPTarget:IsPlayer() and not self.AGPTarget:Alive()))) then return end
             -- damage
             local dmginfo = DamageInfo()
             dmginfo:SetDamage(self.Damage)

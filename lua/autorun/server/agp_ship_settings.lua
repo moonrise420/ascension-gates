@@ -27,6 +27,17 @@ local SETTINGS = {
     -- switched on / off); the countdown of the ships' self-destruct key
     agp_ship_shield_visible = { def = 0, min = 0, max = 1, help = "Ships: the shield bubble stays visible while the shield is up (0 = only when hit or switched)" },
     agp_ship_destruct_time = { def = 5, min = 1, max = 600, help = "Ships: seconds of the self-destruct countdown" },
+    -- the Goa'uld motherships (agp_mothership_base): Ra's ship, Apophis' and Anubis' motherships
+    agp_mothership_health = { def = 100, min = 25, max = 400, help = "Goa'uld motherships: hull and shield strength in percent (new ships)" },
+    agp_mothership_damage = { def = 100, min = 0, max = 400, help = "Goa'uld motherships: weapon strength in percent" },
+    agp_mothership_dome = { def = 1, min = 0, max = 1, help = "Anubis' mothership: the dome weapon may be used" },
+    -- the devices from the series, page "AGP Devices" (agp_phased.lua, agp_pin_orb.lua)
+    agp_hammer_labyrinth = { def = 1, min = 0, max = 1, help = "Thor's Hammer sends a Goa'uld into its labyrinth (0 = only to a way out placed by hand)." },
+    agp_skull_time = { def = 300, min = 0, max = 3600, help = "Crystal skull: after so many seconds out of phase a player comes back by himself (0 = only by the skull)" },
+    agp_orb_time = { def = 120, min = 0, max = 3600, help = "Orb: lets go of everybody by itself after so many seconds (0 = never)" },
+    agp_orb_kill = { def = 0, min = 0, max = 1, help = "Orb: 1 = its veins can kill the pinned, 0 = they stop at 10 health" },
+    agp_orb_players = { def = 1, min = 0, max = 1, help = "Orb: 1 = pins players and NPCs, 0 = only NPCs" },
+    agp_orb_free = { def = 1, min = 0, max = 1, help = "Orb: 1 = a pinned player can struggle loose, 0 = somebody else has to help" },
     -- the ship weapons' energy (stargate/server/ship_weapons.lua; also made in stargate/shared/init.lua)
     agp_weapon_energy = { def = 1, min = 0, max = 2, help = "Ascension Gates: weapons' energy - 0 = free, 1 = use energy when connected to a network (unconnected fire free), 2 = always need energy" },
     -- weapons against ships: 1 = series power (ranked as in the series, hand weapons 5 %), 0 = AGP sandbox (each

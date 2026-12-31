@@ -443,8 +443,8 @@ if CLIENT then
 
                 if (IsValid(self.Entity)) then
                     Active = self.Entity:GetNetworkedString("Active")
-                    Strength = self.Entity:GetNWString("Strength")
-                    Size = self.Entity:GetNWString("Size")
+                    Strength = self.Entity:GetNWString("Strength", "0")
+                    Size = self.Entity:GetNWString("Size", "0")
                 else
                     Active = ""
                     Strength = 0

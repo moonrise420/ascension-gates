@@ -196,6 +196,7 @@ if SERVER then
                 end
             end
 
+            if (not IsValid(self.Missile[i])) then continue end -- (this warhead was removed: nothing to fire)
             self.Missile[i]:Remove()
             ent = ents.Create("horizon_missile")
             ent.Parent = ent
@@ -352,7 +353,7 @@ if CLIENT then
     }
 
     function ENT:Initialize()
-        self.FXEmitter = ParticleEmitter(self:GetPos())
+        self.FXEmitter = AGP.KeepEmitter(self, ParticleEmitter(self:GetPos()))
         self.Created = CurTime()
         self.Last = CurTime()
         self.Flying = false

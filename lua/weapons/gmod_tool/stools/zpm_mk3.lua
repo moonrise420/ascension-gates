@@ -78,7 +78,7 @@ function TOOL:PreEntitySpawn(p, e, model)
 end
 
 function TOOL:ControlsPanel(Panel)
-	Panel:NumSlider(SGLanguage.GetMessage("stool_zpm_mk3_capacity"),"zpm_mk3_capacity",0,100,4);
+	Panel:NumSlider(SGLanguage.GetMessage("stool_zpm_mk3_capacity"),"zpm_mk3_capacity",0,100,0);
 	Panel:CheckBox(SGLanguage.GetMessage("stool_autoweld"),"zpm_mk3_autoweld");
 	if(StarGate.HasResourceDistribution) then
 		Panel:CheckBox(SGLanguage.GetMessage("stool_autolink"),"zpm_mk3_autolink"):SetToolTip(SGLanguage.GetMessage("stool_autolink_desc"));

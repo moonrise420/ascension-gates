@@ -27,8 +27,8 @@ if SERVER then
         self.StartPos = self:GetPos()
         self.Entity:SetTrigger(true)
         self.Entity:SetRenderMode(RENDERMODE_TRANSALPHA)
-        -- AGP (test rcrings: on a flying ship nobody was taken - a ring flies to its spot over the platform, the ship flew on
-        -- meanwhile and it never got there): on what flies it moves in the platform's own space
+        -- AGP (on a flying ship nobody was taken - a ring flies to its spot over the platform, the ship flew on meanwhile and
+        -- it never got there): on what flies it moves in the platform's own space
         local p = self.Parent
         if (IsValid(p)) then
             local ship = p.SGRiderOf

@@ -29,6 +29,7 @@ function EFFECT:Init(data)
 	self.EntityO	= data:GetEntity() 	-- Give the overloader that is firing
 	if (not IsValid(self.EntityO)) then return end
 	self.EntityG	= self.EntityO:GetNetworkedEntity("remoteGate", nil)
+	if (not IsValid(self.EntityG)) then return end   -- (too far away: this game does not know it)
 	self.StartPos	= StarGate.GetEntityCentre(self.EntityG)
 	self.EntityE	= StarGate.FindEntInsideSphere(self.StartPos, 10, "event_horizon")[1]
 	self.Visibilty	= util.GetPixelVisibleHandle()
@@ -76,6 +77,7 @@ function EFFECT:SpawnLightning()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	if (not self.AimVector) then return end
 	local ANGLE = self.AimVector:Angle()
 	local fw = ANGLE:Forward()

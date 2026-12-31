@@ -36,10 +36,11 @@ function EFFECT:Init(data)
 end
 
 function EFFECT:Think( )
-	return (CurTime() - self.Created < self.LifeTime);
+	return (self.Created ~= nil and CurTime() - self.Created < self.LifeTime);
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	if(not IsValid(self.Parent)) then return end
 	local multiply = (CurTime() - self.Created)/self.LifeTime;
 	local time = CurTime() - self.Created;

@@ -158,6 +158,7 @@ if CLIENT then
 
 		local DermaPanel = vgui.Create( "DFrame" )
 		if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+		if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, ent) end
 	   	DermaPanel:SetSize(330, 90)
 		DermaPanel:Center()
 

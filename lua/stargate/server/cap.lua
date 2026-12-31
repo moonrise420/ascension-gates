@@ -691,7 +691,7 @@ function StarGate.RandomGateName(ply, ent, count, wire, mode)
     local conv = GetConVar("stargate_random_address")
 
     if (conv and conv:GetBool() or wire) then
-        if (IsValid(ent) and ent.IsStargate and ent:GetClass() ~= "stargate_orlin") then
+        if (IsValid(ent) and ent.IsStargate and (ent:GetClass() ~= "stargate_orlin" or ent.AGPEarth)) then
             if (mode == nil or mode <= 1) then
                 local randadr = ""
 

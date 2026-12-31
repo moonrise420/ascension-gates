@@ -93,6 +93,8 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
+	if (not self.SmallBeamStart) then return end   -- (the gate or the weapon is not known here)
 	if (not IsValid(self.Parent)) then return false end
 	local texcoor = CurTime()*-7;
 

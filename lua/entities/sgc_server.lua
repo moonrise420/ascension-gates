@@ -12,7 +12,7 @@ ENT.Spawnable = false
 ENT.AdminSpawnable = false
 
 properties.Add("SGCScreen.CodeMenu", {
-    MenuLabel = "Codes manager",
+    MenuLabel = AGP.L("agp_cm_codes", "Codes manager"), AGPLabel = "agp_cm_codes",
     Order = -10,
     MenuIcon = "icon16/page_key.png",
     Filter = function(self, ent, ply)
@@ -99,7 +99,7 @@ if SERVER then
 
     net.Receive("SGCScreen", function(len, ply)
         local ent = net.ReadEntity()
-        if not IsValid(ent) or ply ~= ent.Owner then return end
+        if not IsValid(ent) or ent:GetClass() ~= "sgc_server" or ply ~= ent.Owner then return end
         local tbl = net.ReadTable()
         ent.SelfDestructCodes = tbl.codes or {}
         ent.SelfDestructResetCodes = tbl.reset_codes or {}
@@ -400,7 +400,7 @@ if SERVER then
 
                     if gate.IsUniverseGate then
                         self:SetNW2Int("AddressType" .. i, 6)
-                    elseif gate:GetClass() == "stargate_tollan" then
+                    elseif gate:GetClass() == "stargate_tollan" or gate:GetClass() == "stargate_ori" then
                         self:SetNW2Int("AddressType" .. i, 5)
                     elseif gate:GetClass() == "stargate_atlantis" then
                         self:SetNW2Int("AddressType" .. i, 4)
@@ -1010,6 +1010,7 @@ else -- CLIENT
         local two_players = tbl.two_players or 1
         local DermaPanel = vgui.Create("DFrame")
         if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+        if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, ent) end
         DermaPanel:SetSize(530, 280)
         DermaPanel:Center()
         DermaPanel:SetTitle("")

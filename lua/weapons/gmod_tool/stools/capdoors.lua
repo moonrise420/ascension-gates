@@ -23,6 +23,7 @@ list.Set(TOOL.List,"models/madman07/doors/atl_door3.mdl",{});
 list.Set(TOOL.List,"models/madman07/doors/atl_door_glass.mdl",{});
 list.Set(TOOL.List,"models/soren/ori_door/ori_door.mdl",{});
 list.Set(TOOL.List,"models/soren/lantean_ship_door/lantean_ship_door.mdl",{});
+list.Set(TOOL.List,"models/agp/earth/sgc_door.mdl",{});
 
 
 --models/soren/ori_door/ori_frame.mdl
@@ -59,6 +60,8 @@ function TOOL:LeftClick(t)
 		model = "models/soren/ori_door/ori_frame.mdl"
 	elseif (model == "models/soren/lantean_ship_door/lantean_ship_door.mdl") then
 		model = "models/soren/lantean_ship_door/lantean_ship_door_frame.mdl"
+	elseif (model == "models/agp/earth/sgc_door.mdl") then
+		model = "models/agp/earth/sgc_door_frame.mdl"
 
 	else model = "models/madman07/doors/atl_frame.mdl"; end
 
@@ -74,10 +77,7 @@ function TOOL:LeftClick(t)
 	if (model == "models/madman07/doors/atl_frame.mdl") then
 		if diff_text then e:SetMaterial("madman07/doors/atlwall_red"); end
 	end
-	if (model == "models/madman07/doors/dest_frame.mdl") then e:SoundType(1);
-	elseif (model == "models/cryptalchemy_models/destiny/bridge_door/bridge_door_frame.mdl") then e:SoundType(3);
-	elseif (model == "models/soren/ori_door/ori_frame.mdl") then e:SoundType(4);
-	else e:SoundType(2); end
+	e:SoundType(e:SoundTypeOf(doormodel));
 
 	return true;
 end

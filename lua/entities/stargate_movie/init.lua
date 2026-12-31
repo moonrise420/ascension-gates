@@ -357,6 +357,245 @@ function ENT:AddRing()
 	e:Activate();
 end
 
+-- AGP: the gate as it was first drawn for the 1994 film (black teeth over brown fields, a tread round the rim, a bar down
+-- the top). Same gate, other models: same size, chevrons, symbols and ring, so dialling, wire and sounds stay as they are
+local CONCEPT = "models/agp/gates/agp_movie_concept_";
+function ENT:AGPSetConcept()
+	if (self.AGPConcept or not util.IsValidModel(CONCEPT.."rim_a.mdl") or not IsValid(self.Ring) or not self.Chevron) then return end
+	self.AGPConcept = true;
+	self.Models = { Base=CONCEPT.."frame.mdl", Ring=CONCEPT.."ring.mdl", Chevron=CONCEPT.."pair.mdl", ChevronMovie=CONCEPT.."holder.mdl", Rim=CONCEPT.."rim_a.mdl", RimB=CONCEPT.."rim_b.mdl" };
+	self:AGPNewBody(self.Models.Base);
+	for _,c in pairs(self.Ring:GetChildren()) do
+		if (IsValid(c) and c:GetClass():find("^prop_dynamic")) then
+			c:SetModel(self.Models.Ring);
+			self.AGPGlyphs = c;
+		end
+	end
+	for i=1,9 do
+		local c = self.Chevron[i];
+		if (IsValid(c)) then
+			local skin = c:GetSkin();
+			c:SetModel(i==7 and self.Models.ChevronMovie or self.Models.Chevron);
+			c:SetSkin(skin);
+		end
+	end
+	if (IsValid(self.Chevron[7])) then self.Chevron[7]:DrawShadow(true) end
+	self:AGPAddRim();
+	self.Entity:SetNWBool("AGPConceptGate",true); -- (the places of the chevrons' light: cl_init.lua)
+	self:TriggerInput("Film Symbols",1); -- (its ring has no others)
+	self:TriggerInput("Chevron Light",1); -- points and clamp light up when they grip, as drawn (a copy or a gate spawner's gate with its lights off: they switch it off again)
+end
+
+-- The drawn gate turns as a whole, held in the clamp at its top (a player's find in the drawing: it looks like a clamp on a gear). Its
+-- rim with tread and 40 teeth is one piece with the ring: a tooth on each border of the ring's 40 fields, so each symbol stands
+-- between two teeth. Those two are its chevron: when it locks under the clamp they grip it. The clamp (chevron 7) and the hoop stand
+-- still. Teeth that belong to a chevron are left out of the rim (body groups) and shown by the chevron's own model instead.
+-- TOOTH_AT: where chevron 1-9 stands on a gate at rest, degrees from the top
+local TOOTH_AT = {40,80,120,240,280,320,0,160,200};
+local FIELD, FIELDS = 9, 40; -- degrees of a field, fields round the ring
+local REST_SPEED = 12; -- degrees a second, for a rim that rests beside a field (a copy, an old save)
+local BRAKE = 55; -- degrees a second, each second: how the gate stops
+
+function ENT:AGPRimPart(mdl,parent)
+	local e = ents.Create("prop_dynamic_override");
+	e:SetModel(mdl);
+	e:SetKeyValue("solid",0);
+	e:SetPos(self.Entity:GetPos());
+	e:SetAngles(parent:GetAngles());
+	e:SetParent(parent);
+	e:SetDerive(self.Entity); -- Derive Material/Color from "Parent"
+	e:DrawShadow(false);
+	e:Spawn();
+	e:Activate();
+	e:SetLocalPos(vector_origin);
+	e:SetLocalAngles(angle_zero);
+	return e;
+end
+
+function ENT:AGPAddRim()
+	local rim = self:AGPRimPart(self.Models.Rim,self.Ring); -- (no shadow: a turning one flickered on the ground. The standing frame throws it)
+	self.AGPRim = rim;
+	self.AGPRimB = self:AGPRimPart(self.Models.RimB,rim); -- (teeth 20-39: a model takes no more than about 30 switches)
+	self.AGPSlip = 0;     -- how far the rim and the symbols stand from the ring's own angle, less than half a field
+	self.AGPNamed = {};   -- chevrons that have their place in this dialling
+	self.AGPFieldOf = {}; -- chevron -> field between its two teeth
+	self.AGPTurns = {};   -- chevrons, the one named last at the end: a tooth between two chevrons belongs to the later one
+	self.AGPPair = {};
+	for c=1,9 do
+		local t = self.Chevron[c];
+		if (c == 7) then t = self:AGPRimPart(self.Models.Chevron,rim); t:Fire("skin",6) end -- (chevron 7 is the clamp; its symbol has two teeth too)
+		if (IsValid(t)) then
+			t:SetParent(rim);
+			t:SetLocalPos(vector_origin);
+			self.AGPPair[c] = t;
+			self:AGPNameTeeth(c,self:AGPFieldAt(TOOTH_AT[c]),true);
+		end
+	end
+	self:AGPDealTeeth();
+	self.Entity:SetNWInt("AGPRimIndex",rim:EntIndex()); -- (the chevrons' light: cl_init.lua. The number: a player who got the gate before its rim kept no entity)
+end
+
+-- the field that stands so many degrees from the top now, or will as soon as the gate has stopped
+function ENT:AGPFieldAt(deg)
+	return math.Round(((self.AGPGoal or self.Ring:GetLocalAngles().r+self.AGPSlip)+deg)/FIELD)%FIELDS;
+end
+
+-- the two teeth beside this field are this chevron now
+function ENT:AGPNameTeeth(chev,field,later)
+	self.AGPFieldOf[chev] = field;
+	table.RemoveByValue(self.AGPTurns,chev);
+	table.insert(self.AGPTurns,chev);
+	if (IsValid(self.AGPPair[chev])) then self.AGPPair[chev]:SetLocalAngles(Angle(0,0,-field*FIELD)) end
+	self.Entity:SetNWInt("AGPField"..chev,field);
+	if (not later) then self:AGPDealTeeth() end
+end
+
+-- shows each tooth once: at its chevron, or on the rim. Tooth k stands between field k and k+1
+function ENT:AGPDealTeeth()
+	local owner = {};
+	for _,c in ipairs(self.AGPTurns) do
+		local f = self.AGPFieldOf[c];
+		if (IsValid(self.AGPPair[c])) then owner[(f-1)%FIELDS], owner[f] = c, c end
+	end
+	for k=0,FIELDS-1 do
+		local part = k < 20 and self.AGPRim or self.AGPRimB;
+		if (IsValid(part)) then
+			local bg = part:FindBodygroupByName("tooth"..k);
+			if (bg >= 0) then part:SetBodygroup(bg,owner[k] and 1 or 0) end
+		end
+	end
+	for c,t in pairs(self.AGPPair) do
+		if (IsValid(t)) then
+			local f = self.AGPFieldOf[c];
+			t:SetBodygroup(t:FindBodygroupByName("left"),owner[(f-1)%FIELDS] == c and 0 or 1);
+			t:SetBodygroup(t:FindBodygroupByName("right"),owner[f] == c and 0 or 1);
+		end
+	end
+end
+
+-- nothing is dialled and nothing is lit: chevron 1-9 are again the teeth nearest to the usual places of a gate
+function ENT:AGPTeethHome()
+	if (self.Active or self.NewActive or self.WireManualDial or self.IsOpen) then return false end
+	for c=1,9 do
+		if (self.Entity:GetNWBool("chevron"..c,false) or IsValid(self.Chevron[c]) and self.Chevron[c]:GetNWString("ChevAnim") == "chevlocked") then return false end
+	end
+	self.AGPNamed, self.AGPSymbolUp = {}, nil;
+	for c,deg in ipairs(TOOTH_AT) do self:AGPNameTeeth(c,self:AGPFieldAt(deg),true) end
+	self:AGPDealTeeth();
+	return true;
+end
+
+-- a chevron begins to lock. Dialled slowly or by hand its symbol stands under the clamp: the teeth beside it are this chevron.
+-- Dialled fast (or called) the chevrons stay where they are and only the last one is under the clamp
+function ENT:AGPTopTeeth(chev)
+	if (not self.AGPRim or not self.AGPPair[chev] or self.AGPNamed[chev]) then return end
+	if (chev != 7 and not self.AGPSymbolUp and not self.WireManualDial) then return end
+	self.AGPNamed[chev] = true;
+	self:AGPNameTeeth(chev,self:AGPFieldAt(0));
+end
+
+-- what the teeth beside the last symbol do along with the clamp, and the clamp along with the teeth of the others
+function ENT:AGPGrip(chev,input,value,delay)
+	if (not self.AGPRim) then return end
+	local t = self.AGPPair[7];
+	if (chev != 7) then t = self.AGPNamed[chev] and tostring(value):find("^LockUnlock") and self.Chevron[7] or nil end
+	if (IsValid(t)) then t:Fire(input,value,delay or 0) end
+end
+
+-- a stopped ring that turns on (it does after a very short way): stopped again
+function ENT:AGPHoldRing()
+	local gate, ring = self.Entity, self.Ring;
+	for _,t in ipairs({0.05,0.15,0.3}) do
+		timer.Simple(t,function()
+			if (IsValid(gate) and IsValid(ring) and not gate.AGPRingOn) then ring:Fire("stop","",0) end
+		end);
+	end
+end
+
+-- how far the gate still turns when it is told to stop now
+function ENT:AGPStopWay()
+	local v = self.AGPSpeed or 0;
+	return v*v/(2*BRAKE)+(v > 1 and 2.2 or 0);
+end
+
+-- by hand (Wire): the angle the gate would stop at now
+function ENT:AGPStopAngle()
+	return self.Ring:GetLocalAngles().r+self.AGPSlip+(self.AGPTurnDir or 1)*self:AGPStopWay();
+end
+
+-- The ring is told to stop: it coasts, and never to the same place. What is seen brakes evenly instead and stands still exactly
+-- with the wanted symbol under the clamp ("want": the symbol's angle; none: the next field), never past it and back
+function ENT:AGPStopAt(want)
+	if (not IsValid(self.AGPRim) or self.AGPGoal and not want) then return end
+	local at, dir = self.Ring:GetLocalAngles().r+self.AGPSlip, self.AGPTurnDir or 1;
+	local way = want and math.AngleDifference(want,at)*dir;
+	if (not way or way <= 0) then
+		local v = self.AGPSpeed or 0;
+		if (v < 1) then want = math.Round(at/FIELD)*FIELD;
+		else want = dir*math.ceil((at*dir+v*v/(2*BRAKE))/FIELD-0.001)*FIELD end
+		way = math.max((want-at)*dir,0);
+	end
+	self.AGPGoal = math.NormalizeAngle(want);
+	self.AGPSpeed = self.AGPSpeed or 0;
+	self.AGPGoalSpeed = math.max(self.AGPSpeed,way*1.8); -- (it stands before the clamp grips, 0.97 seconds from now)
+	self.AGPBrake = math.max(BRAKE,way > 0.1 and self.AGPGoalSpeed^2/(2*way) or BRAKE);
+end
+
+-- a symbol's angle on this ring, and the symbol that comes to stand under the clamp (turned by hand, it is the one to be taken)
+function ENT:AGPSymbolAngle(k)
+	local symbols = self.IsConcept and self.SymbolsLockConcept or self.SymbolsLock;
+	return tonumber(symbols[tonumber(k) or k]);
+end
+function ENT:AGPNameSymbol()
+	local name = "";
+	for k,v in pairs(self.IsConcept and self.SymbolsLockConcept or self.SymbolsLock) do
+		if (math.abs(math.AngleDifference(tonumber(v) or 999,self.AGPGoal)) < 1) then name = tostring(k) end
+	end
+	self.RingSymbol, self.RingSymbol7Chev = name, name;
+	self.Entity:SetWire("Ring Symbol",name);
+	self.Entity:SetWire("Ring Chev7 Symbol",name);
+end
+
+function ENT:AGPTurnTick()
+	if (not IsValid(self.AGPRim)) then return end
+	local dt = engine.TickInterval();
+	local ring = self.Ring:GetLocalAngles().r;
+	local d = math.AngleDifference(ring,self.AGPRingWas or ring);
+	self.AGPRingWas = ring;
+	local slip = self.AGPSlip;
+	if (self.AGPRingOn) then
+		-- it turns with the ring; what was left between the two goes away on the move, never against the way it turns
+		self.AGPGoal = nil;
+		if (math.abs(d) > 0.001) then
+			slip = math.Approach(slip,0,math.abs(d)*0.6);
+			self.AGPTurnDir = d > 0 and 1 or -1;
+		end
+		self.AGPSpeed = math.abs(d+slip-self.AGPSlip)/dt;
+	else
+		if (not self.AGPGoal) then self:AGPStopAt() end
+		local at = ring-d+self.AGPSlip; -- (what was seen a moment ago)
+		local way = math.AngleDifference(self.AGPGoal,at);
+		local left = math.abs(way);
+		local v = REST_SPEED;
+		if (way*(self.AGPTurnDir or 1) > 0 and self.AGPGoalSpeed > 1) then
+			v = math.min(math.Approach(self.AGPSpeed,self.AGPGoalSpeed,150*dt),math.sqrt(2*self.AGPBrake*left));
+			v = math.max(v,1);
+		end
+		local step = math.min(v*dt,left);
+		self.AGPSpeed = step/dt;
+		slip = math.AngleDifference(at+(way > 0 and step or -step),ring);
+	end
+	if (self.AGPSlip != slip) then
+		self.AGPSlip = slip;
+		local a = Angle(0,0,slip);
+		self.AGPRim:SetLocalAngles(a);
+		if (IsValid(self.AGPGlyphs)) then self.AGPGlyphs:SetLocalAngles(a) end
+	end
+	self.AGPTurning = self.AGPRingOn or self.AGPSpeed > 0;
+	if (self.AGPTurning) then self.AGPAway = true;
+	elseif (self.AGPAway and self:AGPTeethHome()) then self.AGPAway = nil end
+end
+
 function ENT:ActivateRingSound(pitch)
  	util.PrecacheSound(self.Sounds.Slow);
 	self.RingSound = CreateSound(self.Entity, self.Sounds.Slow);
@@ -368,6 +607,11 @@ end
 --################# Makes it rotate or stop @aVoN
 function ENT:ActivateRing(b,classic,loop,fast,dir)
 	if(not IsValid(self.Ring)) then return end;
+	self.AGPRingOn = b;
+	if (b and self.AGPClampLit) then -- it let go
+		self.AGPClampLit = nil;
+		if (IsValid(self.Chevron[7]) and not self.Entity:GetNWBool("chevron7",false)) then self.Chevron[7]:Fire("skin",2) end
+	end
 	if(b) then
 		if (not fast) then
 			self.IsConcept = self:IsConceptDHD();
@@ -406,11 +650,17 @@ function ENT:ActivateRing(b,classic,loop,fast,dir)
 			self.Ring.WireMoving = true;
 		end
 	else
+		if (self.AGPRim) then
+			local hand = self.Ring.WireMoving and self.WireEncodeSymbol == "" and self.WireLockSymbol == "";
+			if (not self.AGPGoal) then self:AGPStopAt(hand and self.RingSymbol7Chev != "" and self:AGPSymbolAngle(self.RingSymbol7Chev) or nil) end
+			if (hand) then self:AGPNameSymbol() end
+		end
 		if (self.RingSound and not loop) then
 			self.RingSound:Stop();
 			self.Entity:SetWire("Ring Rotation",0);
 		end
 		self.Ring:Fire("stop","",0);
+		self:AGPHoldRing();
 		self.Ring.Moving = false;
 		self.Ring.WireMoving = false;
 		self.WireEncodeSymbol = "";
@@ -475,6 +725,7 @@ end
 --################# Think function added by AlexALX
 function ENT:RingTickMovie()
 		if (IsValid(self.Ring)) then
+			if (self.AGPRim) then self:AGPTurnTick() end -- AGP: the drawn gate turns as a whole, all its symbols lock at the top
 			if (self.Outbound and self.Ring.Moving and self.DiallingSymbol != "" and self.DiallingChevron != "") then
 				local angle = tonumber(math.NormalizeAngle(self.Ring.Entity:GetLocalAngles().r))+3;
 				local isconcept = self.IsConcept;
@@ -485,7 +736,7 @@ function ENT:RingTickMovie()
 				local need = tonumber(symbols[tonumber(self.DiallingSymbol) or self.DiallingSymbol]);
 				if (!need) then self:AbortDialling(); self.Ring.Moving = false; else
 					need = need+3;
-					local chevron = tonumber(self.DiallingChevron);
+					local chevron = self.AGPRim and 7 or tonumber(self.DiallingChevron);
 					if (chevron <= 3) then
 						need = need - (40*chevron);
 					elseif (chevron >= 4 and chevron < 7) then
@@ -498,7 +749,9 @@ function ENT:RingTickMovie()
 					if (need<0) then need = need+360; end
 					local stop = self:StopFormula(angle,need,self.tickSlowDial[1],self.tickSlowDial[2]); --(angle >= need-0.3 and angle <= need+0.3);
 					if (stop and not self.Shutingdown) then
+						if (self.AGPRim) then self:AGPStopAt(need-3) end
 						self.Entity:ActivateRing(false,false,true);
+						self.AGPSymbolUp = true;
 						self.Entity:DHDSetAllBusy();
 						self.Ring.Moving = false;
 						self.Entity:PauseActions(true);
@@ -561,7 +814,7 @@ function ENT:RingTickMovie()
 						end
 					end;
 					if (chevron==7) then chevron = 8 end;
-					if (lock) then chevron = 7 end;
+					if (lock or self.AGPRim) then chevron = 7 end;
 					if (chevron <= 3) then
 						need = need - (40*chevron);
 					elseif (chevron >= 4 and chevron < 7) then
@@ -575,6 +828,7 @@ function ENT:RingTickMovie()
 					if (lock) then
 						local stop = self:StopFormula(angle2,need,self.tickSlowDial[1],self.tickSlowDial[2]); --(angle >= need-0.3 and angle <= need+0.3);
 						if (stop and not self.Shutingdown) then
+							if (self.AGPRim) then self:AGPStopAt(need) end
 							self.Entity:ActivateRing(false,false,true);
 							self.Entity:SetNWBool("ActRotRingL",false);
 							self.Ring.WireMoving = false;
@@ -590,6 +844,7 @@ function ENT:RingTickMovie()
 					else
 						local stop = self:StopFormula(angle,need,self.tickSlowDial[1],self.tickSlowDial[2]); --(angle >= need-0.3 and angle <= need+0.3);
 						if (stop and not self.Shutingdown) then
+							if (self.AGPRim) then self:AGPStopAt(need) end
 							self.Entity:ActivateRing(false,false,true);
 							self.Entity:SetNWBool("ActRotRingL",false);
 							self.Ring.WireMoving = false;
@@ -652,6 +907,11 @@ function ENT:RingTickMovie()
 					end
 				end;
 				if (chevron==7) then chevron = 8 end;
+				if (self.AGPRim) then
+					chevron = 7; -- the symbol it would stop at now
+					angle2 = (self:AGPStopAngle()+3)%360;
+					angle = angle2;
+				end
 				if (chevron <= 3) then
 					angle2 = angle2 + (40*chevron);
 				elseif (chevron >= 4 and chevron < 7) then
@@ -862,7 +1122,7 @@ function ENT:TriggerInput(k,v,mobile,mdhd)
 			self:ApplyClassic()
 		end
 	elseif(k == "Film Symbols") then -- AGP: the film's symbols on the ring (Giza, or Abydos when the point of origin is Abydos)
-		self.FilmGlyphs = (v >= 1);
+		self.FilmGlyphs = (v >= 1 or self.AGPConcept == true);
 		self.Entity:SetNWBool("AGP_FilmGlyphs",self.FilmGlyphs);
 		local poo = self.Entity:GetNWInt("AGP_PoO",0);
 		if (self.FilmGlyphs and poo >= 3 and poo <= 5) then
@@ -947,20 +1207,23 @@ end
 --################# Activates or deactivates a chevron @aVoN
 function ENT:ActivateChevron(chev,b,inbound,nosound)
 	if(not (self and self.Chevron)) then return end;
+	if (b) then self:AGPTopTeeth(chev) end
 	if(self.Chevron[chev]) then
-		if(b and self.Chevron[chev]:GetNetworkedString("ChevAnim") != "chevlocked") then
+		if(b and (not IsValid(self.Chevron[chev]) or self.Chevron[chev]:GetNetworkedString("ChevAnim") != "chevlocked")) then
 			if (not IsValid(self.Chevron[chev])) then
 				self.Entity:Sparks(chev);
 			    timer.Simple(0.1, function()
-		            self.SparkEnt:Fire("StopSpark", "", 0);
+		            if (IsValid(self) and IsValid(self.SparkEnt)) then self.SparkEnt:Fire("StopSpark", "", 0) end
 			    end);
 				return
 			end
 			self.Chevron[chev]:Fire("SetAnimation","Lock",0);
+			self:AGPGrip(chev,"SetAnimation","Lock");
 			self.Chevron[chev]:SetNWString("ChevAnim","chevlocked");
 			if (not nosound) then self.Entity:ChevronSound(chev,true,inbound,false); end
-		elseif (not b and self.Chevron[chev]:GetNWString("ChevAnim") == "chevlocked") then
+		elseif (not b and IsValid(self.Chevron[chev]) and self.Chevron[chev]:GetNWString("ChevAnim") == "chevlocked") then
 			self.Chevron[chev]:Fire("SetAnimation","UnLock",0);
+			self:AGPGrip(chev,"SetAnimation","UnLock");
 			self.Chevron[chev]:SetNWString("ChevAnim","chevunlocked");
 			if (not nosound) then self.Entity:ChevronSound(chev,true,false,true); end;
 		end
@@ -972,20 +1235,25 @@ end
 
 function ENT:ActivateChevronLight(chev,b)
 	if(not (self and self.Chevron)) then return end;
+	if (b) then self:AGPTopTeeth(chev) end
 	if(self.Chevron[chev]) then
 		if(b) then
 			if (IsValid(self.Chevron[chev])) then
 				self.Chevron[chev]:Fire("skin",1);
+				self:AGPGrip(chev,"skin",1);
+				if (self.AGPRim and chev != 7 and self.AGPNamed[chev] and IsValid(self.Chevron[7])) then self.Chevron[7]:Fire("skin",1); self.AGPClampLit = true end -- (the clamp glows with the points it grips)
 				self.Entity:SetNWBool("chevron"..chev,true); -- Dynamic light of the chevron
 			else
 				self.Entity:Sparks(chev);
 			    timer.Simple(0.1, function()
-		            self.SparkEnt:Fire("StopSpark", "", 0);
+		            if (IsValid(self) and IsValid(self.SparkEnt)) then self.SparkEnt:Fire("StopSpark", "", 0) end
 			    end);
 			end
 		else
-			if (chev == 7) then
+			if (not IsValid(self.Chevron[chev])) then -- (missing: only the light below)
+			elseif (chev == 7) then
 				self.Chevron[chev]:Fire("skin",2);
+				self:AGPGrip(chev,"skin",6);
 			else
  				self.Chevron[chev]:Fire("skin",6);
 			end
@@ -996,21 +1264,25 @@ end
 
 --################# Makes chevrons go up and down @aVoN
 function ENT:ChevronAnimation(chev,classic)
+	self:AGPTopTeeth(chev);
 	if (not IsValid(self.Chevron[chev])) then
 		self.Entity:Sparks(chev);
 	    timer.Simple(0.1, function()
-            self.SparkEnt:Fire("StopSpark", "", 0);
+            if (IsValid(self) and IsValid(self.SparkEnt)) then self.SparkEnt:Fire("StopSpark", "", 0) end
 	    end);
 		return
 	end
 	if (classic) then
 		if (self.RingInbound) then
 			self.Chevron[chev]:Fire("SetAnimation","LockUnlock",0.4);
+			self:AGPGrip(chev,"SetAnimation","LockUnlock",0.4);
 		else
 			self.Chevron[chev]:Fire("SetAnimation","LockUnlockLong",0);
+			self:AGPGrip(chev,"SetAnimation","LockUnlockLong");
 		end
 	else
 		self.Chevron[chev]:Fire("SetAnimation","LockUnlockMovie",0);
+		self:AGPGrip(chev,"SetAnimation","LockUnlockMovie");
 	end
 end
 
@@ -1054,6 +1326,8 @@ function ENT:ChevronSound(chev,fast,inbound,b,classic,wire)
 end
 
 function ENT:Shutdown() -- It is called at the end of ENT:Close or ENT.Sequence:DialFail
+	self.AGPAway, self.AGPSymbolUp = true, nil; -- (the drawn gate, AGPTurnTick)
+	if (self.AGPNamed) then self.AGPNamed = {} end
 	self.DiallingSymbol = "";
 	self.DiallingChevron = "";
 	self.RingSymbol = "";
@@ -1097,5 +1371,11 @@ function ENT:DialFailSound()
 end
 
 if (StarGate and StarGate.CAP_GmodDuplicator) then
-	duplicator.RegisterEntityClass( "stargate_movie", StarGate.CAP_GmodDuplicator, "Data" )
+	duplicator.RegisterEntityClass( "stargate_movie", function(ply,data)
+		local e = StarGate.CAP_GmodDuplicator(ply,data);
+		-- AGP: the drawn look at once, before anything is welded to it (a new model gets a new physics body)
+		local info = istable(data.EntityMods) and data.EntityMods.StarGateExtraDupeInfo;
+		if (IsValid(e) and istable(info) and info.AGPConcept) then e:AGPSetConcept() end
+		return e;
+	end, "Data" )
 end

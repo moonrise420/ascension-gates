@@ -2,6 +2,7 @@
 ring_ancient = Rings (Ancient)
 ring_goauld = Rings (Goa'uld)
 ring_ori = Rings (Ori)
+ring_film = Rings (Movie)
 ring_panel_ancient = Ring Panel (Ancient)
 ring_panel_goauld = Ring Panel (Goa'uld)
 ring_panel_ori = Ring Panel (Ori)
@@ -104,7 +105,7 @@ weapon_tac = TAC
 weapon_wraith_grenade = Wraith Grenade
 
 // Player Misc Weapons
-weapon_misc_cat = Misc Weapons
+weapon_misc_cat = Misc
 weapon_misc_atanik = Atanik Armband
 weapon_misc_virus = AGV
 weapon_misc_gdhd = Goa'uld Mobile DHD

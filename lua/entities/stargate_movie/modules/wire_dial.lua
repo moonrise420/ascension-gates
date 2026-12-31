@@ -44,7 +44,7 @@ function ENT.Sequence:SeqEncodeChevron(dialchev, address)
 		end
 	end
 	action:Add({f=self.BlockWire,v={self,true},d=0}); -- Block wire
-	action:Add({f=self.ActivateRing,v={self,false},d=0}); -- Stop the ring
+	action:Add({f=self.ActivateRing,v={self,false},d=(self.AGPTurning and 1 or 0)}); -- Stop the ring (AGP: the drawn gate turns as a whole; its clamp grips it once it stands)
 	local s = dialchev
 	if (dialchev == 7 or dialchev == 8) then
 		s = s+1;
@@ -72,13 +72,13 @@ function ENT.Sequence:SeqEncodeChevron(dialchev, address)
 	end
 	if (classicmode) then
 		if (not sgctype) then
-			action:Add({f=self.ChevronSound,v={self,s,false,false,false,true},d=1.7}); -- Chevron Locked
-			action:Add({f=self.ActivateChevronLight,v={self,s,true},d=0.8}); -- Chevron lights up
+			action:Add({f=self.ChevronSound,v={self,s,false,false,false,true},d=(self.AGPRim and 0.3 or 1.7)}); -- Chevron Locked
+			action:Add({f=self.ActivateChevronLight,v={self,s,true},d=(self.AGPRim and 2.2 or 0.8)}); -- Chevron lights up
 		end
 	else
 		if (chevlight) then
-			action:Add({f=self.ChevronSound,v={self,s},d=1.7}); -- Chevron Locked
-			action:Add({f=self.ActivateChevronLight,v={self,s,true},d=0.8});
+			action:Add({f=self.ChevronSound,v={self,s},d=(self.AGPRim and 0.3 or 1.7)}); -- Chevron Locked
+			action:Add({f=self.ActivateChevronLight,v={self,s,true},d=(self.AGPRim and 2.2 or 0.8)});
 		else
 			action:Add({f=self.ChevronSound,v={self,s},d=2.5}); -- Chevron Locked
 		end
@@ -120,7 +120,7 @@ function ENT.Sequence:SeqChevron7Lock(dialchev,address,fail,busy)
 	end
 	action:Add({f=self.BlockWire,v={self,true},d=0}); -- Block wire
 	action:Add({f=self.SetDiallingSymbol,v={self,dialsymbol,dialchev},d=0});
-	action:Add({f=self.ActivateRing,v={self,false},d=0}); -- Stop the ring
+	action:Add({f=self.ActivateRing,v={self,false},d=(self.AGPTurning and 1 or 0)}); -- Stop the ring (AGP: the drawn gate turns as a whole; its clamp grips it once it stands)
 	action:Add({f=self.SetWire,v={self,"Dialed Symbol",dialsymbol},d=0}); -- Wire
 	action:Add({f=self.DHDSetChevronWire,v={self,dialchev},d=0});
 	if (not fail or busy) then

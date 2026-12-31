@@ -46,10 +46,10 @@ if (CLIENT) then
 	language.Add("Undone_janus_door", "Undone Janus Door"); -- AGP: own undo name (was fading_door)
 
 	function TOOL:BuildCPanel()
-		self:AddControl("Header",   {Text = "#Tool_janus_door_name", Description = "#Tool_janus_door_desc"});
+		self:AddControl("Header",   {Text = "#tool.janus_door.name", Description = "#tool.janus_door.desc"});
 		self:AddControl("CheckBox", {Label = AGP.L("agp_ui_reversed_starts_no_solid_becomes_solid", "Reversed (starts non-solid, becomes solid)"), Command = "janus_door_reversed"});
 		self:AddControl("CheckBox", {Label = AGP.L("agp_ui_toggle_active", "Toggle Active"), Command = "janus_door_toggle"});
-		self:AddControl("Numpad",   {Label = "Button", ButtonSize = "22", Command = "janus_door_key"});
+		self:AddControl("Numpad",   {Label = SGLanguage.GetMessage("stool_toggle"), ButtonSize = "22", Command = "janus_door_key"});
 	end
 
 	-- AGP: was "TOOL.LeftClick = checkTrace": called as self:LeftClick(tr), checkTrace got the tool as its trace and

@@ -1,11 +1,4 @@
 
-hook.Add("SetupPlayerVisibility","ScreenPVSChecks",function(ply)
-  for _,ent in pairs(ents.FindByClass("gmod_sg_monitor")) do
-    if ent.On and ent.Screen == 6 and IsValid(ent.Server) and IsValid(ent.Server.LockedGate) and ply:TestPVS(ent) then
-      AddOriginToPVS(ent.Server.LockedGate:GetPos())
-    end
-  end
-end)
 ---------------------
 -- Screen: IDC s1 --
 -- Author: glebqip --
@@ -66,7 +59,7 @@ else
   function SCR:Draw(MainColor, SecondColor, ChevBoxesColor)
   local malp = self:GetMonitorEntity("MALP")
   if self:GetMonitorBool("MALPConnected",false) and IsValid(malp) then
-    render.RenderView( {
+    AGP.RenderView( {
       origin = malp:LocalToWorld(Vector( 32.5, 15, 35.5 )), -- change to your liking
       angles = malp:LocalToWorldAngles(Angle( 0, 0, 0 )), -- change to your liking
       x = 1,
@@ -149,3 +142,4 @@ else
   end
 end
 
+-- (unfinished and switched off by its author: it gives no SCR back, so the monitor does not offer it)

@@ -1,14 +1,14 @@
--- The felt map's live prop layer. The felt map (sv_field.lua) is the map's own brushes, felt once and kept on disk: a
--- prop felt into it would stay there when it is moved, unfrozen or eaten. So near props bugs walked with their legs -
--- slower, and at the edge of a pile of a player's props a bug hung about 10 s (random round 87265). This layer is kept
--- apart from it and lives only while the game runs: the
--- players' frozen things (every 2 s where each one is and how it is turned) are felt round each one into their own
--- blocks, with rays that hit only those props. The felt map reads the nearer
--- of the two (F.PropRaw in sv_field.lua's raw()). A prop that comes, moves, is unfrozen or goes: its blocks are felt
--- again (a little each tick), and till then the bugs there walk with their legs as before. Props that move freely stay
--- with the legs - nothing could keep up with them. agp_rep_propfelt 0: off (the legs near props, as before). Not
--- saved (no FCVAR_ARCHIVE, a new name): stopped test runs had saved the old agp_rep_feltprops 0 into the author's server.vdf and
--- the author's game started with the layer off.
+--
+--
+--
+--
+--
+--
+--
+--
+--
+--
+--
 local R = AGP.Rep
 local F = R.Field
 if not F then return end
@@ -41,10 +41,10 @@ local HOTBUDGET = 0.0015
 -- there is time" still felt one a tick; R.Ease)
 local hotAllow, queueAllow = 0, 0
 
--- (which things: every frozen solid thing the players put down - not only plain props (prop_physics, the ways' own list
--- V.psig) but a Stargate, its DHD, its ramp, a SENT; the author's game: bugs by the gate ramp walked with their legs,
--- wobbled at a curb beside it. Not: what moves on its own - doors, lifts, trains, vehicles -, ships (bugs board
--- those), players, NPCs, bugs, parts fixed onto something else)
+--
+--
+--
+--
 P.sig = P.sig or {}       -- thing -> where it is and how it is turned, as text (felt again when it changes)
 local MOVERS = { func_door = true, func_door_rotating = true, prop_door_rotating = true, func_movelinear = true, func_tracktrain = true,
 	func_rotating = true, func_platrot = true, func_train = true, func_physbox = true }

@@ -1,5 +1,158 @@
 # Changelog
 
+## 1.2.0
+**New: buildings and ships**
+- Pyramid of Ra, the pointed pyramid of Abydos with its temple gate, ramp and two obelisks. It is hollow: E on the stone door slides it aside, E on the door frame shuts it (Wire: Open Door, Toggle Door, Door Open). A passage and a pillar hall with fire bowls lead up to a room for a Stargate and a DHD. One of its stone tablets lacks a symbol.
+- Pyramid of Ra + Gate, a second spawn entry with the Abydos ramp, the Movie gate with the Abydos symbols and the Movie DHD in its gate room.
+- Ra's Ship, the pyramid ship of the 1994 film: its corner shells slide apart when it lands and its clamps swing down onto what it stands on, for example the pyramid.
+- Apophis' Mothership and Anubis' Mothership. Anubis' ship opens its dome (Mouse2) and fires one heavy beam at the crosshair, every 20 seconds. The three ships have cannons, shield, hyperdrive and dial menu like the other big ships; E gets in from up to 900 units away, because their hulls hang high.
+- The Gadmeer Ship: slow and heavy. Mouse1 fires one heavy shot, Mouse2 held drops a wall of fire from its front edge.
+- Daedalus (Concept): the first design of the Daedalus, after its concept drawing. Mouse1 fires missiles, Mouse2 held the rail guns; key 1 shows the view from the main bridge. An open F-302 bay on each side.
+- Server settings for the three motherships (Stargate > Config > AGP Ships): strength of hull and shield, strength of the weapons, dome weapon on or off.
+
+**New: gates, DHDs and ramps**
+- Stargate (Orlin, Full Size): the Orlin gate as big as a normal Stargate, standing in the full size ramp. It dials fast, burns out after a trip and stays private like the small one.
+- Stargate (Earth-Built, Small): the small Orlin gate's size, built as a proper machine. It never burns out, closes and dials again like a normal gate and has its own address.
+- The Atlantis gate can wear the Milky Way's or the Universe gate's symbols: right-click > Ring symbols, the Wire input Ring Symbols (0, 1, 2) or two new spawn entries. Addresses and dialling stay the same.
+- Stargate (Destiny, Concept): the Destiny gate as it was first drawn, with the plates and the writing of the drawing.
+- Stargate (Orlin, Concept): the small Orlin gate as it was first drawn, wrapped in silver, with frost and cold vapour on its coolers, hung in a timber frame. It dials and burns out like the Orlin gate; burnt out, its wrapping has melted.
+- Stargate (Movie, Concept): the gate of the 1994 film as it was first drawn, a bronze face that slopes from its high outer edge down to the opening, black points on it and an open chain round the rim. The clamp at the top holds it, and the whole gate turns in it while dialling; every symbol locks in the window of the clamp.
+- Stargate (Tollan, Concept): the Tollan gate as it was first sketched, a flat ring of stainless steel with star patterns etched into it. A polished steel sheet closes the opening until the gate opens; by Wire or with an iris computer and its codes it stays shut like an iris, and the context menu takes it off.
+- A new model in the Iris tool: the iris as it was first drawn, seven leaves with a star of folded tips in the middle.
+- Stargate (Ori): pale stone, silver ribs and blue-white light, an own design in the style of the Ori. It comes standing in its stone base with steps on both sides and two bowls of embers; the gate alone and the base alone are in the menu, too.
+- DHD (Tollan), white with blue lights, and DHD (Laptop), a field laptop. Its screen is the dialling screen of the SGC: each locked symbol stands in its own box, joined by a red line to the chevron that locked for it; 7, 8 and 9 symbols, incoming wormholes and the iris are shown too.
+- Eight ramps: Creek Mountain of the 1994 film, with four clamps, a walkway through the ring and light tubes along it; Abydos; the platform of the third Alpha Site, whose warning lanterns follow its gate; the SGC of the far future with its line of light and the red clamps that hold the gate; the SGC ramp without the hanging clamps; the Moebius ramp with a walkway; a cradle in which the Universe gate rolls; Goa'uld clamps that hold a gate by themselves.
+- SGC door in the door tool, one steel leaf that slides into the wall, with or without hazard stripes.
+
+**New: from the 1994 film**
+- Rings (Movie): nine rings instead of five, with falcon feathers cut into their panels.
+- M.A.L.P. (Movie), the probe of the film on its rubber tracks, and M.A.L.P. (Six Wheels).
+- Death Glider (Movie) with two staff cannons under its wings.
+The rings, the M.A.L.P. and the Death Glider of the series stay as they are.
+
+**New: devices from the series**
+- Orbanian Naquadah Reactor: a generator with a glowing core.
+- Thor's Hammer: its blue light passes over everybody who comes near. People go their way, a Goa'uld is held and sent into a labyrinth under the ground. The only way out leads through the caves and under the hammer, whose red light kills the symbiote; the host lives. A Goa'uld NPC becomes an SG team member there. The way out can also be placed by hand.
+- Furling Doorway: a stone lock with eight crystals; every doorway has its own code of four signs. Dialled to each other, two doorways are open for 15 seconds, for players and things.
+- Crystal Skull: whoever looks into it for four seconds is out of phase. Nobody sees them, they pass through people and doors, can use nothing and cannot be hurt. A second look, the anti-phase device or the time brings them back.
+- Alien Orb: E wakes it, then its rods pin up to five people in sight to the wall behind them or to the edge of the map. It lets go when a free person holds E on it, when a Stargate near it opens a way out, after a time or by Wire. A pinned player can also struggle free (admins can switch that off).
+- Asgard Dialer in the weapons list: opens the dial menu of the Stargate nearby, and the gate opens at once without a burst.
+- Settings page AGP Devices (Stargate > Config) for hammer, skull and orb.
+
+**Changed: gates**
+- After a trip a gate waits only 10 seconds for things that lie still in it or beside it, then it shuts. What is in the ring is destroyed. It still waits for players and for whatever moves.
+- The kawoosh and the opening and closing of the event horizon are drawn with sharper pictures and finer drops. Shape, size, timing and colours stay as they were (setting HD event horizons).
+- The Supergate's event horizon is HD like that of the other gates and stays sharp up close.
+- A gate connected to a black hole draws its event horizon out of the back of the ring as a funnel of blue-violet water, like in SG-1 "A Matter of Time". Before, a striped spiral turned inside the ring.
+- Such a gate pulls in only what is in front of its ring. Before, things and players behind it were pulled too.
+- The Movie gate has the water vortex of the 1994 film: after the burst it grows out of the back of the ring and stays there as long as the gate is open.
+- "Rear vortex" in the context menu of a gate: only with a black hole, always or never. Copies and maps saved with the gate spawner keep the choice.
+
+**Changed: menus, languages and weapons**
+- The spawn menu: the ramps are a group of their own, sorted by world, and so are the DHDs; a Buildings group holds both pyramids and the Ships Hangar; gates and DHDs are sorted by Series, Movie and Concept; every group has its own icon.
+- Every item and ramp in the spawn menu has its name in all 12 languages; about 80 were in English everywhere.
+- More hints, C menu entries, console windows, hover texts and ship displays are in all 12 languages.
+- The help (Q menu, Ascension Gates, Config, Help) covers the new things.
+- The PowerGrid group shows power sources and life support under their own headings.
+- 43 more tools have a picture.
+- The Anti-Replicator Gun's wave can be seen coming out of the gun. The Ori staff glows at its head when it fires.
+
+**Fixed: gates and travel**
+- Players and NPCs vanished a step before the event horizon and appeared in front of the far one. They are now seen walking into its surface and coming out of it.
+- An NPC that ran through a gate sank down to the ground for about a second when it arrived.
+- Things leave a gate as fast as they went in. Before, some came out faster or slower.
+- A car sent through a gate came out wrecked: on the way its wheels fell on through the ground and turned it over. It drives out on its wheels now. Known: in the gate room of the Destiny it can still come out crooked now and then.
+- A Stargate or DHD carried through a gate on a ship lost its ring, chevrons or buttons: they stayed invisible. They come out as they went in.
+- In single player, going back through an open Virgo gate killed the traveller. The way back works again.
+- In single player, a Stargate standing on the hull of the Destiny stayed behind in view, without her, during the FTL jump. It is hidden with her now.
+- A long ship came out above the ring of the far gate. It comes out straight through it now.
+- Shots of the Ha'tak, the Al'kesh, the Destiny, the Traveler and others pass a gate as shots.
+- What was cut at the edge of a flickering horizon also cut the next one who came through the same spot.
+- A gate that opened before the gate it had called stayed without a way out and killed whoever walked in.
+- After a gate had shut at the end of its full time, the gate it had called could later shut a new wormhole that had nothing to do with it.
+- A gate set on a ramp in the moment the old one was removed stood in front of the ramp's place.
+- Ramps with lights or moving parts stayed dark with an iris on the gate; the gate overloader and the Gate Weapon could aim at the iris instead of the gate.
+- With the point of origin Abydos the gate still had Earth's symbol at the top; only the DHD changed.
+- One field of the Alteran gate's ring had no glyph.
+- The light that runs round the Wormhole X-Treme! gate jumped one plate past every second chevron and back before it locked.
+- The Tollan gate without a ramp: the two chevrons at the foot are no longer black.
+- Removing the small Orlin gate left its ramp standing, and the gate puffed smoke when it was spawned.
+- Iris computer: a right code that came while the iris still moved was lost; Auto-close leaves an iris alone that was already shut when the wormhole came.
+- Transport rings: things and NPCs could end up on top of a ring or sink into the ground. What is taken from below by hanging rings no longer arrives deep in the ground.
+
+**Fixed: event horizon and effects**
+- While a gate opened, its white flash was cut into hard wedges for a moment.
+- When a Milky Way gate opened, one could look through its white for a moment before the horizon came, longest with a high ping.
+- The Supergate's event horizon left a gap to the ring and had a jagged edge. It fills the whole ring now, also while it opens and closes.
+- The ripple of whatever goes through a gate cut holes into the horizon; from afar the grass beside the ring showed in it.
+- While an iris opened or shut in front of an open gate, the horizon's waves smeared its steel into the opening.
+- The event horizon of the Orlin gates was often drawn over smoke in front of it.
+- Big ships low over the ground and big explosions were drawn a second time, giant and see-through, in the sky of the map.
+- Fire and smoke of big explosions near the ground are no longer cut off in straight lines.
+- A heavy beam (Ori, Asgard and others) fired at the sky ended in the air.
+- The effects of energy shots, the Zat, grenades and missiles never ended completely and piled up in long fights.
+- The keys of a DHD at the edge of a shadow are lit evenly.
+
+**Fixed: ships and vehicles**
+- The M.A.L.P. came out of a gate without wheels and high above the ground, and destroyed after a trip its body floated up. Where it was placed it hung in the air, and parked it crept away.
+- The M.A.L.P.'s signal keeps its gate open, also with a second gate or an iris nearby. The gate and the M.A.L.P. are free again when the player using them leaves the server. A wrecked one lets go of the camera with E.
+- F-302 and Shuttle: the fire streams out behind the ship, seen by everyone.
+- F-302, Shuttle, Tel'tak and M.A.L.P.: a repaired hull brings the broken systems back.
+- The pilot of a Shuttle that was shot down stayed unseen in the next life.
+- Out of a kino, a harvester, a control chair or a ship you are as hurt as before (you came out fully healed).
+- Near the edge of the map the camera of a big ship stood outside the world, and the sky turned black.
+- A kino no longer shows its own shell in its picture, and a kino or monitor picture no longer turns the screen white.
+- The M.A.L.P. camera, the Tel'tak's view from below and the countdown of a bomb are right on a tilted device.
+- Destiny: no black squares in the sky where the windows of its hidden rooms are; the kino dispenser of the gate room stands against the wall; "Slow recharge on maps without a star" can really be switched off.
+- Ship displays grow with long names and lines, nothing lies over each other. The Ha'tak's blast size setting shows the right step.
+
+**Fixed: weapons and hand devices**
+- The shots of the hand weapons leave the weapon. They were first seen far out in the middle of the screen.
+- The wave of the Anti-Replicator Gun started left of the player's eyes; the hand device's push and the Ori hand blast leave the hand; in third person the hand device's beam and the Zat's shot start at the device, and the staff's glow sits on its head.
+- The P90, the sidearm, the staff and Ronon's gun showed Half-Life 2's muzzle flash beside the weapon.
+- A thrown grenade leaves the hand when the hand lets go. With the Wraith Grenade a piece of the left sleeve hung in the corner of the view.
+- After putting the Zat away the next weapon looked like the Zat for half a second.
+- The P90's scope no longer opens when the gun is lowered again at once.
+- About one energy shot in thirty hurt the people inside a raised shield bubble.
+- The life signs detector kept sounding after changing weapons or tools.
+- The hints of hand devices stay on the screen in every language and can be read on bright ground.
+
+**Fixed: devices**
+- With two control chairs, gravity controllers, shaped charges or Anti Gate Viruses in use, keys, settings or commands went to the wrong one. The control chair's panels fit on small screens.
+- The gravity controller's Wire inputs AirbrakeX, AirbrakeY, AirbrakeZ and GlobalBrake did nothing; a copy or an updated one keeps its own settings.
+- The gate chips "Set stargate name" and "Get stargate ring angle" work.
+- The industrial construction device can make the Ancient Obelisk again; construction devices no longer forget a thing started right after the last one, and rest when their work is removed.
+- Copied ZPM hubs answer to E on their ZPM.
+- The SGC monitor's page "7 Chevron" showed a far gate still or not at all.
+- Alarms and hums stop when their device is removed. The windows of gates, rings and other devices close with it, and E pressed twice opens a window only once.
+- Whoever was hidden by Merlin's device stayed out of phase for good when the last device was removed; it keeps hiding after getting out of a ship.
+- Sodan cloak, Merlin's device and a cloaked Jumper no longer end each other.
+- A Goa'uld host was freed by a trip through a gate, and now and then a grey sheet lay over the host's sight.
+- A stunned player no longer dies when an admin cleans the map up.
+- Goa'uld, Prior and Wraith NPCs of the menu have the body box of a person and no longer rise and drop near each other.
+- A copied Ori door opened with the Atlantis door's sound; doors loaded from a map file knew only two sounds.
+- Some 30 Lua errors with things removed while they were in use.
+
+**Fixed: gate spawner and maps**
+- Saved maps keep a gate's point of origin, the film symbols of the Movie gate and the Atlantis gate's alternative slow dial. Maps have to be saved once more for it.
+- A gate name with = in it made the game drop all gates of a saved map; names with # ; quotes or % are kept, too.
+- The gates and rings built into ships and the Asuran satellite are no longer saved as loose ones.
+- sb_gooniverse_v4 and sb_battlegrounds_r2: the second DHD that hung in the air under the Atlantis console is gone.
+
+**Fixed: servers and rights**
+- Players who are not admin could not paste copies of some items (braziers, force field, armories, walkable Ha'tak and Destiny and others). Pasted devices belong to who pasted them.
+- A device that a server allows only for certain player groups could be copied by everyone.
+- Any player could set off any Directional Nuke; now only its owner. The type of a control chair, a gate's "Galaxy" and "Blocked" settings and the channel of the communication stones ask for the same rights as the rest.
+- Faked network messages can no longer work devices or raise errors.
+
+**Fixed: menus and languages**
+- After a change of the language in the game, the C menu and the names in the Weapons and Entities tabs follow it.
+- With a window of the addon open, things under the mouse no longer get a flashing outline.
+- Check box labels on settings pages could be squeezed into a narrow column or run into the scroll bar.
+- Red errors when something with a hover text was removed while a player looked at it.
+
+New content zips (Resources 1 and 3: models, materials and sounds of everything new).
+
 ## 1.1.7
 **Fixed**
 - The Ori staff (and the Goa'uld staff, Wraith blaster, Asuran gun and Ronon's gun) could stop firing with a Lua error (agp_muzzle.lua: attempt to call method 'SetupBones') when the player's game had not yet reported where the weapon's tip is; the server then looked for the tip itself with a function the server does not have. It now works without it.

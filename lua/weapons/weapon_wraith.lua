@@ -92,7 +92,7 @@ function SWEP:SecondaryAttack()
     end)
 
     timer.Simple(0.1, function()
-        if (IsValid(self)) then
+        if (IsValid(self) and IsValid(self.Owner)) then
             self.Owner:SetAnimation(PLAYER_ATTACK1)
             self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK_2)
             self.Weapon:SetNextSecondaryFire(CurTime() + 0.5)

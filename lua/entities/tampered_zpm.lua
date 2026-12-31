@@ -159,7 +159,7 @@ function ENT:Think()
 	            self:Sparks();
 	        end
 	        timer.Simple(0.1, function()
-			    if(IsValid(self.Entity))then
+			    if(IsValid(self) and IsValid(self.SparkEnt))then
 	 	            self.SparkEnt:Fire("StopSpark", "", 0);
 				end
 	     	end);
@@ -236,6 +236,7 @@ function ENT:Sparks()
 	local vec1 = math.random(-3,3);
 	local vec2 = math.random(-3,3);
 	local vec3 = math.random(-3,3);
+	if (not IsValid(self.SparkEnt)) then return end
 	self.SparkEnt:SetPos(self.Entity:LocalToWorld(Vector(vec1,vec2,vec3)));
 	self.SparkEnt:SetAngles(self.Entity:GetAngles()+Angle(rang,rang,0));
 	self.SparkEnt:Fire("SparkOnce", "", 0);
@@ -331,7 +332,7 @@ function ENT:Draw()
 
 			if(IsValid(self.Entity))then
 	            add = self.Entity:GetNetworkedString("add");
-	            perc = self.Entity:GetNWString("perc");
+	            perc = self.Entity:GetNWString("perc", "0");
 	            eng = self.Entity:GetNWString("eng");
 	        end
 

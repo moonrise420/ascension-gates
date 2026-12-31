@@ -55,6 +55,7 @@ SWEP.WElements = {
 
 if SERVER then
 	function SWEP:OnDrop()
+		if (self.Sound) then self.Sound:Stop() end
 		self:SetNWBool("WorldNoDraw",false);
 		return true;
 	end
@@ -697,4 +698,4 @@ if (AGP and AGP.BlueprintArms) then
 end
 
 -- AGP: its buttons are heard (agp_weapon_hands.lua)
-if (AGP and AGP.ClickSounds) then AGP.ClickSounds(SWEP, { primary = "weapons/atlantis_scanner.wav", volume = 0.35, gap = 2 }) end
+if (AGP and AGP.ClickSounds) then AGP.ClickSounds(SWEP, { primary = "weapons/atlantis_scanner.wav", volume = 0.35, gap = 3.3, once = 3.2 }) end

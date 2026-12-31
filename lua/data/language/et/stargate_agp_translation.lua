@@ -437,7 +437,7 @@ stargate_cap_menu_03 = Destiny pearelv
 stargate_cap_menu_04 = Tollan ioonkahur
 stargate_cap_menu_39 = Ascension Gatesi laevad
 stargate_cap_menu_40 = Iirise arvuti
-stargate_cap_sbox_01 = Animeeritud kaldteed
+stargate_cap_sbox_01 = Animeeritud rambid
 stargate_cfg_reload = Laadi seaded uuesti
 stargate_cfg_reloaded = Seaded edukalt uuesti laaditud!
 stargate_cfg_save = Salvesta ja laadi uuesti
@@ -1184,8 +1184,8 @@ Kuidas kasutada:
 5. Süsteemi väljalülitamiseks hoia arvutil E-d all.]]
 stool_sgcscreen_controls = [[Juhtimine:
 
-- Vajuta Num 0 (vaikimisi), et programmide vahel vahetada; märgi programm nooleklahvidega ja vali see Enteriga.
-- Enesehävitus: mine ekraanile "Värav aktiivne" ja hoia all Num 1; sisesta oma kood; vajuta Enter; vajuta Num 1, et pomm aktiveerida.
+- Vajuta Ctrl (vaikimisi), et programmide vahel vahetada; märgi programm nooleklahvidega ja vali see Enteriga.
+- Enesehävitus: mine ekraanile "Värav aktiivne" ja vajuta F1 (vaikimisi); sisesta oma kood; vajuta Enter; vajuta uuesti F1, et pomm aktiveerida.
 - Katkestamine: mine ekraanile "Värav aktiivne" ja sisesta ainult oma katkestuskood. Seejärel vajuta Enter.
 - Valimine: mine aadressiraamatu ekraanile, vali nooleklahvidega üks aadress ja vajuta kaks korda Enter.
 - Käsitsi valimine: sisesta soovitud aadress valimisarvuti ekraanile.

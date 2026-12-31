@@ -586,8 +586,8 @@ local function passable(e)
     return true
 end
 
-AP._floors = function(...) return floors(...) end   -- for the self-test
-AP._evaluate = function(...) return evaluate(...) end   -- for the self-test
+AP._floors = function(...) return floors(...) end   --
+AP._evaluate = function(...) return evaluate(...) end   --
 AP._supported = function(...) return supported(...) end
 local function walkable(mins, maxs)
     local nx, ny = math.floor((maxs.x - mins.x) / CELL), math.floor((maxs.y - mins.y) / CELL)

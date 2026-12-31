@@ -19,7 +19,7 @@ local function L(key, fallback, ...)
 end
 
 SWEP.PrintName = L("wp_mimetisor", "Mimetic imaging device")
-SWEP.Category = L("weapon_misc_cat", "Misc Weapons")
+SWEP.Category = L("weapon_misc_cat", "Misc")
 SWEP.ClassName = "mimetisor"
 SWEP.Author = "Ascension Gates"
 SWEP.Purpose = (AGP and AGP.L) and AGP.L("agp_wp_mimetisor_p", "Look like someone else (SG-1, 'Foothold')") or "Look like someone else (SG-1, 'Foothold')"

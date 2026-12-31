@@ -1,6 +1,6 @@
 --[[
-	Ascension Gates: the ramps of the three ramp tools from the spawn menu (Ascension Gates > StarGates and Rings, under
-	"Ramps", lua/stargate/client/menu.lua). A click spawns the ramp where the player looks, as its tool does with that
+	Ascension Gates: the ramps of the three ramp tools from the spawn menu (Ascension Gates > Ramps,
+	lua/stargate/client/menu.lua). A click spawns the ramp where the player looks, as its tool does with that
 	model: the same class, place and angle, the same limits, welding, undo and cleanup - so gates, DHDs and rings snap
 	onto it as onto a ramp from the tool.
 ]]

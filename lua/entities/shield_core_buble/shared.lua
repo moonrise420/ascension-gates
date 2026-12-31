@@ -18,10 +18,10 @@ function ENT:GetTraceSize()
 	return self.Entity:GetNWVector("TraceSize",Vector(1,1,1));
 end
 
---################# AGP: the shield core bubble as a hard wall (server and client, so the client predicts it too) #################
--- The author's rule: nothing from outside gets in (players, NPCs, props, shots, blasts); what was inside when the
--- bubble went up, shots from there, and the owner (immunity on) may pass. Both realms use the same shape and the
--- same rule: the server from its own fields, the client from the networked values (cached in the bubble's client Think).
+--
+--
+--
+--
 AGP_SC = AGP_SC or {}
 local SC = AGP_SC
 

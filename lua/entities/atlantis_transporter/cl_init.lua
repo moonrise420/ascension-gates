@@ -176,6 +176,7 @@ local function RingTransporterShowWindow(um)
 	Window:SetPos( (ScrW()/2 - 250) / 2, ScrH()/2 - 75 )
 	Window:SetVisible( true )
 	Window:SetEntity(ent)
+	if (AGP and AGP.CloseWith) then AGP.CloseWith(Window, ent) end
 	Window:UpdateList()
 end
 usermessage.Hook("AtlantisTransporterShowWindow", RingTransporterShowWindow)
@@ -297,6 +298,7 @@ local function RingTransporterEditWindow(um)
 	Window:SetPos( (ScrW() / 2 - 250) / 2, ScrH() / 2 - 75 )
 	Window:SetVisible( true )
 	Window:SetEntity(ent)
+	if (AGP and AGP.CloseWith) then AGP.CloseWith(Window, ent) end
 	Window:SetVal(um:ReadString(),um:ReadBool(),um:ReadString(),um:ReadBool())
 end
 usermessage.Hook("AtlantisTransporterEditWindow", RingTransporterEditWindow)

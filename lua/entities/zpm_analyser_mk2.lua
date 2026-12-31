@@ -123,11 +123,7 @@ if SERVER then
 				ent:SetUseType(SIMPLE_USE)
 
 				ent.Use = function()
-					local constr = constraint.FindConstraint(self, "Weld")
-
-					if (constr and IsValid(constr.Entity[1].Entity)) then
-						constr.Entity[1].Entity:EjectZPM()
-					end
+					if (IsValid(self) and self.ZPM.Ent == ent) then self:EjectZPM() end   -- (its first weld can be the one to a ship or prop: Lua error)
 				end
 
 				-- AGP: placed and welded after the touch callback (collision changes inside it can crash)
@@ -308,6 +304,8 @@ if SERVER then
 	end
 
 	function ENT:OnRemove()
+		if (self.Sound) then self.Sound:Stop() end   -- (a looping sound: it ends with the device)
+		if (StarGate.WireRD and StarGate.WireRD.OnRemove) then StarGate.WireRD.OnRemove(self) end
 		if (self.ZPM.IsValid) then
 			self:EjectZPM()
 		end

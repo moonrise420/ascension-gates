@@ -577,7 +577,7 @@ if CLIENT then
                     dlight.Pos = self:GetPos()
                     dlight.Decay = 100
                     dlight.Brightness = 1
-                    dlight.Size = self.Entity:GetNWString("perc") + lightadd
+                    dlight.Size = (tonumber(self.Entity:GetNWString("perc")) or 0) + lightadd
                     dlight.DieTime = CurTime() + 1
                     dlight.r = zpmcol.r
                     dlight.g = zpmcol.g

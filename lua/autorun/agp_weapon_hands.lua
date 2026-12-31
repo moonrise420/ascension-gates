@@ -32,6 +32,7 @@ end
 -- the old arms
 function AGP.OwnHands(SWEP, armMats)
     SWEP.UseHands = true
+    SWEP.AGPOwnHands = true
     if (SERVER) then return end
     local hidden = {}
     local function arms(vm)
@@ -55,6 +56,33 @@ function AGP.OwnHands(SWEP, armMats)
         for _, i in ipairs(arms(vm)) do vm:SetSubMaterial(i, nil) end   -- (the view model is shared by every weapon)
         if (oldPost) then return oldPost(self, vm, wep, ply) end
     end
+end
+
+-- an old model with a right arm only (the Wraith grenade): the left arm of the player's hands found no bone to follow and
+-- its sleeve hung in the upper left corner of the view. It is folded into one point behind the eye there.
+if (CLIENT) then
+    local left = {}   -- hands model -> its left arm's bones
+    local function fold(hands)
+        if (not hands.AGPOneArm) then return end
+        local mdl = hands:GetModel()
+        if (not left[mdl]) then
+            local t = {}
+            for i = 0, hands:GetBoneCount() - 1 do if ((hands:GetBoneName(i) or ""):find("_L_", 1, true)) then t[#t + 1] = i end end
+            left[mdl] = t
+        end
+        local M = Matrix()
+        M:SetTranslation(EyePos() - EyeAngles():Forward() * 50)
+        M:SetScale(Vector(0, 0, 0))
+        for _, i in ipairs(left[mdl]) do if (hands:GetBoneMatrix(i)) then hands:SetBoneMatrix(i, M) end end
+    end
+    hook.Add("PreDrawPlayerHands", "AGP.OneArm", function(hands, vm, _, wep)
+        hands.AGPOneArm = IsValid(wep) and wep.AGPOwnHands and IsValid(vm) and not vm:LookupBone("ValveBiped.Bip01_L_UpperArm") or nil
+        if (not hands.AGPOneArm) then return end
+        -- (the hands follow the view model's bones when they are drawn: a change made before that is lost, one made in the callback stays)
+        if (not hands.AGPOneArmHook) then hands.AGPOneArmHook = true hands:AddCallback("BuildBonePositions", fold) end
+        hands:SetupBones()
+        fold(hands)
+    end)
 end
 
 -- an item made with the SWEP Construction Kit, whose old first-person model had arms of its own: first person now
@@ -282,8 +310,26 @@ end
 
 -- (the night's sweep of all weapons: "a click that is not heard feels like nothing happened") a device's buttons are
 -- heard: AGP.ClickSounds(SWEP, { primary = "...", secondary = "...", reload = "...", level = 60 }) at the end of a
--- weapon file plays the sound when that button is used (CAP's own button sounds; at most every `gap` s).
+-- weapon file plays the sound when that button is used (CAP's own button sounds; at most every `gap` s). (a
+-- player's report: the life signs detector's sound went on for good after the weapon was changed: its file is a loop. once =
+-- seconds: such a sound is stopped after one pass, and as soon as the item is put away, dropped or gone)
 function AGP.ClickSounds(SWEP, snd)
+    local function quiet(self)
+        local on = self.AGPClickOn
+        if (not on) then return end
+        self.AGPClickOn = nil
+        if (IsValid(on[1])) then on[1]:StopSound(on[2]) end
+    end
+    if (snd.once) then
+        for _, name in ipairs({ "Holster", "OnDrop", "OnRemove" }) do
+            local old = SWEP[name]
+            SWEP[name] = function(self, ...)
+                quiet(self)
+                if (old) then return old(self, ...) end
+                if (name == "Holster") then return true end
+            end
+        end
+    end
     local function wrap(name, s, gap)
         if (not s) then return end
         local old = SWEP[name]
@@ -291,7 +337,12 @@ function AGP.ClickSounds(SWEP, snd)
             local o = self:GetOwner()
             if (SERVER and IsValid(o) and (self["AGPSnd" .. name] or 0) < CurTime()) then
                 self["AGPSnd" .. name] = CurTime() + (gap or snd.gap or 0.4)
+                if (snd.once) then quiet(self) end
                 o:EmitSound(s, snd.level or 60, snd.pitch or 100, snd.volume or 0.8)
+                if (snd.once) then
+                    self.AGPClickOn = { o, s }
+                    timer.Create("AGP.ClickSound" .. self:EntIndex(), snd.once, 1, function() if (IsValid(self)) then quiet(self) end end)
+                end
             end
             if (old) then return old(self, ...) end
         end
@@ -347,12 +398,12 @@ if (SERVER) then
     end)
 end
 
--- AGP.WorldMerged(SWEP, { model = "...", convar = "..." }) (suite hdevab): in third person the holder wears another
--- model than the weapon's world model - one whose pieces hang on the hand's and the fingers' own bones (the
--- Goa'uld hand device: A build script agp_hdevice_build.py), so the game's bonemerge lays it on the
--- hand and bends it with the fingers on every body. The dropped weapon stays its world model. convar "off": the
--- world model as it is, to compare. the hand device: on a body without ring finger bones in
--- third person (GMod's citizens) the ring and little finger's pieces move with the middle finger
+--
+--
+--
+--
+--
+--
 --
 AGP.HandDeviceStandIn = {
     ["ValveBiped.Bip01_R_Finger3"] = "ValveBiped.Bip01_R_Finger2",

@@ -285,6 +285,11 @@ if CLIENT then
 		if (not (P.Linked and P:Linked()) or P:IsDormant()) then return false end
 		local fs = P:GetFrameSelf()
 		if (IsValid(fs) and fs:GetNWBool("AGPCloaked")) then return false end   -- a cloaked ship shows no doorways
+		-- a window of rooms that are hidden for this camera (it stands outside of them) is hidden with them
+		if (IsValid(fs) and fs.AGPHiddenVolume) then
+			local mn, mx = fs:WorldSpaceAABB()
+			if (not pos:WithinAABox(mn, mx)) then return false end
+		end
 		if (P:GetPos():DistToSqr(pos) > DRAWDIST * DRAWDIST) then return false end
 		local inRect, l = P:InRect(pos)
 		if (l.x > 0) then return true end
@@ -537,7 +542,7 @@ if CLIENT then
 				render.PushCustomClipPlane(n, n:Dot(E:GetPos()) - 0.5)
 				AGP_PORTAL_DRAWING = true
 				-- as World Portals renders: the same tone mapping as the normal view, so the doorway shows no edge
-				render.RenderView({ origin = camPos, angles = camAng, x = 0, y = 0, w = w, h = h, fov = fov,
+				AGP.RenderView({ origin = camPos, angles = camAng, x = 0, y = 0, w = w, h = h, fov = fov,
 					drawviewmodel = false, drawhud = false, dopostprocess = false, drawmonitors = false,
 					bloomtone = true, viewid = 1 })
 				AGP_PORTAL_DRAWING = false

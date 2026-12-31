@@ -15,6 +15,7 @@ local OWN = {
 	stargate_movie = { open = "AlexALX/stargate/movie/open.mp3", close = "AlexALX/stargate/movie/close.mp3" },
 	stargate_infinity = { open = "stargate/sg1/open.mp3", close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_tollan = { open = "stargate/sg1/open.mp3", close = "stargate/stargate/eh/eh_usual_close.wav" },
+	stargate_ori = { open = "stargate/sg1/open.mp3", close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_virgo = { open = "stargate/sg1/open.mp3", close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_universe = { open = "stargate/universe/gate_open.mp3", close = "stargate/universe/gate_close.mp3" },
 	stargate_orlin = { open = "stargate/orlin/orlin_open.wav", close = "stargate/orlin/orlin_close.wav" },

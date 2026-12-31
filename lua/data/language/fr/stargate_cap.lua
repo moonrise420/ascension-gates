@@ -2,6 +2,7 @@
 ring_ancient = Anneaux (Ancien)
 ring_goauld = Anneaux (Goa'uld)
 ring_ori = Anneaux (Ori)
+ring_film = Anneaux (Film)
 ring_panel_ancient = Panneau d'anneaux (Ancien)
 ring_panel_goauld = Panneau d'anneaux (Goa'uld)
 ring_panel_ori = Panneau d'anneaux (Ori)
@@ -51,7 +52,7 @@ entity_teltak = Tel'tak
 entity_dart = Dart Wraith
 
 // Main Entities
-entity_main_cat = Divers
+entity_main_cat = Appareils divers
 entity_obelisk = Obélisque Ancien
 entity_antiprior = Dispositif anti-Prêcheur
 entity_apple_core = Noyau du Destinée
@@ -102,7 +103,7 @@ weapon_tac = TAC
 weapon_wraith_grenade = Grenade Wraith
 
 // Player Misc Weapons
-weapon_misc_cat = Autres armes
+weapon_misc_cat = Divers
 weapon_misc_atanik = Bracelet Atanik
 weapon_misc_virus = Virus Aschen
 weapon_misc_gdhd = DHD mobile Goa'uld

@@ -23,7 +23,7 @@ function ENT:Allowed(e,allow_parented)
 	if(
 		-- Must have a valid physics object and has to be unfrozen (except on crossbow_bolt or rpg_missile)
 		(
-			-- (SpaceGrid chat: a SpaceGrid ship's hull is a frozen body that its keel carries - it travels too)
+			-- (a SpaceGrid ship's hull is a frozen body that its keel carries - it travels too)
 			phys and phys:IsValid() and (phys:IsMoveable() or e.SpaceGridHull) and
 			-- Do not teleport parente stuff or it may crash the server
 			(allow_parented or not e:GetParent():IsValid()) and
@@ -70,7 +70,9 @@ function ENT:GetBones(e,pos)
 				table.insert(bones,{
 					Entity=bone,
 					Position=e:WorldToLocal(bone:GetPos()),
+					Angles=e:WorldToLocalAngles(bone:GetAngles()), -- AGP: see ENT:AGPMoveBones
 					Velocity=e:WorldToLocal(pos+bone:GetVelocity()),
+					Spin=bone:GetAngleVelocity(), -- (its own turning, a wheel's rolling: the same at any angle)
 				});
 			end
 		end
@@ -219,7 +221,7 @@ function ENT:PrepareTeleport(t)
 	-- that much lower. Its own parts are passed by.
 	local own = {e};
 	for _,v in pairs(t.Attached) do own[#own+1] = v end;
-	for _,v in ipairs(table.Copy(own)) do for _,c in ipairs(v:GetChildren()) do own[#own+1] = c end end;
+	for _,v in ipairs(table.Copy(own)) do for _,c in pairs(v:GetChildren()) do own[#own+1] = c end end;
 	local trace={
 		-- On our side
 		util.QuickTrace(p[1],-1*dir,g[1]:GetTraceIgnoredEntities(unpack(own))),
@@ -289,9 +291,9 @@ function ENT:GetEntitiesForTeleport(e)
 				return false;
 			end
 		end
-		-- (SpaceGrid chat) what goes along although nothing holds it to the contraption: a ship docked in its hangar
-		-- (StarCore, sv_dock.lua, names its parts). It was left out of the ride and met the far gate on its own as the
-		-- carrier came out - an incoming gate removed it. Only what may travel; it never stops the rest.
+		-- what goes along although nothing holds it to the contraption: a ship docked in its hangar (StarCore,
+		-- sv_dock.lua, names its parts). It was left out of the ride and met the far gate on its own as the carrier
+		-- came out - an incoming gate removed it. Only what may travel; it never stops the rest.
 		local along = {};
 		hook.Run("StarGate.TeleportAlong", e, entities, along);
 		if (#along > 0) then
@@ -307,6 +309,71 @@ function ENT:GetEntitiesForTeleport(e)
 		return {Entity=e,Attached=entities};
 	end
 	return false;
+end
+
+-- AGP: a thing driven by physics leaves the far gate with exactly the speed it went in with, turned to that gate. Before,
+-- the new speed was added to the old one it still had: with both gates facing the same way the two cancelled out and it only
+-- crept out, with the gates facing each other's way it shot out twice as fast; a car or seat got no new speed at all. (Once
+-- more a moment later: right after the move the engine can lose it.)
+function ENT:AGPExitSpeed(e, vel)
+	local function set()
+		local phys = IsValid(e) and e:GetPhysicsObject();
+		if (IsValid(phys) and phys:IsMoveable() and not e.AGPSetDownNow) then phys:Wake(); phys:SetVelocity(vel) end -- (a car: ENT:AGPSetDown)
+	end
+	set();
+	timer.Simple(0.05, set);
+end
+
+-- AGP: a car's wheels, a body's limbs: each to its place on the thing, with its speed AND turned with it. Before, they kept
+-- the direction they had at the first gate: the springs snapped them round and a car came out of the gate tumbling. (a body
+-- that was moved still reports its old place and angle in the same tick, unless it was moved as a teleport: SetPos with
+-- true first, then the angle. Nothing may read a place back here, so a second move sets them all again from the thing.)
+function ENT:AGPMoveBones(e, bones)
+	if (bones and #bones > 0) then e.AGPBonesNow = bones end -- (for ENT:AGPArriveFree in the same tick)
+	for _,v in ipairs(bones or {}) do
+		if (IsValid(v.Entity)) then
+			v.Entity:SetPos(e:LocalToWorld(v.Position), true);
+			if (v.Angles) then v.Entity:SetAngles(e:LocalToWorldAngles(v.Angles)) end
+			v.Entity:SetVelocity(e:LocalToWorld(v.Velocity)-e:GetPos());
+		end
+	end
+end
+
+-- AGP: a car's wheels are the engine's: it brings them along by itself in the next tick, but facing as before, and turns them
+-- round with a jerk in the moment the car's body is free (not before, however long the body stands). With its speed at
+-- once, that jerk threw the car aside and sometimes spun it round. So all of it stands still where it comes out, is free
+-- without speed for a few ticks (the body is kept quiet, the wheels turn round), then goes on with its speed.
+function ENT:AGPSetDown(e, bones, settle)
+	if (not IsValid(e) or not e:IsVehicle() or #bones < 2) then return end
+	local list = {};
+	for _, v in ipairs(bones) do
+		local b = v.Entity;
+		if (IsValid(b) and b:IsMotionEnabled()) then
+			list[#list + 1] = { Body = b, Vel = e:LocalToWorld(v.Velocity) - e:GetPos(), Spin = v.Spin };
+			b:EnableMotion(false);
+		end
+	end
+	local tick = engine.TickInterval();
+	settle = settle or 4;
+	e.AGPSetDownNow = true;
+	timer.Simple(tick * 2.5, function()
+		for _, t in ipairs(list) do
+			if (IsValid(t.Body)) then t.Body:EnableMotion(true); t.Body:Wake() end
+		end
+	end);
+	for i = 0, settle do
+		timer.Simple(tick * (2.6 + i), function()
+			for _, t in ipairs(list) do
+				local b = t.Body;
+				if (IsValid(b)) then
+					local go = i == settle;
+					b:SetVelocity(go and t.Vel or vector_origin);
+					if (b.SetAngleVelocity) then b:SetAngleVelocity(go and t.Spin or vector_origin) end
+				end
+			end
+			if (i == settle and IsValid(e)) then e.AGPSetDownNow = nil end
+		end);
+	end
 end
 
 --################# Teleportation function for the EntityTables @aVoN
@@ -372,13 +439,9 @@ function ENT:TeleportEntity(t,base,basedata)
 		e.___dir = 1;
 		e:SetPos(pos.New);
 		e:SetAngles(ang);
+		self:AGPExitSpeed(e, vel.New);
 		-- ######### Move the bones of the entity
-		if(bones) then
-			for _,v in pairs(bones) do
-				v.Entity:SetPos(e:LocalToWorld(v.Position));
-				v.Entity:SetVelocity(e:LocalToWorld(v.Velocity)-e:GetPos());
-			end
-		end
+		self:AGPMoveBones(e, bones);
 	-- ######### normal Entity teleport (The "rest")
 	else
 		-- ######### Some special entity behaviour
@@ -401,7 +464,13 @@ function ENT:TeleportEntity(t,base,basedata)
 			e:SetPos(pos.New);
 		end
 		if(e:IsNPC()) then ang.Delta.p = 0 ang.Delta.r = 0 end -- Remove roll and pitch from NPCs
-		e:SetAngles(ang.Old + ang.Delta + Angle(0,180,0));
+		local out = ang.Old + ang.Delta + Angle(0,180,0);
+		if (e:IsNPC()) then out:Normalize() end -- AGP: a yaw of 360 instead of 0 made an NPC turn round on arrival
+		e:SetAngles(out);
+		if (e:IsNPC()) then
+			if (e.SetIdealYawAndUpdate) then e:SetIdealYawAndUpdate(out.y) end -- and it wants to face the way it comes out
+			StarGate.AGPJumped(e);
+		end
 
 		-- AGP: Half-Life 2's shots and thrown things (grenades, bolts, combine balls...) leave the far horizon with exactly
 		-- their speed, turned to that gate. Below, a physics grenade kept its old speed and got the new one added 0.05 s
@@ -414,6 +483,8 @@ function ENT:TeleportEntity(t,base,basedata)
 			else
 				e:SetLocalVelocity(vel.New); -- bolts, SMG grenades, flechettes, spit: flying, not physics-driven
 			end
+		elseif (e:GetMoveType() == MOVETYPE_VPHYSICS and IsValid(phys)) then
+			self:AGPExitSpeed(e, vel.New);
 		else
 			e:SetVelocity(-1*vel.Old+vel.New) -- Substract old velocity and add the new
 
@@ -425,12 +496,7 @@ function ENT:TeleportEntity(t,base,basedata)
 		end
 
 		-- ######### Move the bones of the entity
-		if(bones) then
-			for _,v in pairs(bones) do
-				v.Entity:SetPos(e:LocalToWorld(v.Position));
-				v.Entity:SetVelocity(e:LocalToWorld(v.Velocity)-e:GetPos());
-			end
-		end
+		self:AGPMoveBones(e, bones);
 	end
 	return e;
 end
@@ -469,7 +535,11 @@ function ENT:Teleport(e,block,attached)
 				if (IsValid(ent)) then out[ent] = true end
 			end
 			self:AGPArriveFree(out, entities.ExitEH or self.Target);
+			for v in pairs(out) do
+				if (v.AGPBonesNow) then self:AGPSetDown(v, v.AGPBonesNow) v.AGPBonesNow = nil end
+			end
 			self:AGPExitPush(out);
+			self:AGPTravellerOut(be, entities.ExitEH or self.Target); -- AGP: a person is seen coming out
 		end
 	end
 end
@@ -538,13 +608,34 @@ table.sort(FREE_STEPS, function(a, b) if (a[3] ~= b[3]) then return a[3] < b[3] 
 -- the horizons, players and NPCs (they move apart), small loose props (physics pushes them away).
 function StarGate.AGPArrivalFilter(moving, gate)
 	return function(x)
-		if (moving[x]) then return false end
+		local own = x;
+		for _ = 1, 8 do -- (a part of what arrives, parented to it or to another part of it)
+			if (moving[own]) then return false end
+			own = own:GetParent();
+			if (not IsValid(own)) then break end
+		end
 		if (x:GetClass() == "event_horizon" or x:IsPlayer() or x:IsNPC()) then return false end
 		if (x == gate or x.IsStargate or (IsValid(gate) and x == gate.Iris)) then return true end
 		local ph = x:GetPhysicsObject();
 		if (IsValid(ph) and ph:IsMoveable() and not IsValid(x:GetParent()) and x:BoundingRadius() < 60) then return false end
 		return true;
 	end
+end
+
+-- AGP: SetPos does not tell the clients that an NPC jumped: its feet went on looking for the ground of the other gate, and
+-- in a pose that plants the feet the whole body folded down to the floor for a second. point_teleport tells them. (after
+-- every SetPos that sends an NPC somewhere else: gate, rings, beam, obelisks, Thor's Hammer)
+function StarGate.AGPJumped(e)
+	if (not IsValid(e) or not e:IsNPC()) then return end
+	local t = ents.Create("point_teleport");
+	if (not IsValid(t)) then return end
+	t:SetPos(e:GetPos());
+	t:SetAngles(e:GetAngles());
+	t:SetKeyValue("target", "!activator");
+	t:Spawn();
+	t:Activate();
+	t:Input("Teleport", e, e);
+	t:Remove();
 end
 
 -- e (players and NPCs by their walking box, the rest by its own collision) overlaps something at its place + off
@@ -573,7 +664,7 @@ function ENT:AGPArriveFree(list, eh)
 	for e in pairs(list) do
 		if (IsValid(e)) then
 			moving[e] = true;
-			for _, c in ipairs(e:GetChildren()) do moving[c] = true end
+			for _, c in pairs(e:GetChildren()) do moving[c] = true end
 		end
 	end
 	for e in pairs(list) do
@@ -595,26 +686,46 @@ function ENT:AGPArriveFree(list, eh)
 	local from = eh:GetPos();
 	local base = movers[1];
 	local found;
-	for _, st in ipairs(FREE_STEPS) do
-		local off = fwd * st[1] + up * st[2];
-		if (not anyStuck(off)) then
-			-- reached from the opening: nothing solid between the horizon's middle and the spot
-			local tr = util.TraceLine({ start = from, endpos = base:WorldSpaceCenter() + off, mask = MASK_SOLID, filter = filter });
-			if (not tr.Hit) then found = off break end
+	local function try(off)
+		if (anyStuck(off)) then return end
+		-- reached from the opening: nothing solid between the horizon's middle and the spot
+		local tr = util.TraceLine({ start = from, endpos = base:WorldSpaceCenter() + off, mask = MASK_SOLID, filter = filter });
+		if (not tr.Hit) then found = off return true end
+	end
+	-- AGP: a ship is longer than the way forward in the list: its tail still stood in the ring, and the nearest free spot was
+	-- above it (a ship of 450 came out 96 too high, its roof over the ring). Straight on first, until its tail is out.
+	if (base:BoundingRadius() > 150) then
+		local back = 0;
+		for _, e in ipairs(movers) do
+			local mn, mx = e:OBBMins(), e:OBBMaxs();
+			for n = 0, 7 do
+				local c = e:LocalToWorld(Vector(bit.band(n, 1) > 0 and mx.x or mn.x, bit.band(n, 2) > 0 and mx.y or mn.y, bit.band(n, 4) > 0 and mx.z or mn.z));
+				back = math.min(back, (c - from):Dot(fwd));
+			end
 		end
+		if (back < 0) then
+			for _, u in ipairs(FREE_U) do if (try(fwd * (24 - back) + up * u)) then break end end
+		end
+	end
+	if (not found) then
+		for _, st in ipairs(FREE_STEPS) do if (try(fwd * st[1] + up * st[2])) then break end end
 	end
 	eh.AGPLastArriveFree = { who = who:GetClass(), off = found, at = CurTime() };
 	if (not found) then return end
 	for e in pairs(list) do
 		if (IsValid(e) and not IsValid(e:GetParent())) then
-			e:SetPos(e:GetPos() + found);
 			local n = e:GetPhysicsObjectCount();
-			if (n > 1 and not e:IsVehicle()) then -- a ragdoll: every bone with it
+			local bones = e.AGPBonesNow; -- a car's wheels, a body's limbs as the teleport has just set them
+			local at = {}; -- anything else with several bodies (where they were, whether SetPos takes them along or not)
+			if (n > 1 and not bones) then
 				for i = 0, n - 1 do
 					local b = e:GetPhysicsObjectNum(i);
-					if (IsValid(b)) then b:SetPos(b:GetPos() + found) end
+					if (IsValid(b)) then at[b] = b:GetPos() + found end
 				end
 			end
+			e:SetPos(e:GetPos() + found);
+			if (bones) then self:AGPMoveBones(e, bones) end
+			for b, p in pairs(at) do b:SetPos(p) end
 		end
 	end
 	return found;
@@ -630,7 +741,7 @@ function ENT:AGPFloorInFront(e, eh)
 	local mn, mx;
 	if (e:IsPlayer()) then mn, mx = e:GetHull() else mn, mx = e:OBBMins(), e:OBBMaxs() end
 	local moving = { [e] = true };
-	for _, c in ipairs(e:GetChildren()) do moving[c] = true end
+	for _, c in pairs(e:GetChildren()) do moving[c] = true end
 	local top = eh:GetPos() + fwd * 30 - Vector(0, 0, (mx.z - mn.z) / 2);
 	local tr = util.TraceHull({ start = top, endpos = top - Vector(0, 0, eh:BoundingRadius() + 120), mins = mn, maxs = mx,
 		mask = e:IsPlayer() and MASK_PLAYERSOLID or MASK_NPCSOLID, filter = StarGate.AGPArrivalFilter(moving, eh:GetParent()) });

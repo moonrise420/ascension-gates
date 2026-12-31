@@ -40,6 +40,7 @@ if SERVER then
     --################# SENT CODE ###############
     --################### Init @aVoN, Madman07
     function ENT:Initialize()
+        if (not self.Size or not self.Direction or not self.Speed) then self:Remove() return end   -- (only weapons make it; spawned alone it failed)
         self.Entity:PhysicsInitSphere(self.Size / 10, "metal")
         self.Entity:SetCollisionBounds(-1 * Vector(1, 1, 1) * self.Size / 10, Vector(1, 1, 1) * self.Size / 10)
         self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
@@ -102,7 +103,7 @@ if SERVER then
             phys:Wake()
         end
 
-        if IsValid(self.Player and self.Ragdoll) then
+        if IsValid(self.Player) and IsValid(self.Ragdoll) then
             if self.Player.Stunned then
                 self.Player:SetPos(self.Ragdoll:GetPos())
             end
@@ -502,7 +503,9 @@ if CLIENT then
             self.StartPos = self.Entity:GetPos()
         end
 
-        local start = self.Entity:GetPos()
+        -- AGP: a shot from a weapon in the hand is seen leaving its muzzle (lua/autorun/agp_muzzle.lua)
+        local start, muzzle = self.Entity:GetPos()
+        if (AGP and AGP.MuzzleEase) then start, muzzle = AGP.MuzzleEase(self) end
         local color = self.Entity:GetColor()
 
         if (self.DrawShaft) then
@@ -516,9 +519,11 @@ if CLIENT then
                 end
             end
 
-            local length = math.Clamp((self.Entity:GetPos() - self.StartPos):Length(), 0, self.Sizes[3])
+            local back = (muzzle or self.StartPos) - start
+            if (muzzle and back:Length() < self.Sizes[3] * 2) then dir = back:GetNormalized() end   -- (the trail points at the gun it left)
+            local length = math.Clamp(back:Length(), 0, self.Sizes[3])
             render.SetMaterial(self.Shaft)
-            render.DrawBeam(self.Entity:GetPos(), self.Entity:GetPos() + dir * length, self.Sizes[1], 1, 0, color)
+            render.DrawBeam(start, start + dir * length, self.Sizes[1], 1, 0, color)
         end
 
         render.SetMaterial(self.Glow)

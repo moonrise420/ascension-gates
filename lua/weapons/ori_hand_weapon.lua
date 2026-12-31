@@ -95,7 +95,8 @@ function SWEP:PrimaryAttack()
     if (CLIENT) then return end
     -- out of the right hand, towards what the crosshair is on
     local aim = o:GetAimVector()
-    local from = o:GetShootPos() + aim * 30 + o:EyeAngles():Right() * 8 - Vector(0, 0, 6)
+    -- (the palm as its owner sees it; the fixed place was beside the hand)
+    local from = AGP and AGP.MuzzleWorld and AGP.MuzzleWorld(self) or o:GetShootPos() + aim * 30 + o:EyeAngles():Right() * 8 - Vector(0, 0, 6)
     local tr = util.QuickTrace(o:GetShootPos(), aim * 16384, { o, self })
     local dir = (tr.HitPos - from):GetNormalized()
     if (dir:Dot(aim) <= 0) then dir = aim end
@@ -174,4 +175,10 @@ if CLIENT then
         local w = ply:GetActiveWeapon()
         if (IsValid(w) and w:GetClass() == "ori_hand_weapon") then worldPalm(w, ply) end
     end)
+end
+
+-- AGP: the blast leaves the palm's light (the same place on the hand as palm() above)
+if (AGP and AGP.MuzzleTrack) then
+    SWEP.AGPMuzzleSync = true
+    AGP.MuzzleTrack(SWEP, { vm = true, hands = true, tip = { bone = "ValveBiped.Bip01_R_Hand", pos = Vector(3.5, -1.2, 0), dir = Vector(1, 0, 0) }, reach = 4 })
 end

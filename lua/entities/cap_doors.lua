@@ -94,6 +94,14 @@ function ENT:Toggle()
 			end
 		end
 
+		if (self.Sound and self.ArriveSound) then   -- a heavy leaf: the thud when it has arrived
+			timer.Create("AGPDoorArrive"..self:EntIndex(),2,1,function()
+				if (not IsValid(self)) then return end
+				self:StopSound(self.Open and self.OpenSound or self.CloseSound);
+				self:EmitSound(self.ArriveSound,100,math.random(95,105));
+			end);
+		end
+
 		if(IsValid(self.Frame)) then
 			self.Entity:SetPos(self.Frame:GetPos())
 			self.Entity:SetAngles(self.Frame:GetAngles())
@@ -152,6 +160,8 @@ end
 -- door clipping
 if CLIENT then
 	function ENT:Draw()
+		-- the SGC door slides into its own wall: nothing to cut off
+		if ((self:GetModel() or ""):lower() == "models/agp/earth/sgc_door.mdl") then self:DrawModel() return end
 		self.clipDist1 = 0 -- clipping plane 1 distance
 		self.clipDist2 = 0 -- clipping plane 2 distance
 		self.dir = Vector(0,0,1) -- direction vector of the doors

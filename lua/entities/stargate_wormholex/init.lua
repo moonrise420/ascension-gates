@@ -46,6 +46,23 @@ function ENT:Initialize()
 	timer.Create("AtlTypeThink" .. self:EntIndex(), 5.0, 0, function() if IsValid(self) then self:AtlTypeThink() end end)
 end
 
+-- the running light: two of its 36 places share one number plate, two plates stand between two chevrons, and a chevron's
+-- own place belongs to the plate before it. Turning backwards the last step therefore lit the plate behind the chevron for
+-- a moment before the chevron locked: that way round every place is shown one further on, so it stops in front of it
+function ENT:RingLight(light, inbound, shutdown, atlantis)
+	if not inbound then
+		local last = self.AGPWxtLast
+		if shutdown or light == 0 and last ~= 1 then
+			self.AGPWxtLast = nil
+			self.AGPLastLight = nil   -- (the light goes out: after place 1 the Atlantis gate took that for one more step over the top)
+		else
+			self.AGPWxtLast = light
+			if last and light == last - 1 then light = light % 36 + 1 end
+		end
+	end
+	baseclass.Get("stargate_atlantis").RingLight(self, light, inbound, shutdown, atlantis)
+end
+
 -- the ramp's rope lights (its skin 1: bulbs that chase toward the gate) run while any chevron is lit - dialling out,
 -- dialling in and open - and go dark with the last chevron, as the series' drawing has it ("rope light to chase toward
 -- portal" along the ramp's edges). Only ramps welded to this gate (spawned with it, or the gate snapped onto them).

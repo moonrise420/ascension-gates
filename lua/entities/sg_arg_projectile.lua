@@ -121,6 +121,7 @@ if SERVER then
 		local fx = EffectData()
         fx:SetEntity(self.Entity)
         fx:SetOrigin(self.Entity:GetPos())
+        fx:SetFlags(0) -- (EffectData() keeps what the last effect set)
         util.Effect("arg_effect", fx, true, true)
 
 		timer.Create("arg_effect"..id,0.1,0,function()
@@ -128,6 +129,7 @@ if SERVER then
 			local fx = EffectData()
             fx:SetEntity(self.Entity)
             fx:SetOrigin(self.Entity:GetPos())
+            fx:SetFlags(0)
             util.Effect("arg_effect", fx, true, true)
 		end)
 	end

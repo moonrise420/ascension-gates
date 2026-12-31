@@ -45,6 +45,9 @@ end
 --################# Render @aVoN
 function EFFECT:Render()
 	if(self.Draw and self.Refract < 1 and IsValid(self.Parent)) then
+		-- AGP: from behind, the water of a funnel or vortex lies before the ring: the ripple stood in it like an eye
+		local gate = self.Parent:GetParent();
+		if (IsValid(gate) and IsValid(gate.AGPFunnel) and gate.AGPFunnel:AGPHides()) then return end
 		local pos = self.Parent:LocalToWorld(self.Offset);
 		self.Material:SetFloat("$refractamount",math.sin(self.Refract*math.pi)*0.1);
 		render.SetMaterial(self.Material);

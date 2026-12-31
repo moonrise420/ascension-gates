@@ -12,6 +12,9 @@ function EFFECT:Init(data)
 	self.Target =  data:GetStart();
 	self.LifeTime = CurTime()+2.7;
 	self.Size = 40;
+	self.GlowScale = 0;
+	self.Satellite = {};
+	if (not IsValid(self.Main)) then return end   -- (too far away: this game does not know it)
 
 	self.Satellite = {
 		self.Main,
@@ -24,7 +27,6 @@ function EFFECT:Init(data)
 
 	self:SetRenderBounds(-10000000*Vector(1,1,1), 10000000*Vector(1,1,1));
 	self.ShouldDrawBeam = true;
-	self.GlowScale = 0;
 
 end
 
@@ -42,6 +44,7 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	for _, sat in pairs(self.Satellite) do
 		if (not IsValid(sat)) then continue end
 		local data = sat:GetAttachment(sat:LookupAttachment("Fire"))

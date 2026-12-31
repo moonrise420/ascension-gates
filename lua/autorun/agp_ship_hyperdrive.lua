@@ -74,12 +74,37 @@ if SERVER then
         return half, Vector(-s, -s, -s), Vector(s, s, s), s
     end
 
-    -- the ship moved by delta: every hull corner inside the map, the core free of world and props
-    local function spotFree(ship, delta, cmin, cmax, filter)
+    -- the outermost points of the hull (local). A round ship's box has corners far outside of its hull: near a wall every
+    -- jump was refused, so a ship with ENT.AGPRoundHull uses the furthest points of its own hull instead of the box
+    function AGP.ShipHullPoints(ship)
+        if ship.AGPHullPoints then return ship.AGPHullPoints end
+        local pts = {}
+        local ph = ship.AGPRoundHull and ship:GetPhysicsObject()
+        local mesh = IsValid(ph) and ph:GetMesh()
+        if mesh and #mesh > 0 then
+            local dirs = { Vector(0, 0, 1), Vector(0, 0, -1) }
+            for i = 0, 23 do dirs[#dirs + 1] = Angle(0, i * 15, 0):Forward() end
+            for _, d in ipairs(dirs) do
+                local best, at = -math.huge, nil
+                for _, v in ipairs(mesh) do
+                    local far = v.pos:Dot(d)
+                    if far > best then best, at = far, v.pos end
+                end
+                pts[#pts + 1] = Vector(at.x, at.y, at.z)
+            end
+            ship.AGPHullPoints = pts
+            return pts
+        end
         local mn, mx = ship:OBBMins(), ship:OBBMaxs()
-        for _, x in ipairs({ mn.x, mx.x }) do for _, y in ipairs({ mn.y, mx.y }) do for _, z in ipairs({ mn.z, mx.z }) do
-            if not util.IsInWorld(ship:LocalToWorld(Vector(x, y, z)) + delta) then return false end
-        end end end
+        for _, x in ipairs({ mn.x, mx.x }) do for _, y in ipairs({ mn.y, mx.y }) do for _, z in ipairs({ mn.z, mx.z }) do pts[#pts + 1] = Vector(x, y, z) end end end
+        return pts
+    end
+
+    -- the ship moved by delta: every outermost hull point inside the map, the core free of world and props
+    local function spotFree(ship, delta, cmin, cmax, filter)
+        for _, v in ipairs(AGP.ShipHullPoints(ship)) do
+            if not util.IsInWorld(ship:LocalToWorld(v) + delta) then return false end
+        end
         local c = ship:LocalToWorld(ship:OBBCenter()) + delta
         local tr = util.TraceHull({ start = c, endpos = c, mins = cmin, maxs = cmax, mask = MASK_SOLID, filter = filter })
         return not (tr.Hit or tr.StartSolid)
@@ -176,17 +201,19 @@ if SERVER then
             end
         end
         -- the hull and everything on it: hidden, not solid, held still
+        -- (pairs: the list of an entity's children does not always start at 1 - single player, 64-bit: 11 parts, and ipairs found none)
         local hidden = {}
         local function hide(e)
-            for _, c in ipairs(e:GetChildren()) do
+            for _, c in pairs(e:GetChildren()) do
                 if IsValid(c) and not c:IsPlayer() then
                     hidden[#hidden + 1] = { c, c:GetNoDraw(), c:IsSolid() }
-                    c:SetNoDraw(true); c:SetNotSolid(true)
                     hide(c)
                 end
             end
         end
         hide(ship)
+        -- (only once all are noted: a part hands "not drawn" on to what takes its look from it, SetDerive)
+        for _, h in ipairs(hidden) do h[1]:SetNoDraw(true); h[1]:SetNotSolid(true) end
         ship:SetNoDraw(true); ship:SetNotSolid(true)
         local ph = ship:GetPhysicsObject()
         local moving = IsValid(ph) and ph:IsMotionEnabled()
@@ -390,10 +417,10 @@ else
         if not (IsValid(ship) and ship.AGPHyperSharedHUD) then return end
         local text, col = AGP.ShipHyperdriveText(ship)
         if not text then return end
-        draw.WordBox(8, ScrW() / 2 - 120, ScrH() * 0.86, text, "ScoreboardText", Color(20, 30, 50, 170), col)
+        AGP.HintBoxCentred(ScrH() * 0.86, text, "ScoreboardText", Color(20, 30, 50, 170), col)
         if AGP.ShipShieldText then
             local s, sc = AGP.ShipShieldText(ship)
-            draw.WordBox(8, ScrW() / 2 - 120, ScrH() * 0.86 - 38, s, "ScoreboardText", Color(20, 30, 50, 170), sc)
+            AGP.HintBoxCentred(ScrH() * 0.86 - 38, s, "ScoreboardText", Color(20, 30, 50, 170), sc)
         end
     end)
 end

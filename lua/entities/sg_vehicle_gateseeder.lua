@@ -212,7 +212,7 @@ if SERVER then
 		-- ships are seen too: a gate is set on the ground only, not into a prop or a parked ship below, and not onto
 		-- anyone standing there. Under water is fine: on the bottom, as on dry ground.
 		local filter = { self }
-		for _, c in ipairs(self:GetChildren()) do filter[#filter + 1] = c end
+		for _, c in pairs(self:GetChildren()) do filter[#filter + 1] = c end
 		local tr = util.TraceLine({ start = from, endpos = from - Vector(0, 0, 32768), mask = MASK_SOLID, filter = filter })
 		if (not tr.Hit or tr.HitSky) then return nil, "noground" end
 		if (not tr.HitWorld) then return nil, "blocked" end

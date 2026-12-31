@@ -20,7 +20,7 @@ pages = {
 - **See abi:** konsoolikäsk **agp_wiki** või [Q] > Ascension Gates > Config > **Abi (Wiki)**.
 # Esimesed sammud
 1. Vajuta [Q] ja ava sakk **Ascension Gates**.
-2. Loo kaks Stargate'i ja üks DHD (kategooria **Väravad ja ringitransporterid**).
+2. Loo kaks Stargate'i ja üks DHD (kategooriad **Väravad** ja **DHD-d**).
 3. Vaata DHD-d ja vajuta [E]. Vali teine värav.
 4. Kõnni läbi.
 > Vii hiir seade peale: lühike rida ütleb, mida see teeb.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargate, DHD ja ringid", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Loo värav ja DHD, vajuta DHD-l E, vali aadress. Ringid viivad lähedal olevate ringiplatvormide vahel.
 # Kust saad
-- [Q] > Ascension Gates > **Väravad ja ringitransporterid**: väravad, DHD-d, ringid ja ringipaneelid.
+- [Q] > Ascension Gates > **Väravad**: väravad. **Rambid**: väravate rambid. **DHD-d**: kõik DHD-d. **Ringid ja rambid**: ringid, ringipaneelid ja nende rambid.
 - Tööriistad ([Q] > parem pool > Ascension Gates > Tech): Mobiilne DHD, Supervärava DHD, Iris, Goa'uld Iris.
 # Vali aadress DHD-ga
 1. Pane DHD värava lähedale (lähemale kui 1000 ühikut).
@@ -58,10 +58,23 @@ pages = {
 1. Vaata väravat, hoia [C] all ja paremklõpsa väraval.
 2. Vali kirje. Igal väravatüübil on omad, nt **Sündmuste horisondi tüüp**, **Sündmuste horisondi värv**, automaatne sulgemine.
 - **Lähtepunkt** (SG-1 rõngaga väravad): värava kodusümbol, nt **Maa (Antarktika värav)**, Abydos, P7J-989, **Fööniksi planeet**.
+- **Rõnga sümbolid** (Atlantise värav): Pegasus, Linnutee või Universum. Muutub ainult välimus, aadressid jäävad samaks.
+- Orlini väravad (väike ja täissuuruses) põlevad läbi umbes minuti pärast või 3 s pärast läbiminekut ning puhkavad siis minuti. **Tähevärav (Maal ehitatud, väike)** ei põle kunagi läbi. Sellel on oma aadress ja sinna saab valida.
+- **Tähevärav (Orlin, kavand)** ja **Tähevärav (Destiny, kavand)** joonistati sarja jaoks, kuid neid ei näidatud seal kunagi. Need töötavad nagu tavalised.
+- **DHD (sülearvuti):** mobiilne DHD välitööks. [E] avab valimismenüü; ekraan näitab väravat, põlevaid chevroneid ja seda, kas värav on valmis, valib, on avatud või on ussiauk sissetulev.
+- **Furlingite läbikäik:** pane püsti vähemalt kaks. Igal läbikäigul on neljast märgist kood, raiutud ümarate lukkude alla. Pööra [E]-ga kristallidel osuti teise läbikäigu nelja märgi peale: mõlemad täituvad 15 sekundiks valgusega ja kes või mis läheb ühest sisse, tuleb teisest välja. Luku keskkoht sulgeb läbikäigu või kustutab märgid.
+- **Thori vasar:** selle sinine valgus libiseb üle igaühe, kes lähedale tuleb. Inimesed lähevad oma teed, Goa'uld viiakse labürinti. Ainus väljapääs viib haamri alt läbi: selle punane valgus tapab sümbiondi, peremees jääb ellu. Kui labürint on seadetes välja lülitatud, viiakse ta kaardil oleva **Thori vasar (väljapääs)** juurde. See vabastab ka igaühe, kes sealt läbi lükatakse.
+- **Asgardi valija:** valib tähevärava käest. Värav avaneb kohe, ilma pursketa.
+- **Kristallpealuu:** vaata sellele neli sekundit silma ja oled faasist väljas. Keegi ei näe ega vigasta sind ning sa lähed läbi inimeste ja uste, kuid ei saa midagi hoida ega kasutada. Tagasi tulemiseks vaata uuesti sisse.
+- **Tulnukate kera:** [E] äratab selle. Selle vardad naelutavad seina külge kõik, keda see näeb. See laseb lahti, kui keegi vaba hoiab sellel klahvi [E] või kui lähedal avaneb tähevärav.
+- Väravate rambid (oma rühm, **Rambid**): SGC ramp on olemas ka ilma seinast rippuvate klambriteta, Moebiuse ramp ka käiguteega. Uste tööriistas on **SGC uks**.
+- **SGC ramp, tulevik:** sinine valgusjoon põranda ümber muutub heledamaks, kuni värav on avatud. **Goa'uldi väravaklambrid** sulguvad ise ümber värava; [E] avab ja sulgeb need.
+- **Creek Mountaini ramp:** 1994. aasta filmi värava alus nelja klambri, läbi rõnga viiva käigutee, seda ääristavate valgustorude ja astmetega.
+- Veel kaks: **Alfa-baasi** platvorm, mille hoiatuslaternad põlevad, kuni värav valib või on avatud, ja häll Universe'i väravale, mille rullid pöörlevad koos rõngaga. Wire: Lights 1 = sees, -1 = väljas, 0 = värava järgi.
 > Antarktika värav on lähtepunkt, mitte grupp. Aadress, grupp ja nimi: [E] väraval.
 # Iris
 - Tööriist **Iris**: vasak klõps väravale. Klahv: numpad [2] lülitab seda.
-- **Iris Computer** (Väravad ja ringitransporterid): puuduta sellega iirisega väravat, [E] = menüü (koodid, automaatne sulgemine).
+- **Iris Computer** (Väravad): puuduta sellega iirisega väravat, [E] = menüü (koodid, automaatne sulgemine).
 - **GDO** (relv): parem klõps = kirjuta oma kood, vasak klõps = saada see avatud väravale.
 # Ringid
 - Ringiplatvorm + ringipaneel, lähestikku (paneel töötab ringidega 500 ühiku piires).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: maandumisrežiim (püsib sirgena).
 - [E] välja. [Backspace] isehävitus.
 # Suured laevad
-- Aurora, Destiny, Gate Seeder, O'Neill, Ori emalaev, Prometheus, Replikaatorite emalaev, Traveler, Wraithi ristleja.
+- Aurora, Destiny, Gate Seeder, O'Neill, Ori emalaev, Prometheus, Replikaatorite emalaev, Traveler, Wraithi ristleja, Ra laev, Apophise emalaev, Anubise emalaev, Gadmeeride laev, Daedalus (kavand).
 - Samad klahvid mis Al'keshil. Lisaks [Mouse2] sihtmärgi jälgimine, [G] kilp.
+- Goa'uldi emalaevad: [Mouse2] kogupauk. Anubise emalaev: [Mouse2] avab kupli, raske kiir põleb sihikul (iga 20 s järel). Ra laev: maandu klahviga [Enter], ka püramiidi otsa.
+- Gadmeeride laev: [Mouse1] üks raske lask. Hoia [Mouse2]: laevast langeb tulesein ja põletab kõik, mis all on.
+- Daedalus (kavand): Daedaluse esimene kavand. [Mouse1] raketid, mis lendavad sihikule. Hoia [Mouse2]: rööpkahurid.
+- Ra püramiid: [E] kiviuksel avab selle. Sees, sammassaali taga, on ruumi täheväravale ja DHD-le. **Ra püramiid + värav** toob kaasa Abydose värava koos rambi ja DHD-ga.
+- Mõlemad püramiidid ja angaar on rühmas **Hooned**.
 # Väikesed laevad
 - **Puddle Jumper:** [Mouse1] droonid (kapslid avanevad ise), [Mouse2] hoia = droonid järgivad sinu sihti, [Alt] varjamine, [2] uks, [T] hõljumine, [G] kilp, [R] vali lähim värav.
 - **Tel'tak:** [Mouse2] kepikahurid, [G] kilp, [Alt] varjamine, hoia [R] hüperruum, [2] uks. Rõngaskiir: [Enter] (maandumisrežiim), siis [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Spacebuild installitud? Siis kasutatakse Spacebuildi võrku. PowerGridi energiasõlmed töötavad siis Spacebuildi sõlmedena: ühenda tööriistaga PowerGridi ühendus. Adminid saavad sisse lülitada **Alati PowerGrid**.
 # Energiaallikad
 - **ZPM:** tööriist **ZPM MK III**. Pane see ZPM keskusesse või {page:goauldpower|Goa'uldi energiakeskusesse}.
-- **Naquadah generaator:** tööriist jaotises Energy.
+- **Naquadah generaator:** tööriist jaotises Energy. **Orbania naquadah-reaktor** on rühmas PowerGrid: [E] lülitab selle sisse, tugevam kui Mk1, nõrgem kui Mk2.
 - **Goa'uldi energiakristallid:** {page:goauldpower|Goa'uldi energiakeskuses}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Purilennukite angaar: kaotatud tulevad tagasi:** jah või ei ja mitme sekundi pärast (vaikimisi 60).
 - **Kilbi mull (kõik laevad):** ainult tabamusel ning sisse- või väljalülitamisel (vaikimisi) või alati nähtav.
 - **Enesehävitus: loendus (kõik laevad):** 1 kuni 600 sekundit (vaikimisi 5).
+- **Goa'uldi emalaevad:** kere ja kilbi tugevus, relvade tugevus, Anubise kuplirelv sees või väljas.
+# Seadmed: [Q] > Ascension Gates > Config > AGP seadmed
+- Thori vasar: labürint sees või väljas. Kristallpealuu: millal mängija ise tagasi tuleb (vaikimisi 300 s). Tulnukate kera: millal see lahti laseb (vaikimisi 120 s), kas see naelutab mängijaid, kas nad saavad end vabastada, kas see võib tappa.
 # Energia seaded: [Q] > PowerGrid > Seaded > PowerGrid
 - **Kuidas osad ühenduvad:** Käsitsi / Automaatne / Segu / Väljas. Vaata {page:spacegrid|PowerGrid}.
 - **Alati PowerGrid:** kasuta PowerGrid'it ka Spacebuildiga (vaja kaarti vahetada).

@@ -20,7 +20,7 @@ pages = {
 - **Diese Hilfe:** Konsolenbefehl **agp_wiki**, oder [Q] > Ascension Gates > Config > **Hilfe (Wiki)**.
 # Erste Schritte
 1. Drücke [Q] und öffne den Tab **Ascension Gates**.
-2. Spawne zwei Stargates und ein DHD (Kategorie **Gates und Ringe**).
+2. Spawne zwei Stargates und ein DHD (Kategorien **Gates** und **DHDs**).
 3. Sieh das DHD an und drücke [E]. Wähle das andere Gate an.
 4. Geh durch.
 > Halte die Maus über eine Einstellung: Eine kurze Zeile sagt dir, was sie tut.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargates, DHD und Ringe", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Spawne ein Gate und ein DHD, drücke E am DHD, wähle an. Ringe bringen dich zwischen Ringplattformen in der Nähe.
 # So bekommst du sie
-- [Q] > Ascension Gates > **Gates und Ringe**: Gates, DHDs, Ringe und Ringpanels.
+- [Q] > Ascension Gates > **Gates**: Gates. **Rampen**: Rampen für Gates. **DHDs**: alle DHDs. **Ringe & Rampen**: Ringe, Ringpanels und ihre Rampen.
 - Werkzeuge ([Q] > rechte Seite > Ascension Gates > Tech): Mobiles DHD, Supergate DHD, Iris, Goa'uld Iris.
 # Anwählen mit dem DHD
 1. Stelle das DHD nahe ans Gate (näher als 1000 Einheiten).
@@ -58,10 +58,23 @@ pages = {
 1. Sieh das Gate an, halte [C] und klicke mit rechts auf das Gate.
 2. Wähle einen Eintrag. Jede Gate-Art hat ihre eigenen, z. B. **Art des Ereignishorizonts**, **Farbe des Ereignishorizonts**, automatisches Schließen.
 - **Ursprungssymbol** (Gates mit dem SG-1-Ring): das Heimatsymbol des Gates, z. B. **Erde (Antarktis-Tor)**, Abydos, P7J-989, **Phönix-Planet**.
+- **Ringsymbole** (Atlantis-Gate): Pegasus, Milchstraße oder Universe. Sie ändern nur das Aussehen, die Adressen bleiben gleich.
+- Orlin-Gates (klein und volle Größe) brennen nach etwa einer Minute durch, oder 3 s nachdem jemand hindurchging, und ruhen dann eine Minute. **Stargate (auf der Erde gebaut, klein)** brennt nie durch. Es hat eine eigene Adresse und lässt sich anwählen.
+- **Stargate (Orlin, Konzept)** und **Stargate (Destiny, Konzept)** wurden für die Serie gezeichnet, aber nie gezeigt. Sie funktionieren wie die normalen.
+- **DHD (Laptop):** ein mobiles DHD für unterwegs. [E] öffnet das Wählmenü; der Bildschirm zeigt das Gate, die leuchtenden Chevrons und ob es bereit ist, wählt, offen ist oder ein Wurmloch eingeht.
+- **Furling-Durchgang:** mindestens zwei aufstellen. Jeder Durchgang hat einen Code aus vier Zeichen, eingemeißelt unter den runden Schlössern. Mit [E] auf die Kristalle den Zeiger auf die vier Zeichen eines anderen Durchgangs drehen: Beide füllen sich 15 Sekunden lang mit Licht, und wer oder was durch den einen geht, kommt aus dem anderen heraus. Die Mitte des Schlosses schließt ihn oder nimmt die Zeichen zurück.
+- **Thors Hammer:** sein blaues Licht streift jeden, der näher kommt. Menschen gehen ihrer Wege, ein Goa'uld wird in das Labyrinth gebracht. Der einzige Weg hinaus führt unter dem Hammer hindurch: Sein rotes Licht tötet den Symbionten, der Wirt überlebt. Ist das Labyrinth in den Einstellungen aus, kommt er zu einem **Thors Hammer (Ausgang)** auf der Karte. Der befreit auch jeden, der hindurchgeschoben wird.
+- **Asgard-Wählgerät:** wählt ein Stargate aus der Hand an. Das Gate öffnet sich sofort, ohne Kawoosh.
+- **Kristallschädel:** Schau ihm vier Sekunden in die Augen, und du bist außer Phase. Niemand sieht oder verletzt dich, und du gehst durch Leute und Türen, kannst aber nichts halten oder benutzen. Schau noch einmal hinein, um zurückzukommen.
+- **Fremde Kugel:** [E] weckt sie. Ihre Stäbe nageln jeden in Sichtweite an die Wand. Sie lässt los, wenn jemand, der frei ist, [E] auf ihr hält oder wenn sich ein Stargate in ihrer Nähe öffnet.
+- Rampen für Gates (eigene Gruppe, **Rampen**): die SGC-Rampe gibt es auch ohne die Klammern, die von der Wand hängen, die Moebius-Rampe auch mit Laufsteg. Das Türen-Werkzeug hat die **SGC-Tür**.
+- **SGC-Rampe, Zukunft:** Eine blaue Lichtlinie um das Deck wird heller, solange das Gate offen ist. **Goa'uld-Torklammern** schließen sich von selbst um ein Gate; [E] öffnet und schließt sie.
+- **Creek-Mountain-Rampe:** die Halterung des Gates aus dem Film von 1994, mit vier Klammern, einem Laufsteg durch den Ring, Leuchtröhren entlang des Stegs und Stufen.
+- Zwei weitere: die Plattform der **Alpha-Basis**, deren Warnlampen leuchten, solange ihr Gate wählt oder offen ist, und eine Wiege für das Universe-Gate, deren Rollen sich mit dem Ring drehen. Wire: Lights 1 = an, -1 = aus, 0 = nach dem Gate.
 > Das Antarktis-Tor ist ein Ursprungssymbol, keine Gruppe. Adresse, Gruppe und Name: [E] auf das Gate.
 # Iris
 - Werkzeug **Iris**: Linksklick auf ein Gate. Taste: Ziffernblock [2] schaltet sie um.
-- **Iris Computer** (Gates und Ringe): Berühre damit ein Gate mit Iris, [E] = Menü (Codes, automatisch schließen).
+- **Iris Computer** (Gates): Berühre damit ein Gate mit Iris, [E] = Menü (Codes, automatisch schließen).
 - **GDO** (Waffe): Rechtsklick = Code eingeben, Linksklick = an ein offenes Gate senden.
 # Ringe
 - Ringplattform + Ringpanel, nah beieinander (das Panel schaltet Ringe im Umkreis von 500 Einheiten).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: Landemodus (bleibt waagerecht).
 - [E] aussteigen. [Backspace] Selbstzerstörung.
 # Große Schiffe
-- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser.
+- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser, Ras Schiff, Apophis' Mutterschiff, Anubis' Mutterschiff, Gadmeer-Schiff, Daedalus (Konzept).
 - Dieselben Tasten wie beim Al'kesh. Dazu [Mouse2] Ziel verfolgen, [G] Schild.
+- Goa'uld-Mutterschiffe: [Mouse2] Salve. Anubis' Mutterschiff: [Mouse2] öffnet die Kuppel, ihr schwerer Strahl brennt am Fadenkreuz (alle 20 s). Ras Schiff: mit [Enter] landen, auch auf einer Pyramide.
+- Gadmeer-Schiff: [Mouse1] ein schwerer Schuss. [Mouse2] halten: Eine Feuerwand fällt aus dem Schiff und verbrennt, was darunter ist.
+- Daedalus (Konzept): der erste Entwurf der Daedalus. [Mouse1] Raketen, sie fliegen zum Fadenkreuz. [Mouse2] halten: Railguns.
+- Pyramide des Ra: [E] auf die Steintür öffnet sie. Drinnen, hinter der Säulenhalle, ist Platz für ein Stargate und ein DHD. **Pyramide des Ra + Tor** bringt das Abydos-Tor mit Rampe und DHD gleich mit.
+- Beide Pyramiden und der Hangar stehen in der Gruppe **Gebäude**.
 # Kleine Schiffe
 - **Puddle Jumper:** [Mouse1] Drohnen (öffnet die Pods von selbst), [Mouse2] halten = Drohnen folgen deinem Zielpunkt, [Alt] Tarnung, [2] Tür, [T] schweben, [G] Schild, [R] nächstes Tor anwählen.
 - **Tel'tak:** [Mouse2] Stabkanonen, [G] Schild, [Alt] Tarnung, [R] halten: Hyperraum, [2] Tür. Ringstrahl: [Enter] (Landemodus), dann [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Spacebuild installiert? Dann wird das Netz von Spacebuild benutzt. Die Power-Knoten von PowerGrid arbeiten dann als Spacebuild-Knoten: verbinde mit dem Werkzeug PowerGrid-Verbinder. Admins können **Immer PowerGrid** einschalten.
 # Energiequellen
 - **ZPM:** Werkzeug **ZPM MK III**. Setze es in einen ZPM-Hub oder einen {page:goauldpower|Goa'uld-Powerhub}.
-- **Naquadah-Generator:** Werkzeug unter Energy.
+- **Naquadah-Generator:** Werkzeug unter Energy. Der **Orbanische Naquadah-Reaktor** liegt in der Gruppe PowerGrid: [E] schaltet ihn ein, stärker als der Mk1, schwächer als der Mk2.
 - **Goa'uld-Powerkristalle:** im {page:goauldpower|Goa'uld-Powerhub}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Gleiterhangar: verlorene Gleiter kommen zurück:** ja oder nein, und nach wie vielen Sekunden (Standard 60).
 - **Schildblase (alle Schiffe):** nur bei Treffern und beim Ein- oder Ausschalten (Standard) oder immer sichtbar.
 - **Selbstzerstörung: Countdown (alle Schiffe):** 1 bis 600 Sekunden (Standard 5).
+- **Goa'uld-Mutterschiffe:** Stärke von Hülle und Schild, Stärke der Waffen, Anubis' Kuppelwaffe an oder aus.
+# Geräte: [Q] > Ascension Gates > Config > AGP-Geräte
+- Thors Hammer: Labyrinth an oder aus. Kristallschädel: wann ein Spieler von selbst zurückkommt (Standard 300 s). Fremde Kugel: wann sie loslässt (Standard 120 s), ob sie Spieler festnagelt, ob diese sich befreien können, ob sie töten kann.
 # Power-Einstellungen: [Q] > PowerGrid > Einstellungen > PowerGrid
 - **Wie Teile verbunden werden:** Manuell / Automatisch / Mix / Aus. Siehe {page:spacegrid|PowerGrid}.
 - **Immer PowerGrid:** PowerGrid auch mit Spacebuild benutzen (braucht einen Kartenwechsel).

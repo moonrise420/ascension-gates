@@ -231,8 +231,13 @@ function ENT:Think()
 		    self.Entity:SetNWInt("EntProgress",0);
 			self.Entity:SetNWInt("Progress",0);
 		    self.InitCreate = true;
-		    self.Ent:Remove();
-			self.Ent = e;
+			-- what it was making is gone (undone, removed): back to rest, or its hum and effects went on for good
+			self.Ent = nil;
+			self.Start = false;
+			self.Entity:SetNWBool("StartEffects",false);
+			self.Entity:SetNWBool("IdleSound",false);
+			self.Entity:ResetSequence(self.Entity:LookupSequence("idle"));
+			if (self.HasWire) then self:SetWire("Active", 0) self:SetWire("Percent Completed", 0) self:SetWire("Creation Class","") end
 		    return
     	end
 	    if(self.InitCreate)then
@@ -354,11 +359,12 @@ function ENT:Think()
 				    util.Effect( "mcd_spawn", effectdata )
 					util.PrecacheSound("tech/mcd_spawn.wav")
 			        self.Entity:EmitSound( "tech/asgard_teleport.mp3", 100, 65 )
+					local done = self.Ent;
 					timer.Simple(0.2,function()
-					    if(IsValid(self.Ent))then
-						    self.Ent:SetColor(Color(self.ColorR,self.ColorG,self.ColorB,255));
-					        self.Ent:SetMaterial(self.Material);
-							self.Ent = nil;
+					    if(IsValid(self) and IsValid(done))then
+						    done:SetColor(Color(self.ColorR,self.ColorG,self.ColorB,255));
+					        done:SetMaterial(self.Material);
+							if (self.Ent == done) then self.Ent = nil; end
 						end
 					end);
 			        self.Ent:SetSolid(SOLID_VPHYSICS);
@@ -401,6 +407,10 @@ function ENT:Think()
 	elseif(not self.Create and self.Undone)then
 	    timer.Simple(2,function()
 		    if(IsValid(self.Entity))then
+				if (self.Create) then   -- the next thing is being made already: this forgot it, and it hung there half made
+					if (self.HasWire) then self:SetWire("Conscruction Complete", 0) end
+					return
+				end
 		    	if (self.AtlSkin) then
 		        	self.Entity:SetMaterial("MarkJaw/mcd/mcd.vmt");
 		    	else
@@ -453,6 +463,9 @@ util.AddNetworkString("MCD_Abort")
 
 function ENT:StartCreate(class,owner,data)
 		
+	-- (checked before the energy is taken: it was gone, too, when the device was busy or the item not allowed)
+	if (self.Create or not class or not MCDEntities[class]) then return end
+	if (class != "replicator" and StarGate.NotSpawnable(MCDEntities[class].check or class, self.CheckRights and owner or nil, MCDEntities[class].type or "tool")) then return end
 self.Current_class = class
 	local needed_energy = 5000
 
@@ -621,7 +634,7 @@ net.Receive("MCD",function(len,ply)
         data.containment = util.tobool(net.ReadBit());
 		data.antiNC = util.tobool(net.ReadBit());
         data.key = net.ReadInt(16);
-        data.color = Vector(net.ReadInt(8),net.ReadInt(8),net.ReadInt(8));
+        data.color = Vector(net.ReadUInt(8),net.ReadUInt(8),net.ReadUInt(8)); -- (was ReadInt: 255 came out as -1, everything built here was nearly black)
 	end
 	self:StartCreate(class,ply,data);
 end);
@@ -633,9 +646,9 @@ function ENT:OnRemove()
 end
 
 function ENT:PostEntityPaste(player, Ent,CreatedEntities)
-	if (StarGate.NotSpawnable(Ent:GetClass(),ply)) then self.Entity:Remove(); return end
+	if (StarGate.NotSpawnable(Ent:GetClass(),player)) then self.Entity:Remove(); return end
 	local PropLimit = GetConVar("CAP_imcd_max"):GetInt()
-	if(IsValid(player) and player:IsPlayer() and player:GetCount("CAP_mcd")+1 > PropLimit) then
+	if(IsValid(player) and player:IsPlayer() and player:GetCount("CAP_imcd")+1 > PropLimit) then
 		player:SendLua("GAMEMODE:AddNotify(SGLanguage.GetMessage(\"entity_limit_mcd\"), NOTIFY_ERROR, 5); surface.PlaySound( \"buttons/button2.wav\" )");
 		self.Entity:Remove();
 		return

@@ -216,8 +216,8 @@ timer.Create("AGPRepLagWake", 0.5, 0, function()
 		end
 	end
 end)
--- what resting bugs stood on is removed (a ship blown up or eaten, a prop): they fall at once - asleep, they would not
--- notice it before their next think (the author's play test: bugs and Queen hung in the air where the ship had been)
+--
+--
 hook.Add("EntityRemoved", "AGPRepRestGround", function(e)
 	if not e.AGPRepRestOn then return end
 	for _, kind in ipairs({ "bugs", "queens" }) do
@@ -288,8 +288,8 @@ function R.Burst(ent, n, owner, rest, speed, setup)
 	if soundN < 4 then soundN = soundN + 1; sound.Play("agp_replicator/rep_break.wav", c, R.SndLvl(78), math.random(95, 110)) end
 	return job.made
 end
--- (a map cleanup - also the one between the self-test's suites - takes the waiting blocks with it: made after it, they
--- lay at the old places in the next test)
+--
+--
 hook.Add("PreCleanupMap", "AGPRepBurstQueue", function() R.burstQ = {} end)
 hook.Add("Tick", "AGPRepBurstQueue", function()
 	local q = R.burstQ
@@ -933,9 +933,9 @@ end
 local bigMemo = setmetatable({}, { __mode = "k" })
 local function isBigRaw(p)
 	if R.ShipFitting(p) then return false end
-	-- every part of a StarCore ship, its core too: the bites go to the ship's one hull, the part stays. (The author's play
-	-- test: a SpaceGrid ship's hidden core - small, power that draws them - was eaten whole and removed: the HUD went out,
-	-- the ship fell, a new core started at 100 %; small parts eaten whole cost the hull nothing - "stopped at 99 %")
+	--
+	--
+	--
 	if R.ShipCore(p) then return true end
 	local ph = p:GetPhysicsObject()
 	return R.IsShip(p) or IsValid(p.AGPShip) or p:BoundingRadius() > 150 or (IsValid(ph) and ph:GetMass() > 1500)

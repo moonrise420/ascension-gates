@@ -126,6 +126,7 @@ function EFFECT:Init( data )
 
 		end
 
+	if (emitter) then emitter:Finish() end   -- (closed, or every shot left one open)
 end
 
 
@@ -147,6 +148,7 @@ function ParticleThink( part )
 
 		if emitter == nil then return end
 		local particle = emitter:Add( "particles/smokey", vOffset )
+		emitter:Finish()
 
 		if (particle) then
 

@@ -11,6 +11,7 @@ function EFFECT:Init(data)
 	self.EntityO	= data:GetEntity() 	-- Give the overloader that is firing
 	if (not IsValid(self.EntityO)) then return end
 	self.EntityG	= self.EntityO:GetLocalGate()
+	if (not IsValid(self.EntityG)) then return end   -- (too far away: this game does not know it)
 	self.StartPos 	= StarGate.GetEntityCentre(self.EntityG)
  	self.EndPos 	= Vector(0,0,0)
  	self.Dir 	= Vector(0,0,0)
@@ -21,6 +22,7 @@ function EFFECT:Init(data)
 	self.Rel	= 0
 	self.State	= 1
 	self.Emit	= ParticleEmitter(self.StartPos or Vector(0,0,0))
+	AGP.KeepOutOfSky(self.Emit)
 	self.GlowSize = 40;
 	
 	self.Entity:SetRenderBounds(-1*Vector(1,1,1)*10000000,Vector(1,1,1)*10000000);
@@ -28,7 +30,10 @@ function EFFECT:Init(data)
 end
 
 function EFFECT:Think()
-	if (not IsValid(self.EntityO) or not self.StartPos) then return end
+	if (not IsValid(self.EntityO) or not self.StartPos) then
+		if (self.Emit) then AGP.FinishEmitter(self.Emit) self.Emit = nil end
+		return
+	end
 	self.Time = CurTime()
 	self.Rel = self.Time-self.Init
 
@@ -45,6 +50,7 @@ function EFFECT:Think()
 			self.Rel = 0
 		end
 	elseif self.Rel > 2 then
+		AGP.FinishEmitter(self.Emit) self.Emit = nil
 		return false
 	end
 
@@ -73,7 +79,9 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
-	if (not self.AimVector or not self.StartPos) then return end
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
+	AGP.DrawBigSmoke(self.Emit)
+	if (not self.AimVector or not self.StartPos or not self.Emit) then return end
 	local ANGLE = self.AimVector:Angle()
 	local fw = self.AimVector
 	local up = ANGLE:Up()

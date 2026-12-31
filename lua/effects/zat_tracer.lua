@@ -76,7 +76,7 @@ function EFFECT:Render()
 				self.Life = false;
 				return;
 			end
-			self.start = attach.Pos;
+			self.start = AGP and AGP.EffectMuzzle and AGP.EffectMuzzle(self.Owner) or attach.Pos; -- AGP: also right in third person
 		end
 		self.normal = (self.endpos-self.start):GetNormalized();
 		self.length =(self.endpos-self.start):Length();
@@ -112,6 +112,7 @@ function EFFECT:Render()
 		render.DrawBeam(start+delta,endpos+delta,self.scale*4,1,0,self.Color[2]);
 		-- That adds some cool particles (the sinus-wave)
 		local em = ParticleEmitter(self.Entity:GetPos());
+		if (not em) then return end
 		for i=1,math.floor(FrameTime()*self.speed/5) do
 			local diff = delta+self.normal*i*5;
 			local pos = self.start+diff+Vector(0,0,self.sgn*self.scale*math.sin(diff:Length()/70))
@@ -126,6 +127,7 @@ function EFFECT:Render()
 			pt:SetRollDelta(math.random(-10,10));
 			pt:SetColor(40,142,255);
 		end
+		em:Finish();   -- (one was left open for every drawn picture of every Zat shot)
 	end
 end
 

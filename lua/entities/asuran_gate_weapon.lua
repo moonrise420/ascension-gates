@@ -252,7 +252,7 @@ if SERVER then
         for _, gate in pairs(ents.FindByClass("stargate_*")) do
             if (gate:GetClass() == "stargate_orlin") then continue end   -- skip Orlin gates, keep searching
             local gateDistance = self.Entity:GetPos():Distance(gate:GetPos())
-            if (gateDistance < MAX_GATE_DISTANCE and self:IsAimedAtGate(gate)) then return gate end
+            if (gate.IsStargate and gateDistance < MAX_GATE_DISTANCE and self:IsAimedAtGate(gate)) then return gate end -- (an iris has a stargate_ class too)
         end
 
         return nil
@@ -530,7 +530,7 @@ if SERVER then
 
         -- Spawn the beam after the effect finishes
         timer.Simple(1.5, function()
-            if (self.remoteGate == nil) then return end
+            if (not (IsValid(self) and IsValid(self.remoteGate) and IsValid(self.remoteGate.EventHorizon))) then return end   -- (gone or shut meanwhile)
             local inBeamInfo = EffectData()
             inBeamInfo:SetEntity(self.Entity)
             util.Effect("GateWeapon_beams", inBeamInfo, true, true)

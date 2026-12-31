@@ -130,12 +130,12 @@ ENT.SGUAdd    = 40000;
 
 properties.Add( "Stargate.AutoClose.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_03d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_03d"), AGPLabel = "stargate_c_tool_03d",
 	Order		=	-109,
 	MenuIcon	=	"icon16/plugin_delete.png",
 
 	Filter		=	function( self, ent, ply )
-						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || ent.IsStargateOrlin || ent:GetNWBool("GateSpawnerProtected",false) || ent:GetNWBool("DisAutoClose",false)) then return false end
+						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || (ent.IsStargateOrlin and !ent:GetNWBool("AGPEarthGate",false)) || ent:GetNWBool("GateSpawnerProtected",false) || ent:GetNWBool("DisAutoClose",false)) then return false end
 						if ( !gamemode.Call( "CanProperty", ply, "stargatemodify", ent ) ) then return false end
 						return true
 
@@ -162,13 +162,13 @@ properties.Add( "Stargate.AutoClose.On",
 
 properties.Add( "Stargate.AutoClose.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_03"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_03"), AGPLabel = "stargate_c_tool_03",
 	Order		=	-109,
 	MenuIcon	=	"icon16/plugin_add.png",
 
 	Filter		=	function( self, ent, ply )
 
-						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || ent.IsStargateOrlin || ent:GetNWBool("GateSpawnerProtected",false) || !ent:GetNWBool("DisAutoClose",false)) then return false end
+						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || (ent.IsStargateOrlin and !ent:GetNWBool("AGPEarthGate",false)) || ent:GetNWBool("GateSpawnerProtected",false) || !ent:GetNWBool("DisAutoClose",false)) then return false end
 						if ( !gamemode.Call( "CanProperty", ply, "stargatemodify", ent ) ) then return false end
 						return true
 
@@ -195,12 +195,12 @@ properties.Add( "Stargate.AutoClose.Off",
 
 properties.Add( "Stargate.DisableMenu.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_07d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_07d"), AGPLabel = "stargate_c_tool_07d",
 	Order		=	-108,
 	MenuIcon	=	"icon16/plugin_delete.png",
 
 	Filter		=	function( self, ent, ply )
-						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate and !ent.IsDHD || ent.IsStargateOrlin || ent:GetNWBool("GateSpawnerProtected",false) || ent:GetNWBool("DisMenu",false)) then return false end
+						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate and !ent.IsDHD || (ent.IsStargateOrlin and !ent:GetNWBool("AGPEarthGate",false)) || ent:GetNWBool("GateSpawnerProtected",false) || ent:GetNWBool("DisMenu",false)) then return false end
 						if ( !gamemode.Call( "CanProperty", ply, "stargatemodify", ent ) ) then return false end
 						return true
 
@@ -227,13 +227,13 @@ properties.Add( "Stargate.DisableMenu.On",
 
 properties.Add( "Stargate.DisableMenu.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_07"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_07"), AGPLabel = "stargate_c_tool_07",
 	Order		=	-108,
 	MenuIcon	=	"icon16/plugin_add.png",
 
 	Filter		=	function( self, ent, ply )
 
-						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate and !ent.IsDHD || ent.IsStargateOrlin || ent:GetNWBool("GateSpawnerProtected",false) || !ent:GetNWBool("DisMenu",false)) then return false end
+						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate and !ent.IsDHD || (ent.IsStargateOrlin and !ent:GetNWBool("AGPEarthGate",false)) || ent:GetNWBool("GateSpawnerProtected",false) || !ent:GetNWBool("DisMenu",false)) then return false end
 						if ( !gamemode.Call( "CanProperty", ply, "stargatemodify", ent ) ) then return false end
 						return true
 
@@ -260,7 +260,7 @@ properties.Add( "Stargate.DisableMenu.Off",
 
 properties.Add( "Stargate.ChevronLight.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_09"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_09"), AGPLabel = "stargate_c_tool_09",
 	Order		=	-111,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -295,7 +295,7 @@ properties.Add( "Stargate.ChevronLight.On",
 
 properties.Add( "Stargate.ChevronLight.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_09d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_09d"), AGPLabel = "stargate_c_tool_09d",
 	Order		=	-111,
 	MenuIcon	=	"icon16/plugin.png",
 
@@ -331,7 +331,7 @@ properties.Add( "Stargate.ChevronLight.Off",
 
 properties.Add( "Stargate.RingRotate.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_11"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_11"), AGPLabel = "stargate_c_tool_11",
 	Order		=	-110,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -362,7 +362,7 @@ properties.Add( "Stargate.RingRotate.On",
 
 properties.Add( "Stargate.RingRotate.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_11d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_11d"), AGPLabel = "stargate_c_tool_11d",
 	Order		=	-110,
 	MenuIcon	=	"icon16/plugin.png",
 
@@ -393,7 +393,7 @@ properties.Add( "Stargate.RingRotate.Off",
 
 properties.Add( "Stargate.EHType",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_21"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_21"), AGPLabel = "stargate_c_tool_21",
 	Order		=	-107,
 	MenuIcon	=	"icon16/images.png",
 
@@ -441,9 +441,52 @@ properties.Add( "Stargate.EHType",
 
 });
 
+-- AGP: a small Orlin gate and the Supergate have no funnel behind the ring
+function ENT:AGPHasFunnel()
+	return self.IsGroupStargate and not self.IsSuperGate and self:GetClass() ~= "stargate_supergate" and (not self.IsStargateOrlin or self:GetNWBool("AGPOrlinFull",false));
+end
+
+-- AGP: the funnel out of the back of the open gate (a player's wish)
+properties.Add( "Stargate.AGPRearVortex",
+{
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_agp_vortex"), AGPLabel = "stargate_c_tool_agp_vortex",
+	Order		=	-105,
+	MenuIcon	=	"icon16/weather_cloudy.png",
+
+	Filter		=	function( self, ent, ply )
+						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || !ent.AGPHasFunnel || !ent:AGPHasFunnel() || ent:GetNWBool("GateSpawnerProtected",false)) then return false end
+						if ( !gamemode.Call( "CanProperty", ply, "stargatemodify", ent ) ) then return false end
+						return true
+					end,
+
+	MenuOpen	=	function( self, option, ent, tr )
+						local submenu = option:AddSubMenu()
+						local now = ent:GetNWInt("AGP_RearVortex",0)
+						for i=0,2 do
+							local o = submenu:AddOption( SGLanguage.GetMessage("stargate_c_tool_agp_vortex_"..i), function() self:SetVortex( ent, i ) end )
+							if ( now == i ) then o:SetChecked( true ) end
+						end
+					end,
+
+	SetVortex	=	function( self, ent, i )
+						self:MsgStart()
+							net.WriteEntity( ent )
+							net.WriteUInt( i, 2 )
+						self:MsgEnd()
+					end,
+
+	Action		=	function() end,
+
+	Receive		=	function( self, length, player )
+						local ent = net.ReadEntity()
+						if ( !self:Filter( ent, player ) ) then return false end
+						ent:AGPSetRearVortex( net.ReadUInt( 2 ) )
+					end
+});
+
 properties.Add( "Stargate.EHColor",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_23"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_23"), AGPLabel = "stargate_c_tool_23",
 	Order		=	-106,
 	MenuIcon	=	"icon16/color_wheel.png",
 
@@ -480,7 +523,7 @@ properties.Add( "Stargate.EHColor",
 
 properties.Add( "Stargate.SGCType.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_13"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_13"), AGPLabel = "stargate_c_tool_13",
 	Order		=	-150,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -511,7 +554,7 @@ properties.Add( "Stargate.SGCType.On",
 
 properties.Add( "Stargate.SGCType.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_13d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_13d"), AGPLabel = "stargate_c_tool_13d",
 	Order		=	-150,
 	MenuIcon	=	"icon16/plugin.png",
 
@@ -541,7 +584,7 @@ properties.Add( "Stargate.SGCType.Off",
 
 properties.Add( "Stargate.PoO",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_14"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_14"), AGPLabel = "stargate_c_tool_14",
 	Order		=	-170,
 	MenuIcon	=	"icon16/plugin_link.png",
 
@@ -588,7 +631,7 @@ properties.Add( "Stargate.PoO",
 
 properties.Add( "Stargate.Chev9Spec.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_24"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_24"), AGPLabel = "stargate_c_tool_24",
 	Order		=	-130,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -619,7 +662,7 @@ properties.Add( "Stargate.Chev9Spec.On",
 
 properties.Add( "Stargate.Chev9Spec.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_24d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_24d"), AGPLabel = "stargate_c_tool_24d",
 	Order		=	-130,
 	MenuIcon	=	"icon16/plugin.png",
 
@@ -652,6 +695,7 @@ if CLIENT then
 function StarGate.ColorMenu(prop,ent)
 	local Frame = vgui.Create( "DFrame" )
 	if (AGP and AGP.ApplySkin) then AGP.ApplySkin(Frame) end -- AGP: our look
+	if (AGP and AGP.CloseWith) then AGP.CloseWith(Frame, ent) end
 	Frame:SetSize( 330, 300 )
 	Frame:Center()
 	Frame:MakePopup()

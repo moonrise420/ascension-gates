@@ -17,8 +17,8 @@ if CLIENT then
 end
 
 SWEP.Author 		= "Gmod4phun, Progsys, AlexALX"
-SWEP.Purpose		= "Heal yourself during a battle."
-SWEP.Instructions	= "Left click to heal yourself."
+SWEP.Purpose = (AGP and AGP.L) and AGP.L("agp_wp_sg_adrenaline_p", "Heal yourself during a battle.") or "Heal yourself during a battle."
+SWEP.Instructions = (AGP and AGP.L) and AGP.L("agp_wp_sg_adrenaline_i", "Left click: heal yourself") or "Left click: heal yourself"
 
 SWEP.AdminSpawnable = false
 SWEP.Spawnable 		= false

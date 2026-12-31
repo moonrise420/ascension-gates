@@ -1,6 +1,7 @@
 ring_ancient = Prstenje (Drevno)
 ring_goauld = Prstenje (Goa'uld)
 ring_ori = Prstenje (Ori)
+ring_film = Prstenje (Film)
 ring_panel_ancient = Ploča prstena (Drevna)
 ring_panel_goauld = Ploča prstena (Goa'uld)
 ring_panel_ori = Ploča prstena (Ori)

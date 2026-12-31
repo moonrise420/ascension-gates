@@ -26,6 +26,7 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	local rad = self.Rad*self.Fraction;
 	render.MaterialOverride(self.Dakara)
 	local mat = Matrix()

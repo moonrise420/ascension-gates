@@ -2,6 +2,7 @@
 ring_ancient = Gyűrűk (Ős)
 ring_goauld = Gyűrűk (Goa'uld)
 ring_ori = Gyűrűk (Ori)
+ring_film = Gyűrűk (film)
 ring_panel_ancient = Gyűrűpanel (Ős)
 ring_panel_goauld = Gyűrűpanel (Goa'uld)
 ring_panel_ori = Gyűrűpanel (Ori)
@@ -101,7 +102,7 @@ weapon_wraith_blaster = Lidérc kábítófegyver
 weapon_tac = TAC
 
 // Player Misc Weapons
-weapon_misc_cat = Mellékes
+weapon_misc_cat = Egyéb
 weapon_misc_atanik = Atanik karkötő
 weapon_misc_virus = AGV
 weapon_misc_gdhd = Goa'uld mobil tárcsázó

@@ -20,7 +20,7 @@ pages = {
 - **Ez a súgó:** konzolparancs **agp_wiki**, vagy [Q] > Ascension Gates > Config > **Súgó (Wiki)**.
 # Első lépések
 1. Nyomd meg a [Q] gombot, és nyisd meg az **Ascension Gates** fület.
-2. Rakj le két Stargate-et és egy DHD-t (kategória: **Kapuk és Gyűrűk**).
+2. Rakj le két Stargate-et és egy DHD-t (kategóriák: **Kapuk** és **DHD-k**).
 3. Nézz a DHD-ra, és nyomd meg az [E] gombot. Tárcsázd a másik kaput.
 4. Sétálj át.
 > Vidd az egeret egy beállítás fölé: egy rövid sor megmondja, mit csinál.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargate, DHD és gyűrűk", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Rakj le egy kaput és egy DHD-t, nyomj E-t a DHD-n, tárcsázz. A gyűrűk a közeli gyűrűplatformok között visznek.
 # Honnan szerzed
-- [Q] > Ascension Gates > **Kapuk és Gyűrűk**: kapuk, DHD-k, gyűrűk és gyűrűpanelek.
+- [Q] > Ascension Gates > **Kapuk**: kapuk. **Rámpák**: rámpák a kapukhoz. **DHD-k**: az összes DHD. **Gyűrűk és rámpák**: gyűrűk, gyűrűpanelek és a rámpáik.
 - Eszközök ([Q] > jobb oldal > Ascension Gates > Tech): Mobil tárcsázó, Szuperkapu tárcsázó, Iris, Goa'uld Iris.
 # Tárcsázás a DHD-vel
 1. Tedd a DHD-t a kapu közelébe (1000 egységnél közelebb).
@@ -58,10 +58,23 @@ pages = {
 1. Nézz a kapura, tartsd lenyomva a [C] gombot, és kattints jobb gombbal a kapura.
 2. Válassz egy bejegyzést. Minden kaputípusnak megvannak a sajátjai, pl. **Eseményhorizont típusa**, **Eseményhorizont színe**, automatikus bezárás.
 - **Kiindulási pont** (SG-1 gyűrűs kapuk): a kapu otthoni szimbóluma, pl. **Föld (antarktiszi kapu)**, Abydos, P7J-989, **Főnix-bolygó**.
+- **A gyűrű jelei** (Atlantisz-kapu): Pegazus, Tejút vagy Univerzum. Csak a kinézet változik, a címek ugyanazok maradnak.
+- Orlin kapui (kicsi és teljes méretű) kb. egy perc után, vagy 3 mp-cel egy áthaladás után kiégnek, majd egy percig pihennek. **Csillagkapu (földi építésű, kicsi)** soha nem ég ki. Saját címe van, és tárcsázható.
+- **Csillagkapu (Orlin, koncepció)** és **Csillagkapu (Destiny, koncepció)** a sorozathoz készült rajzok, de abban sosem szerepeltek. Úgy működnek, mint a szokásosak.
+- **DHD (laptop):** hordozható DHD terepre. Az [E] megnyitja a tárcsázó menüt; a képernyő mutatja a kaput, a világító chevronokat és azt, hogy kész, tárcsáz, nyitva van vagy bejövő féreglyuka van.
+- **Furling átjáró:** tegyél le legalább kettőt. Minden átjárónak négy jelből álló kódja van, a kerek zárak alá vésve. A kristályokon [E]-vel fordítsd a mutatót egy másik átjáró négy jelére: mindkettő 15 másodpercre megtelik fénnyel, és aki vagy ami az egyiken bemegy, a másikon jön ki. A zár közepe bezárja az átjárót vagy törli a jeleket.
+- **Thor kalapácsa:** kék fénye végigsiklik mindenkin, aki közel jön. Az emberek mehetnek tovább, a Goa'uld a labirintusba kerül. Az egyetlen kiút a kalapács alatt vezet: vörös fénye megöli a szimbiótát, a gazdatest életben marad. Ha a labirintus ki van kapcsolva a beállításokban, a pályán lévő **Thor kalapácsa (kijárat)** elé kerül. Az azt is megszabadítja, akit áttolnak rajta.
+- **Asgard tárcsázó:** kézből tárcsáz egy csillagkaput. A kapu azonnal kinyílik, kitörés nélkül.
+- **Kristálykoponya:** nézz a szemébe négy másodpercig, és fázison kívül leszel. Senki nem lát és nem sebez meg, átmész embereken és ajtókon, de semmit sem tudsz megfogni vagy használni. Nézz bele újra, és visszatérsz.
+- **Idegen gömb:** [E] felébreszti. Rúdjai a falhoz szegeznek mindenkit, akit lát. Elenged, ha valaki, aki szabad, nyomva tartja rajta az [E] gombot, vagy ha a közelében kinyílik egy csillagkapu.
+- Rámpák a kapukhoz (saját csoport, **Rámpák**): az SGC rámpa a falról lógó bilincsek nélkül is megvan, a Moebius rámpa feljáróval is. Az ajtó eszközben ott az **SGC ajtó**.
+- **SGC rámpa, jövő:** a padló körüli kék fénycsík erősebben világít, amíg a kapu nyitva van. **Goa'uld kapubilincsek:** maguktól a kapu köré záródnak; [E] nyitja és zárja őket.
+- **Creek Mountain-i rámpa:** az 1994-es film kaputartója, négy bilinccsel, a gyűrűn átvezető járdával, mellette fénycsövekkel és lépcsővel.
+- Még kettő: az **Alfa-bázis** emelvénye, amelynek figyelmeztető lámpái égnek, amíg a kapu tárcsáz vagy nyitva van, és egy bölcső a Universe kapuhoz, amelynek görgői a gyűrűvel forognak. Wire: Lights 1 = be, -1 = ki, 0 = a kaput követi.
 > Az antarktiszi kapu kiindulási pont, nem csoport. Cím, csoport és név: [E] a kapun.
 # Iris
 - Eszköz **Iris**: bal kattintás egy kapura. Billentyű: numpad [2] ki-be kapcsolja.
-- **Iris Computer** (Kapuk és Gyűrűk): érintsd egy irises kapuhoz, [E] = menü (kódok, automatikus zárás).
+- **Iris Computer** (Kapuk): érintsd egy irises kapuhoz, [E] = menü (kódok, automatikus zárás).
 - **GDO** (fegyver): jobb kattintás = írd be a kódod, bal kattintás = küldd el egy nyitott kapunak.
 # Gyűrűk
 - Gyűrűplatform + gyűrűpanel, közel egymáshoz (a panel 500 egységen belüli gyűrűkhöz működik).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: leszállómód (vízszintes marad).
 - [E] kiszállás. [Backspace] önmegsemmisítés.
 # Nagy hadihajók
-- Aurora, Destiny, Gate Seeder, O'Neill, Ori anyahajó, Prometheus, Replikátor anyahajó, Traveler, Wraith cirkáló.
+- Aurora, Destiny, Gate Seeder, O'Neill, Ori anyahajó, Prometheus, Replikátor anyahajó, Traveler, Wraith cirkáló, Ré hajója, Apophis anyahajója, Anubisz anyahajója, Gadmeer hajó, Daedalus (koncepció).
 - Ugyanazok a billentyűk, mint az Al'keshen. Továbbá [Mouse2] célkövetés, [G] pajzs.
+- Goa'uld anyahajók: [Mouse2] sortűz. Anubisz anyahajója: [Mouse2] kinyitja a kupolát, nehéz sugara a célkeresztnél éget (20 mp-enként). Ré hajója: leszállás [Enter], piramis tetejére is.
+- Gadmeer hajó: [Mouse1] egy nehéz lövés. Tartsd nyomva a [Mouse2] gombot: tűzfal hull a hajóból, és felégeti, ami alatta van.
+- Daedalus (koncepció): a Daedalus első terve. [Mouse1] rakéták, amelyek a célkeresztre repülnek. Tartsd nyomva a [Mouse2] gombot: sínágyúk.
+- Ré piramisa: [E] a kőajtón kinyitja. Bent, az oszlopcsarnok mögött, elfér egy csillagkapu és egy tárcsázó. **Ré piramisa + kapu**: benne van az abüdoszi kapu, a rámpája és egy tárcsázó.
+- Mindkét piramis és a hangár itt van: **Épületek**.
 # Kis hajók
 - **Puddle Jumper:** [Mouse1] drónok (a tartók maguktól kinyílnak), [Mouse2] tartva = a drónok követik a célzásod, [Alt] álcázás, [2] ajtó, [T] lebegés, [G] pajzs, [R] a legközelebbi kapu tárcsázása.
 - **Tel'tak:** [Mouse2] botágyúk, [G] pajzs, [Alt] álcázás, tartsd a [R] gombot: hiperűr, [2] ajtó. Gyűrűsugár: [Enter] (leszállás mód), utána [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Spacebuild telepítve? Akkor a Spacebuild hálózata fut. A PowerGrid energiacsomópontjai ilyenkor Spacebuild csomópontként működnek: kösd össze a PowerGrid összekötő eszközzel. Az adminok bekapcsolhatják az **Mindig PowerGrid** opciót.
 # Energiaforrások
 - **ZPM:** eszköz **ZPM MK III**. Tedd egy ZPM csomópontba vagy egy {page:goauldpower|Goa'uld energiacsomópontba}.
-- **Naquadah generátor:** eszköz az Energy alatt.
+- **Naquadah generátor:** eszköz az Energy alatt. Az **Orbán naquadah-reaktor** a PowerGrid csoportban van: [E] kapcsolja be, erősebb az Mk1-nél, gyengébb az Mk2-nél.
 - **Goa'uld energiakristályok:** a {page:goauldpower|Goa'uld energiacsomópontban}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Siklóhangár: az elveszett siklók visszajönnek:** igen vagy nem, és hány másodperc után (alapértelmezett 60).
 - **Pajzsbuborék (minden hajó):** csak találatkor és be- vagy kikapcsoláskor (alapértelmezett), vagy mindig látható.
 - **Önmegsemmisítés: visszaszámlálás (minden hajó):** 1 és 600 másodperc között (alapértelmezett 5).
+- **Goa'uld anyahajók:** a törzs és a pajzs ereje, a fegyverek ereje, Anubisz kupolafegyvere be vagy ki.
+# Eszközök: [Q] > Ascension Gates > Config > AGP eszközök
+- Thor kalapácsa: labirintus be vagy ki. Kristálykoponya: mikor tér vissza magától a játékos (alapértelmezett 300 mp). Idegen gömb: mikor enged el (alapértelmezett 120 mp), odaszegez-e játékosokat, kiszabadulhatnak-e, ölhet-e.
 # Energia beállítások: [Q] > PowerGrid > Beállítások > PowerGrid
 - **Hogyan kapcsolódnak az elemek:** Kézi / Automatikus / Vegyes / Ki. Lásd {page:spacegrid|PowerGrid}.
 - **Mindig PowerGrid:** a PowerGrid használata Spacebuild mellett is (térképváltás kell).

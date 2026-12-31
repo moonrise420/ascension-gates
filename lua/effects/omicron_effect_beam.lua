@@ -33,7 +33,7 @@ function EFFECT:Init(data)
 		self.Line = self.LineB;
 	end
 
-	self.StartTime = self.Parent:GetNetworkedInt("StartTime", 0.2) + CurTime();
+	self.StartTime = (not IsValid(self.Parent)) and 0 or self.Parent:GetNetworkedInt("StartTime", 0.2) + CurTime();
 
 	self:SetRenderBounds(-10000000*Vector(1,1,1), 10000000*Vector(1,1,1)	)
 end
@@ -53,6 +53,7 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 
 	render.SetMaterial(self.Line);
 	render.DrawBeam(self.StartPos, self.EndPos, self.Size, 0, 1, Color(255,255,255,255));

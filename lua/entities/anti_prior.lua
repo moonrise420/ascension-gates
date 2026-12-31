@@ -198,7 +198,7 @@ if SERVER then
 end
 
 properties.Add("AntiPrior.Immunity", {
-    MenuLabel = "Immunity Mode",
+    MenuLabel = AGP.L("agp_cm_immunity", "Immunity Mode"), AGPLabel = "agp_cm_immunity",
     Order = -170,
     MenuIcon = "icon16/plugin_link.png",
     Filter = function(self, ent, ply)

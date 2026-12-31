@@ -141,7 +141,7 @@ local function finish()
 		if keys then phrases[#phrases + 1] = { ph = a[1], keys = keys } end
 	end
 	byText, adds = {}, {}
-	-- (our notes are done; take the wrappers out unless somebody wrapped them again)
+	--
 	if SGLanguage.GetMessage == myGet then SGLanguage.GetMessage = origGet end
 	if language.Add == myAdd then language.Add = origAdd end
 end

@@ -303,7 +303,7 @@ if SERVER then
             local data = self.Entity:GetAttachment(self.Entity:LookupAttachment("Fire"))
 
             if (not (data and data.Pos)) then
-                data.Pos = self.Entity:GetPos() + self.Entity:GetForward() * 20
+                data = { Pos = self.Entity:GetPos() + self.Entity:GetForward() * 20 }
             end
 
             util.ScreenShake(self:GetPos(), 2, 2.5, 8, 700)

@@ -774,11 +774,11 @@ function ENT:ActivateChevron(chev,b)
 			else
 				self.Entity:Sparks(chev);
 			    timer.Simple(0.1, function()
-		            self.SparkEnt:Fire("StopSpark", "", 0);
+		            if (IsValid(self) and IsValid(self.SparkEnt)) then self.SparkEnt:Fire("StopSpark", "", 0) end
 			    end);
 			end
 		else
-			self.Chevron[chev]:Fire("skin",7);
+			if (IsValid(self.Chevron[chev])) then self.Chevron[chev]:Fire("skin",7); end
 			self.Entity:SetNWBool("chevron"..chev,false); -- Dynamic light of the chevron
 		end
 	end
@@ -789,7 +789,7 @@ function ENT:Chevron7Animation(nodelay, inbound)
 	if (not IsValid(self.Chevron[7])) then
 		self.Entity:Sparks(7);
 	    timer.Simple(0.1, function()
-            self.SparkEnt:Fire("StopSpark", "", 0);
+            if (IsValid(self) and IsValid(self.SparkEnt)) then self.SparkEnt:Fire("StopSpark", "", 0) end
 	    end);
 	    self:AbortDialling();
 		return

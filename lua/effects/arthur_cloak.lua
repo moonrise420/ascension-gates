@@ -35,6 +35,7 @@ end
 
 --################### Draw @jdm
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	if(not IsValid(self.Parent)) then return end;
 	local multiply = (CurTime() - self.Created)/self.LifeTime
 	if(multiply > 0) then

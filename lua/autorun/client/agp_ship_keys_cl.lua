@@ -71,6 +71,14 @@ local function build(panel)
 	holder:SetPaintBackground(false)
 	holder.AGPNoFit = true   -- the rows lay themselves out (the fitting pass put the keys under their names)
 	holder:SetTall(10)
+	holder.PerformLayout = function(self)   -- (as tall as its rows: a long name takes two lines)
+		local h = 0
+		for _, c in ipairs(self:GetChildren()) do
+			local _, t, _, b = c:GetDockMargin()
+			h = h + c:GetTall() + t + b
+		end
+		if (h > 0 and self:GetTall() ~= h + 4) then self:SetTall(h + 4) panel:InvalidateLayout() end
+	end
 	panel:AddItem(holder)
 	local function show(i)
 		holder:Clear()

@@ -20,7 +20,7 @@ pages = {
 - **Esta ayuda:** comando de consola **agp_wiki**, o [Q] > Ascension Gates > Config > **Ayuda (Wiki)**.
 # Primeros pasos
 1. Pulsa [Q] y abre la pestaña **Ascension Gates**.
-2. Crea dos Stargates y un DHD (categoría **Portales y anillos**).
+2. Crea dos Stargates y un DHD (categorías **Portales** y **DHD**).
 3. Mira el DHD y pulsa [E]. Marca la otra puerta.
 4. Cruza.
 > Pasa el ratón por un ajuste: una línea corta te dice qué hace.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargates, DHD y anillos", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Crea una puerta y un DHD, pulsa E en el DHD, marca. Los anillos te mueven entre plataformas de anillos cercanas.
 # Cómo conseguirlos
-- [Q] > Ascension Gates > **Portales y anillos**: puertas, DHD, anillos y paneles de anillos.
+- [Q] > Ascension Gates > **Portales**: puertas. **Rampas**: rampas para portales. **DHD**: todos los DHD. **Anillos y rampas**: anillos, paneles de anillos y sus rampas.
 - Herramientas ([Q] > lado derecho > Ascension Gates > Tech): DHD móvil, DHD del Supergate, Iris, Iris Goa'uld.
 # Marcar con el DHD
 1. Pon el DHD cerca de la puerta (a menos de 1000 unidades).
@@ -58,10 +58,23 @@ pages = {
 1. Mira la puerta, mantén [C] y haz clic derecho en la puerta.
 2. Elige una opción. Cada tipo de puerta tiene las suyas, p. ej. **Tipo de horizonte de sucesos**, **Color del horizonte de sucesos**, cierre automático.
 - **Punto de origen** (puertas con el anillo SG-1): el símbolo de origen de la puerta, p. ej. **Tierra (portal de la Antártida)**, Abydos, P7J-989, **Planeta Fénix**.
+- **Símbolos del anillo** (portal de Atlantis): Pegaso, Vía Láctea o Universo. Solo cambian el aspecto; las direcciones siguen igual.
+- Los portales de Orlin (pequeño y tamaño completo) se queman al cabo de un minuto, o 3 s después de que alguien pase, y luego descansan un minuto. **Stargate (construido en la Tierra, pequeño)** no se quema nunca. Tiene su propia dirección y se puede marcar.
+- **Stargate (Orlin, concepto)** y **Stargate (Destiny, concepto)** se dibujaron para la serie, pero nunca aparecieron en ella. Funcionan como las normales.
+- **DHD (portátil):** un DHD móvil para el campo. [E] abre el menú de marcado; la pantalla muestra el portal, los chevrones encendidos y si está listo, marcando, abierto o con un agujero de gusano entrante.
+- **Portal Furling:** coloca al menos dos. Cada portal tiene un código de cuatro signos, grabado bajo sus cerraduras redondas. Con [E] en los cristales, gira la aguja hacia los cuatro signos de otro portal: los dos se llenan de luz durante 15 segundos, y lo que entra por uno sale por el otro. El centro de la cerradura lo cierra o borra los signos.
+- **Martillo de Thor:** su luz azul pasa sobre todo el que se acerca. Las personas siguen su camino, un Goa'uld es llevado a su laberinto. La única salida pasa bajo el martillo: su luz roja mata al simbionte y el huésped vive. Con el laberinto desactivado en los ajustes, va a un **Martillo de Thor (salida)** del mapa. Este también libera a quien se empuje a través de él.
+- **Marcador Asgard:** marca un Stargate desde la mano. La puerta se abre al instante, sin estallido.
+- **Calavera de cristal:** mírala a los ojos cuatro segundos y quedas fuera de fase. Nadie te ve ni te hiere y atraviesas personas y puertas, pero no puedes sujetar ni usar nada. Mírala otra vez para volver.
+- **Orbe alienígena:** [E] lo despierta. Sus varillas clavan a la pared a todo el que tenga a la vista. Suelta a todos cuando alguien libre mantiene [E] sobre él o cuando se abre un Stargate cercano.
+- Rampas para portales (grupo propio, **Rampas**): la rampa del SGC también existe sin las abrazaderas que cuelgan de la pared, y la rampa Moebius con pasarela. La herramienta de puertas tiene la **puerta del SGC**.
+- **Rampa del SGC, futuro:** una línea de luz azul alrededor del suelo brilla más mientras el portal está abierto. **Abrazaderas goa'uld para portal:** se cierran solas alrededor de un portal; [E] las abre y las cierra.
+- **Rampa de Creek Mountain:** el soporte de la puerta de la película de 1994, con cuatro abrazaderas, una pasarela a través del anillo, tubos de luz a lo largo de ella y escalones.
+- Dos más: la plataforma de la **Base Alfa**, cuyas linternas de aviso se encienden mientras su portal marca o está abierto, y una cuna para el portal Universe, cuyos rodillos giran con el anillo. Wire: Lights 1 = encendidas, -1 = apagadas, 0 = siguen al portal.
 > El portal de la Antártida es un punto de origen, no un grupo. Dirección, grupo y nombre: [E] en la puerta.
 # Iris
 - Herramienta **Iris**: clic izquierdo en una puerta. Tecla: [2] del teclado numérico la activa o desactiva.
-- **Iris Computer** (Portales y anillos): acércalo a una puerta con iris, [E] = menú (códigos, cierre automático).
+- **Iris Computer** (Portales): acércalo a una puerta con iris, [E] = menú (códigos, cierre automático).
 - **GDO** (arma): clic derecho = escribir tu código, clic izquierdo = enviarlo a una puerta abierta.
 # Anillos
 - Plataforma de anillos + panel de anillos, cerca uno del otro (el panel funciona con anillos a menos de 500 unidades).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: modo de aterrizaje (se queda nivelado).
 - [E] bajar. [Backspace] autodestrucción.
 # Naves capitales
-- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser.
+- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser, Nave de Ra, Nave nodriza de Apofis, Nave nodriza de Anubis, Nave Gadmeer, Daedalus (concepto).
 - Las mismas teclas que el Al'kesh. Además [Mouse2] seguir objetivo, [G] escudo.
+- Naves nodriza goa'uld: [Mouse2] salva. Nave nodriza de Anubis: [Mouse2] abre la cúpula y su rayo pesado quema en la mira (cada 20 s). Nave de Ra: aterriza con [Enter], también sobre una pirámide.
+- Nave Gadmeer: [Mouse1] un disparo pesado. Mantén [Mouse2]: un muro de fuego cae de la nave y quema lo que hay debajo.
+- Daedalus (concepto): el primer diseño de la Daedalus. [Mouse1] misiles que vuelan hacia la mira. Mantén [Mouse2]: cañones de riel.
+- Pirámide de Ra: [E] sobre la puerta de piedra la abre. Dentro, tras la sala de columnas, hay sitio para un Stargate y un DHD. **Pirámide de Ra + Stargate** ya trae el Stargate de Abydos con su rampa y un DHD.
+- Las dos pirámides y el hangar están en el grupo **Edificios**.
 # Naves pequeñas
 - **Puddle Jumper:** [Mouse1] drones (abre las vainas solo), [Mouse2] mantener = los drones siguen tu punto de mira, [Alt] camuflaje, [2] puerta, [T] flotar, [G] escudo, [R] marcar la puerta más cercana.
 - **Tel'tak:** [Mouse2] cañones de báculo, [G] escudo, [Alt] camuflaje, mantén [R] hiperespacio, [2] puerta. Rayo de anillos: [Enter] (modo aterrizaje), luego [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! ¿Spacebuild instalado? Entonces se usa la red de Spacebuild. Los nodos de energía de PowerGrid funcionan entonces como nodos de Spacebuild: únelos con la herramienta Enlace PowerGrid. Los admins pueden activar **Siempre PowerGrid**.
 # Fuentes de energía
 - **ZPM:** herramienta **ZPM MK III**. Ponlo en un hub de ZPM o en un {page:goauldpower|hub de energía goa'uld}.
-- **Generador de naquadah:** herramienta en Energy.
+- **Generador de naquadah:** herramienta en Energy. El **Reactor de naquadah orbano** está en el grupo PowerGrid: [E] lo enciende, más potente que el Mk1 y menos que el Mk2.
 - **Cristales de energía goa'uld:** en el {page:goauldpower|hub de energía goa'uld}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Hangar de planeadores: los perdidos vuelven:** sí o no, y tras cuántos segundos (por defecto 60).
 - **Burbuja del escudo (todas las naves):** solo al recibir un impacto o al encenderlo o apagarlo (por defecto), o siempre visible.
 - **Autodestrucción: cuenta atrás (todas las naves):** de 1 a 600 segundos (por defecto 5).
+- **Naves nodriza goa'uld:** resistencia del casco y del escudo, potencia de las armas, arma de la cúpula de Anubis sí o no.
+# Dispositivos: [Q] > Ascension Gates > Config > Dispositivos AGP
+- Martillo de Thor: laberinto sí o no. Calavera de cristal: cuándo vuelve un jugador por sí solo (por defecto 300 s). Orbe alienígena: cuándo suelta (por defecto 120 s), si clava a jugadores, si pueden liberarse, si puede matar.
 # Ajustes de energía: [Q] > PowerGrid > Ajustes > PowerGrid
 - **Cómo se conectan las piezas:** Manual / Automático / Mixto / Desactivado. Mira {page:spacegrid|PowerGrid}.
 - **Siempre PowerGrid:** usar PowerGrid incluso con Spacebuild (necesita cambiar de mapa).

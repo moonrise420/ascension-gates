@@ -258,7 +258,7 @@ if SERVER then
         self.Entity:SetLocalVelocity(vel2)
     end
 
-    StarGate.Teleport:Add("energy_pulse", ENT.FixAngles)
+    StarGate.Teleport:Add("hatak_pulse", ENT.FixAngles)
 
     -- ######################## Damage system
     function ENT:Blast(effect, pos, ent, norm, smoke, dmg, rad, old_vel)

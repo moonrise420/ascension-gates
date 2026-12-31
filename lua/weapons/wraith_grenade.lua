@@ -131,8 +131,8 @@ end
 
 function SWEP:PrimaryAttack()
     if SERVER then
-        timer.Simple(0.5, function()
-            if (IsValid(self.Owner)) then
+        timer.Simple(0.55, function()
+            if (IsValid(self) and IsValid(self.Owner)) then
                 self.Owner:SetAnimation(PLAYER_ATTACK1)
             end
         end)
@@ -141,7 +141,7 @@ function SWEP:PrimaryAttack()
     self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
 
     if SERVER then
-        self.Throw = CurTime() + 1.0
+        self.Throw = CurTime() + 0.8   -- AGP: when the hand lets go in the animation (it flew 0.2 s after the hand was empty)
     end
 
     self:SetNextPrimaryFire(CurTime() + 1.75)

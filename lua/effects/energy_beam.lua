@@ -51,6 +51,7 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	render.SetMaterial(self.Line);
 	render.DrawBeam(self.StartPos, self.EndPos, self.Size, 0, 1, Color(255,255,255,255));
 

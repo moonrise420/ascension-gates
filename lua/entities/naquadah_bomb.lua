@@ -352,10 +352,10 @@ function ENT:Draw()
 			ang = self.Entity:GetAngles();
 		elseif(mdl == "models/boba_fett/props/goauldbomb/goauldbomb.mdl") then
 			pos = self.Entity:LocalToWorld(Vector(0,0,20));
-			ang = self.Entity:GetAngles()+Angle(0,-90,0);
+			ang = self.Entity:LocalToWorldAngles(Angle(0,-90,0));
 		elseif(mdl == "models/boba_fett/props/lucian_bomb/lucian_bomb.mdl") then
 			pos = self.Entity:LocalToWorld(Vector(-5,0,52));
-			ang = self.Entity:GetAngles()+Angle(0,-90,0);
+			ang = self.Entity:LocalToWorldAngles(Angle(0,-90,0));
 		end
 
 		ang:RotateAroundAxis(ang:Up(), 180)
@@ -413,6 +413,7 @@ function ENT:CreateCodeWindow()
 
    local CodeWindow = vgui.Create("DFrame")
    if (AGP and AGP.ApplySkin) then AGP.ApplySkin(CodeWindow) end -- AGP: our look
+   if (AGP and AGP.CloseWith) then AGP.CloseWith(CodeWindow, self) end
    CodeWindow:SetDeleteOnClose(true)
    if (self:GetNWInt("State",0)==3) then
    	CodeWindow:SetTitle(L("naq_bomb_menu_01a", "Enter Abort Code"))

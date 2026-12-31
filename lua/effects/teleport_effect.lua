@@ -111,6 +111,7 @@ local beam_color1 = Color(255,255,255);
 local beam_color2 = Color(255,255,200);
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	if(not IsValid(self.Parent)) then self.Draw = nil end;
 	if(not self.Draw) then return end;
 	local time = CurTime();

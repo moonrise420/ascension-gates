@@ -79,17 +79,29 @@ function EFFECT:Render()
 		self.Material = Material("zup/stargate/eventhorizon_establish");
 	end
 
+	local agpC = (AGPKawooshHD and AGPKawooshHD.Mat("zup/stargate/eh_closing")) or self.Collapse; -- AGP: the same patches, 4x sharper (cl_stargate_eh_hd)
+	local agpE = (AGPKawooshHD and AGPKawooshHD.Mat("zup/stargate/eventhorizon_establish")) or self.Material; -- AGP: the same white layer, sharper
 	self.StartedCollapse = self.StartedCollapse or CurTime()+self.EffDelay;
 	local frame = math.floor((CurTime()-self.StartedCollapse)*self.FrameRate);
 	local frm = self.FrameEnd-frame; -- fix for crash
+	-- AGP: the last, fully white picture stays until the horizon behind it is there. On the SG-1 gate the pictures ended 0.02 s before the
+	-- horizon came, and a player's ping came on top: for that time one looked through the gate at the landscape
+	if(frame > self.FrameEnd and self.Parent:GetColor().a < 100) then frame = self.FrameEnd; frm = 0; end
 	if(frame <= self.FrameEnd and self.Collapse:GetName()=="zup/stargate/eh_closing" and frm>=0 and frm<=17) then
 		local pos = self.Entity:GetPos();
 		local normal = self.Entity:GetForward();
+		-- AGP: a hair on the eye's side of the horizon. In its own place the two fought over the depth for the 0.2 s in which the
+		-- horizon is there already: the white was cut into hard wedges (filmed: gskawc, openpatch)
+		local front = pos+normal*(((EyePos()-pos):Dot(normal) < 0) and -0.5 or 0.5);
 		-- Took me 3 hours to figure out how to manually animate a texture. Well, that's the solution
-		self.Collapse:SetInt("$frame",self.FrameEnd-frame);
-		render.SetMaterial(self.Collapse);
-		render.DrawQuadEasy(pos,normal,self.Size,self.Size,Color(255,255,255,255),self.Angle); -- Draw from the front
-		render.DrawQuadEasy(pos,-1*normal,self.Size,self.Size,Color(255,255,255,255),-1*self.Angle); -- Draw from the back
+		agpC:SetInt("$frame",self.FrameEnd-frame);
+		render.SetMaterial(agpC);
+		render.DepthRange(0,0.99999);
+		if (not (self.Parent.AGPPatches and self.Parent:AGPPatches(agpC,self.Angle))) then -- (AGP: the Supergate's own, out to its ring)
+			render.DrawQuadEasy(front,normal,self.Size,self.Size,Color(255,255,255,255),self.Angle); -- Draw from the front
+			render.DrawQuadEasy(front,-1*normal,self.Size,self.Size,Color(255,255,255,255),-1*self.Angle); -- Draw from the back
+		end
+		render.DepthRange(0,1);
 	end
 	if(CurTime()-self.Spawned < self.Delay) then return end;
 	--IT MUST NEVER BE 0 OR IT WILL INSTANTLY STOP DRAWING! I HATE VALVE (or maybe garry?) IMPLEMENTING THIS SHIT! (maybe added for resource saving? who KNOWs!)
@@ -98,13 +110,13 @@ function EFFECT:Render()
 		self.Entity:SetColor(Color(255,255,255,math.Clamp(mul*130,1,130)));
 		-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought
 		-- over the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
-		render.MaterialOverride(self.Material);
+		render.MaterialOverride(agpE);
 		-- AGP: its own strength (130 of 255) also when the horizon draws it in its turn: the engine sets only the
 		-- strength of the thing it draws itself, so it came out solid white over the horizon. The horizon sets its own
 		-- strength back afterwards (render.GetBlend does not tell what the engine set: "put back", it hid what followed)
 		if (self.AGPTurn) then render.SetBlend((math.Clamp(mul*130,1,130))/255) end;
 		render.DepthRange(0,0.99999);
-		self.Entity:DrawModel();
+		if (not (self.Parent.AGPLight and self.Parent:AGPLight(math.Clamp(mul*130,1,130)/255))) then self.Entity:DrawModel() end -- (AGP: the Supergate's own disc, out to its ring)
 		render.DepthRange(0,1);
 		render.MaterialOverride(0);
 		-- Not cutting this down somewhere makes the following effects UGLY white. Don't ask em why.

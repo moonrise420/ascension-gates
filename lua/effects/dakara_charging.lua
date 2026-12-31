@@ -3,6 +3,7 @@ local matBeam = Material( "Effects/blueblacklargebeam" )
 function EFFECT:Init(data)
 
 	self.Ent	= data:GetEntity()
+	if (not IsValid(self.Ent)) then return end   -- (the weapon is far away, not known here)
 	self.End	= data:GetMagnitude() -- How long for the effect to last
 	self.Rad	= {}
 	self.Num	= data:GetScale() -- Number Of Rings
@@ -12,6 +13,7 @@ function EFFECT:Init(data)
 	self.Init	= self.Time
 	self.Pos 	= self.Ent:GetPos()+Vector(0,0,2400);--self.Ent:GetUp()*2300
 	self.Emit	= ParticleEmitter(self.Pos)
+	AGP.KeepOutOfSky(self.Emit)
 
 	self.Entity:SetModel(Model("models/zup/shields/1024_shield.mdl"))
 	self.Entity:SetPos(self.Pos)
@@ -33,7 +35,11 @@ function EFFECT:Init(data)
 end
 
 function EFFECT:Think()
-	if self.Init+self.End < self.Time then return end
+	if (not self.Pos) then return false end
+	if self.Init+self.End < self.Time then
+		if (self.Emit) then AGP.FinishEmitter(self.Emit) self.Emit = nil end
+		return false
+	end
 
 	self.Time	= CurTime()
 	self.Rel	= self.Time-self.Init
@@ -62,14 +68,22 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
+	AGP.DrawBigSmoke(self.Emit)
+	if (not self.Emit) then return end
 
 	if StarGate.VisualsWeapons("cl_dakara_refract") then
 		local mat = Matrix()
 		self.Entity:EnableMatrix( "RenderMultiply", mat )
+		render.UpdateRefractTexture()   -- (the wave shows what is behind it: with the sparks just drawn)
 		self.Entity:DrawModel()	
 	end
 
 	if not StarGate.VisualsWeapons("cl_dakara_rings") then return end
+
+	-- (12 times a second, not once a frame: an emitter holds 8192)
+	self.Sparks = CurTime() >= (self.NextSparks or 0)
+	if (self.Sparks) then self.NextSparks = CurTime()+1/12 end
 
 	for i=1,self.Num do
 		render.SetMaterial(matBeam)
@@ -96,6 +110,7 @@ function EFFECT:Render()
 end
 
 function EFFECT:EmitPart(pos)
+	if (not self.Sparks) then return end
 	local part = self.Emit:Add("particle/MultiPurpose02",self.Pos+pos)
 
 	if part then

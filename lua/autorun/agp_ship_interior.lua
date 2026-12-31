@@ -205,7 +205,7 @@ if SERVER then
         local seen = {}
         for _, e in ipairs(it.Hidden) do seen[e] = true end
         local function add(e)
-            for _, c in ipairs(e:GetChildren()) do
+            for _, c in pairs(e:GetChildren()) do
                 if IsValid(c) and not seen[c] then seen[c] = true; table.insert(it.Hidden, c); add(c) end
             end
         end

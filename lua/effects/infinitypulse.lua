@@ -9,7 +9,6 @@ function EFFECT:Init(data)
 	self.Time 	= self.Init
 	self.Relative	= 0
 	self.Vis	= util.GetPixelVisibleHandle()
-	self.Emitter = ParticleEmitter(self.StartPos)
 
 	self.Entity:SetModel(Model("models/zup/shields/1024_shield.mdl"))
 	self.Entity:SetPos(self.StartPos)
@@ -20,28 +19,11 @@ function EFFECT:Think()
 	self.Time = CurTime()
 	self.Relative = self.Time-self.Init
 	if self.Relative > 5 then return end
-	if not StarGate.VisualsWeapons("cl_gate_nuke_rings") then return true end
-	if (self.Relative < 10) then
-		local num = self.Relative*25
-		for _,ang in pairs(self.Aim) do
-			local fw = ang:Up()
-			local ri = ang:Right()
-			local spawn = {}
-			for i=1,num do
-				local Ang = i*math.pi*2/num
-				spawn[i] = self.StartPos+self.Relative*1000*self.Scale*(math.sin(Ang)*ri+math.cos(Ang)*fw)
-			end
-			local CannotSpawn = {}
-			local draw = StarGate.VisualsWeapons("cl_gate_nuke_shieldrings")
-			if draw then
-				CannotSpawn = StarGate.ArePointsInsideAShield(spawn, 200)
-			end
-		end
-	end
 	return true
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	local size = 30-self.Relative
 	local a = math.Clamp((25-self.Relative)*12, 0, 255)
 	if self.Relative < 8 then -- Mostly TetaBonitas
@@ -51,6 +33,6 @@ function EFFECT:Render()
 		matRefraction:SetFloat( "$refractamount", math.sin(self.Relative/2)*0.2)
 		render.SetMaterial(matRefraction)
 		render.UpdateRefractTexture()
-		render.DrawSprite(Pos, self.Relative*1000*self.Scale, self.Relative*1000*self.Scale)
+		AGP.NoFog(function() render.DrawSprite(Pos, self.Relative*1000*self.Scale, self.Relative*1000*self.Scale) end)
 	end
 end

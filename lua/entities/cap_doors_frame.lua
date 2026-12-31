@@ -32,7 +32,9 @@ ENT.Sounds={
 	DestBridgeOpen=Sound("cryptalchemy_sounds/destiny/bridge_door/bridge_door_open.wav"),
 	DestBridgeClose=Sound("cryptalchemy_sounds/destiny/bridge_door/bridge_door_close.wav"),
 	OriDoorOpen=Sound("moonwatcher/ori_door_close.wav"),
-	OriDoorClose=Sound("moonwatcher/ori_door_close.wav")
+	OriDoorClose=Sound("moonwatcher/ori_door_close.wav"),
+	SgcMove=Sound("doors/heavy_metal_move1.wav"),   -- (Half-Life 2's, in every Garry's Mod)
+	SgcArrive=Sound("doors/door_metal_large_chamber_close1.wav")
 }
 
 -----------------------------------INIT----------------------------------
@@ -67,9 +69,25 @@ function ENT:Initialize()
 	self.Phys = self.Entity:GetPhysicsObject();
 end
 
+-- the sound set of a door by its model: one answer for the tool, a pasted door and a door from a saved map
+function ENT:SoundTypeOf(model)
+	model = tostring(model or self.DoorModel or self:GetModel() or ""):lower();
+	if (model:find("destiny/bridge_door", 1, true)) then return 3 end
+	if (model:find("doors/dest_", 1, true)) then return 1 end
+	if (model:find("ori_door", 1, true)) then return 4 end
+	if (model:find("agp/earth/sgc_door", 1, true)) then return 5 end
+	return 2
+end
+
 function ENT:SoundType(t)
+	if (not IsValid(self.Door)) then return end
 	self.Door.Sound = true;
-	if (t == 1) then
+	self.Door.ArriveSound = nil;
+	if (t == 5) then
+		self.Door.OpenSound = self.Sounds.SgcMove;
+		self.Door.CloseSound = self.Sounds.SgcMove;
+		self.Door.ArriveSound = self.Sounds.SgcArrive;   -- its leaf needs 2 seconds
+	elseif (t == 1) then
 		self.Door.OpenSound = self.Sounds.DestOpen;
 		self.Door.CloseSound = self.Sounds.DestClose;
 	elseif (t == 3) then
@@ -193,9 +211,7 @@ function ENT:PostEntityPaste(ply, Ent, CreatedEntities)
 		self.Door = CreatedEntities[ dupeInfo.EntIDDoor ]
 		if (IsValid(self.Door)) then
 			self.Door.Frame = self.Entity;
-			if (self.DoorModel == "models/madman07/doors/dest_door.mdl" || self.DoorModel == "models/madman07/doors/dest_frame.mdl") then self.Entity:SoundType(1);
-			elseif (self.DoorModel == "models/cryptalchemy_models/destiny/bridge_door/bridge_door.mdl") then self.Entity:SoundType(3);
-			else self.Entity:SoundType(2); end
+			self.Entity:SoundType(self:SoundTypeOf(self.DoorModel));
 			self.DoorPhys = self.Door:GetPhysicsObject();
 		end
 	end

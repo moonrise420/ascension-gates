@@ -74,7 +74,7 @@ GateActions["SetName"] = {
 	inputtypes = { "WIRELINK", "STRING", "NORMAL" },
 	outputtypes = {},
 	output = function(gate, Ent, Name, Set)
-		if !IsValid(Ent) or !Ent.IsStargate then return "" elseif Set>0 then return Ent:SetGateName(Group) end
+		if !IsValid(Ent) or !Ent.IsStargate then return "" elseif Set>0 then return Ent:SetGateName(Name) end
 	end
 }
 
@@ -578,7 +578,6 @@ GateActions["GetRingAngle"] = {
 	output = function(gate, Ent)
 		if not IsValid(Ent) or not Ent.IsStargate then return -1 end
 		local class = Ent:GetClass();
-		if (not this.Ring) then return -1 end
 		if (class=="stargate_universe") then
 			if (IsValid(Ent.Gate)) then
 				local angle = tonumber(math.NormalizeAngle(Ent.Gate:GetLocalAngles().r));

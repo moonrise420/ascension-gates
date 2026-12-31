@@ -68,6 +68,20 @@ end
 --################# Think @aVoN
 function EFFECT:Think() return self.Draw end;
 
+-- AGP: the waves are a bent copy of the whole picture. With an iris half open before the horizon they smeared its steel into the
+-- opening, all round the edge: no waves while a leaf of it is to be seen, afterwards they come in softly
+local function irisBefore(self)
+	if ((self.AGPLookAt or 0) > CurTime()) then return self.AGPIris end
+	self.AGPLookAt = CurTime()+0.1;
+	self.AGPIris = false;
+	local kinds = list.GetForEdit("StargateIrisModels");
+	for _,v in ipairs(ents.FindInSphere(self.Parent:GetPos(),10)) do
+		local m = v:GetModel() or "";
+		if ((kinds[m] or m == "models/agp/gates/agp_tollan_concept_face.mdl") and not v:IsDormant() and not v:GetNoDraw()) then self.AGPIris = true; break end
+	end
+	return self.AGPIris;
+end
+
 --################# Render @aVoN
 function EFFECT:Render()
 	if(self.Draw and not IsValid(self.Parent)) then
@@ -84,6 +98,7 @@ function EFFECT:Render()
 		if(dx >= 80) then
 			local multiplier = 1;
 			if(dx == 80 or dx == 81) then multiplier = 0.2 end; -- Fix for DX8 users, because there, the shader looks ugly
+			if (irisBefore(self)) then self.Started = nil; self.Refract = 0; return end
 			-- Fade in the effect
 			if(self.Refract < 1) then
 				self.Started = self.Started or CurTime();

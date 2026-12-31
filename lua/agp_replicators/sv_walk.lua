@@ -823,7 +823,7 @@ function R.Walk(b, pos, up, fwd, step, moving, goalPos, dt)
 		-- is no other: round from a ceiling onto a thin lintel's face no foot held, the legs grabbed the ceiling again, it
 		-- waited at the edge, went round again - ceiling, face, ceiling for 20 s under the roof corner's overhang. The
 		-- lintel's top is the way on)
-		local from = b.WrapFromUp and now - (b.RepWrapT or 0) < 1 and not (R.TestOff and R.TestOff.wrapFrom) and b.WrapFromUp or nil   -- (TestOff: test runs only)
+		local from = b.WrapFromUp and now - (b.RepWrapT or 0) < 1 and not (R.TestOff and R.TestOff.wrapFrom) and b.WrapFromUp or nil   --
 		local best, bd, back, bk
 		for a = 0, 315, 45 do
 			local rad = math.rad(a)
@@ -917,7 +917,7 @@ function R.Walk(b, pos, up, fwd, step, moving, goalPos, dt)
 	f:Normalize()
 	-- never a broken number into the physics (that crashes the game)
 	if target.x ~= target.x or target.y ~= target.y or target.z ~= target.z or nu.x ~= nu.x or f.x ~= f.x then b.WalkWhy = "bad number" return Vector(pos), up, fwd end
-	b.WalkWhy = "feet"   -- (which rule placed it: for the test pictures)
+	b.WalkWhy = "feet"   -- (which rule placed it: for checks)
 	return target, nu, f
 end
 

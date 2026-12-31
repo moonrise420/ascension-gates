@@ -142,7 +142,8 @@ function INIParser:parse(no_msg)
                         end
                     end
 
-                    if (table_count == 2) then
+                    --
+                    if (table_count >= 2) then
                         local key = ""
                         local value = ""
 

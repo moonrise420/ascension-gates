@@ -110,6 +110,7 @@ if SERVER then
                     self:PressButton(button, ply)
                 elseif (self.AllowMenu) then
                     umsg.Start("RingTransporterShowWindowCap", ply)
+                    umsg.Entity(self.Entity)
                     umsg.End()
                     ply.RingDialEnt = self.Entity
                 end
@@ -119,7 +120,7 @@ if SERVER then
 
     -----------------------------------CATDAEMON STUFF----------------------------------
     function ENT:DoCallback(range, address)
-        if self.RingBase == self.Entity then return end -- well that was a bloody waste of time
+        if not IsValid(self.RingBase) or self.RingBase == self.Entity then return end -- (no ring, or it was removed while the dial menu was open)
 
         if (type(address) == "number") then
             address = tostring(address)
@@ -325,11 +326,14 @@ if CLIENT then
     local Window
 
     function RingTransporterShowWindow(um)
+        if (IsValid(Window)) then Window:Remove() end   -- (AGP: one window, also from the ring caller, the Kino remote and the hand device)
         Window = vgui.Create("RingDestinationEntryCap")
         Window:SetKeyBoardInputEnabled(true)
         Window:SetMouseInputEnabled(true)
         Window:SetPos((ScrW() / 2 - 250) / 2, ScrH() / 2 - 75)
         Window:SetVisible(true)
+        local panel = um:ReadEntity()   -- (the ring caller sends none)
+        if (IsValid(panel) and AGP and AGP.CloseWith) then AGP.CloseWith(Window, panel) end
     end
 
     usermessage.Hook("RingTransporterShowWindowCap", RingTransporterShowWindow)

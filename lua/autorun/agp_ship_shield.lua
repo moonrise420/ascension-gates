@@ -90,7 +90,7 @@ if SERVER then
         local gen = AGP.ShipShieldGen(ship)
         if not IsValid(gen) then return end
         if IsValid(gen.Shield) and gen.Shield:GetClass() == "ship_shield" then return gen.Shield end
-        for _, e in ipairs(gen:GetChildren()) do
+        for _, e in pairs(gen:GetChildren()) do
             if IsValid(e) and e:GetClass() == "ship_shield" then return e end
         end
     end
@@ -486,6 +486,9 @@ if SERVER then
             local tr = util.TraceLine({ start = from, endpos = to, ignoreworld = true, filter = function(e) return e == ship end })
             return tr.Hit and tr.HitPos or nil
         end
+        -- a ship standing on its own landing place knows a better spot (Ra's ship on the pyramid: in front of the temple gate)
+        for _, p in ipairs(ship.AGPExitSpots and ship:AGPExitSpots() or {}) do if free(p) then return p end end
+
         local c = ship:WorldSpaceCenter()
         local r = ship:BoundingRadius()
         local mn, mx = ship:OBBMins(), ship:OBBMaxs()
@@ -494,7 +497,7 @@ if SERVER then
         -- 1. under the hull
         local bottom = hullAt(c - Vector(0, 0, r + 300), c) or ship:LocalToWorld(Vector((mn.x + mx.x) * 0.5, (mn.y + mx.y) * 0.5, mn.z))
         local below = bottom - Vector(0, 0, 72 + 16)
-        if free(below) then return below end
+        if not ship.AGPExitBeside and free(below) then return below end
 
         -- 2. beside it, a little out from the hull box, at the height of the hull's underside; down onto the ground
         local low = math.min(bottom.z, c.z)
@@ -529,11 +532,12 @@ if SERVER then
     -- armour and the reserve ammo were reset. Spawn hooks can tell by ply.AGPShipLeaving; armour and ammo come back.
     function AGP.ShipRespawnPilot(ply)
         if not IsValid(ply) then return end
-        local armor, ammo = ply:Armor(), ply:GetAmmo()
+        local armor, ammo, health = ply:Armor(), ply:GetAmmo(), ply:Alive() and ply:Health() or 0
         ply.AGPShipLeaving = true
         ply:Spawn()
         ply.AGPShipLeaving = nil
         ply:SetArmor(armor)
+        if (health > 0) then ply:SetHealth(health) end   -- (as hurt as before: out of a Kino, a harvester, a chair everybody was healed)
         timer.Simple(0, function()   -- after the craft gave the weapons back (each Give adds a clip's worth)
             if not IsValid(ply) then return end
             for id, n in pairs(ammo) do ply:SetAmmo(n, id) end
@@ -579,10 +583,12 @@ if SERVER then
                 local from = ship:GetPos() + ship:GetForward() * r * (o.front or 0.3) + ship:GetRight() * math.Rand(-1, 1) * r * (o.wide or 0.25)
                     + ship:GetUp() * math.Rand(-1, 1) * r * 0.08
                 local dir = (aim - from):GetNormalized()
-                if (dir:Dot(ship:GetForward()) < 0.1) then dir = ship:GetForward() end
+                -- (o.down: a wide ship's guns may also shoot down at a point on the ground under it)
+                if (dir:Dot(ship:GetForward()) < 0.1 and not (o.down and dir:Dot(ship:GetUp()) < -0.3)) then dir = ship:GetForward() end
                 local e = ents.Create(o.class or "energy_pulse")
                 if not IsValid(e) then return end
                 e:PrepareBullet((dir + VectorRand() * (o.spread or 0.015)):GetNormalized(), 10, o.speed or 16000, o.size or 6, { ship })
+                if o.look then e:SetNWFloat("AGPShotLook", o.look) end   -- (drawn bigger, the hit is the same)
                 e:SetPos(from)
                 e:SetOwner(ship)
                 e.Owner = ship
@@ -590,7 +596,7 @@ if SERVER then
                 e:Activate()
                 if o.color then e:SetColor(o.color) end
                 if o.damage then e.Damage = o.damage end   -- (balance) the ship's own bolt damage
-                if o.sound then ship:EmitSound(o.sound, 90, math.random(100, 120)) end
+                if o.sound then ship:EmitSound(o.sound, o.level or 90, o.level and math.random(96, 104) or math.random(100, 120)) end
             end)
         end
     end

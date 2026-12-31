@@ -20,11 +20,28 @@ if SERVER then
     if (StarGate == nil or StarGate.CheckModule == nil or not StarGate.CheckModule("base")) then return end
     AddCSLuaFile()
 
+    -- the body, its wheels and its camera; the second one is the probe of the film (agp_film_malp spawns it). Whoever gives the
+    -- entity the film body's model before Spawn gets that one, so a copy or a saved game comes back right by itself.
+    -- wheels: forward, to the side (one on each side), up
+    local LOOKS = {
+        series = { body = "models/madjawa/malp/malp.mdl", wheel = "models/madjawa/malp/malpwheel.mdl", cam = "models/madjawa/malp/malpcam.mdl",
+            stand = "models/madjawa/malp/malpcamstand.mdl", wheels = { Vector(0, 25, 0), Vector(30, 25, 0), Vector(-30, 25, 0) },
+            camAt = Vector(32.5, -15, 35.5), standAt = Vector(32.5, -15, 35.5) },
+        -- the machine of the film runs on tracks: its wheels are never seen, they only carry it (the tracks: see the client's part)
+        film = { body = "models/agp/props/agp_movie_malp_body.mdl", wheel = "models/agp/props/agp_movie_malp_wheel.mdl", ends = "models/agp/props/agp_movie_malp_wheel_end.mdl",
+            cam = "models/agp/props/agp_movie_malp_head.mdl", stand = "models/agp/props/agp_movie_malp_arm.mdl", wheels = { Vector(20, 23.5, 0), Vector(44.75, 23.5, 10), Vector(-20, 23.5, 0) },
+            camAt = Vector(15, 0, 84.5), standAt = Vector(15, 0, 33.5), eye = Vector(18.6, 0, 5.4), lamps = true, tracks = true },
+        -- a six-wheeled one with the same tools (agp_film_malp_six)
+        six = { body = "models/agp/props/agp_film_malp_body.mdl", wheel = "models/agp/props/agp_film_malp_wheel.mdl", cam = "models/agp/props/agp_film_malp_head.mdl",
+            stand = "models/agp/props/agp_film_malp_arm.mdl", wheels = { Vector(0, 28, 0), Vector(36, 28, 0), Vector(-36, 28, 0) },
+            camAt = Vector(17, 0, 62), standAt = Vector(17, 0, 26), eye = Vector(13, 0, 8.4), lamps = true },
+    }
+
     ENT.Sounds = {
         Drive = Sound("vehicles/malp_drive.wav")
     }
 
-    function ENT:SpawnFunction(pl, tr)
+    function ENT:SpawnFunction(pl, tr, _, film)
         if(pl:GetCount("malp") > 0) then 
             pl:SendLua("GAMEMODE:AddNotify(SGLanguage.GetMessage(\"entity_limit_malp\"), NOTIFY_ERROR, 5); surface.PlaySound( \"buttons/button2.wav\" )")
             return
@@ -33,6 +50,7 @@ if SERVER then
         local e = ents.Create("malp")
         e:SetPos(tr.HitPos + Vector(0, 0, 20))
         e:SetAngles(Angle(0, pl:GetAimVector():Angle().Yaw, 0))
+        if (film) then e:SetModel((LOOKS[film] or LOOKS.film).body) end
         e:Spawn()
         e:Activate()
         e:SetVar("Owner", pl)
@@ -41,6 +59,8 @@ if SERVER then
         e:SpawnCamera(nil, pl) -- Spawn the camera prop
         e:SpawnCamStand(nil, pl) -- Spawn the camera stand
         e:SpawnRTCam(nil, pl)
+        e:AGPNameParts()
+        e:AGPWake() -- it hung in the air at the place it was made, asleep
         pl:Give("weapon_malp_remote")
         pl:AddCount("malp", e)
 
@@ -48,7 +68,11 @@ if SERVER then
     end
 
     function ENT:Initialize()
-        self:SetModel("models/madjawa/malp/malp.mdl")
+        self.Look = LOOKS.series
+        for _, l in pairs(LOOKS) do if (string.lower(self:GetModel() or "") == l.body) then self.Look = l end end
+        self:SetNWBool("AGPFilm", self.Look ~= LOOKS.series)
+        self:SetNWBool("AGPTracks", self.Look.tracks == true)
+        self:SetModel(self.Look.body)
         self:SetSolid(SOLID_VPHYSICS)
         self:SetMoveType(MOVETYPE_VPHYSICS)
         self:PhysicsInit(SOLID_VPHYSICS)
@@ -144,20 +168,53 @@ if SERVER then
         end)
     end
 
+    -- AGP: a sleeping body takes no speed: standing still for a moment, the machine did not move off again
+    function ENT:AGPWake()
+        for _, e in ipairs({ self, unpack(self.MalpWheels or {}, 1, 6) }) do
+            local ph = IsValid(e) and e:GetPhysicsObject()
+            if (IsValid(ph) and ph:IsAsleep()) then ph:Wake() end
+        end
+    end
+
+    -- AGP: the brake. Without it a parked machine crept away on flat ground, faster and faster. Let go of the keys it rolls out,
+    -- slow or standing it holds.
+    function ENT:AGPBrake(on)
+        local d = on and (self:GetVelocity():LengthSqr() < 900 and 40 or 6) or 0
+        for i = 1, 6 do
+            local w = self.MalpWheels[i]
+            local ph = IsValid(w) and w:GetPhysicsObject()
+            if (IsValid(ph) and (w.AGPBrake or 0) ~= d) then
+                w.AGPBrake = d
+                ph:SetDamping(0, d)
+            end
+        end
+    end
+
+    -- does it stand on something: a wheel with ground right under it
+    function ENT:AGPGrounded()
+        local own = { self, self.Camera, self.CamStand, unpack(self.MalpWheels, 1, 6) }
+        for i = 1, 6 do
+            local w = self.MalpWheels[i]
+            if (IsValid(w)) then
+                local at = w:WorldSpaceCenter()
+                if (util.TraceLine({ start = at, endpos = at - Vector(0, 0, w:BoundingRadius() + 8), filter = own, mask = MASK_SOLID }).Hit) then return true end
+            end
+        end
+        return false
+    end
+
     --########## Spawn our wheel props @RononDex
     function ENT:SpawnWheels(p)
-        util.PrecacheModel("models/madjawa/malp/malpwheel.mdl")
+        util.PrecacheModel(self.Look.wheel)
         local right = self:GetRight()
         local forward = self:GetForward()
         local poss = self:GetPos()
         local angg = self:GetAngles()
         local pos = {}
-        pos[1] = poss + right * -25
-        pos[2] = poss + right * -25 + forward * 30
-        pos[3] = poss + right * -25 + forward * -30
-        pos[4] = poss + right * 25
-        pos[5] = poss + right * 25 + forward * 30
-        pos[6] = poss + right * 25 + forward * -30
+        for i, w in ipairs(self.Look.wheels) do
+            pos[i] = poss + right * -w.y + forward * w.x + self:GetUp() * w.z
+            pos[i + 3] = poss + right * w.y + forward * w.x + self:GetUp() * w.z
+        end
         local norm = {}
         norm[1] = right * -1
         norm[2] = right * -1
@@ -175,7 +232,7 @@ if SERVER then
 
         for i = 1, 6 do
             local e = ents.Create("prop_physics")
-            e:SetModel("models/madjawa/malp/malpwheel.mdl")
+            e:SetModel(self.Look.ends and i % 3 == 2 and self.Look.ends or self.Look.wheel)
             e:SetPos(pos[i])
             e:SetAngles(ang[i])
             e:Spawn()
@@ -185,12 +242,14 @@ if SERVER then
             constraint.Ballsocket(self, e, 0, 0, Vector(0, 20, 0), 0, 0, 1)
             constraint.Ballsocket(self, e, 0, 0, Vector(0, -20, 0), 0, 0, 1)
             e:AddFlags(FL_DONTTOUCH)
+            if (self.Look.tracks) then e:SetNoDraw(true) e:DrawShadow(false) end
             self.MalpWheels[i] = e
 
             if CPPI and IsValid(p) and e.CPPISetOwner then
                 e:CPPISetOwner(p)
             end
         end
+        self:AGPBrake(true)
     end
 
     --######### What happens when we remove it @RononDex
@@ -206,6 +265,7 @@ if SERVER then
             end
         end
 
+        self:AGPHoldGate()
         if (self.Control) then
             if (self.FirstPerson) then
                 self:StopSpectate(self.Controler)
@@ -270,31 +330,29 @@ if SERVER then
     end
 
     function ENT:Think()
-        if (self.Destroyed) then return end
+        -- AGP: who steered it left the server: it stops and is free for the next one
+        if (self.Control and not IsValid(self.Controler)) then self:UnControl() end
+        if (self.Destroyed) then
+            -- (wrecked while he looks through its camera: E still brings him back)
+            if (self.Control and self.Controler:KeyDown("MALP", "CONTROL")) then self:UnControl(self.Controler) end
+            return
+        end
         self:SendData()
+        if (not self.Control and not self.WireControl) then self:AGPBrake(true) end
 
         if (IsValid(self.Owner)) then
             local dist = (self.Owner:GetPos() - self:GetPos()):Length()
 
             if (dist > 5000) then
-                self.gate = self:FindGate(5000)
                 self.pgate = self:FindPlayerGate(5000)
+                local link = self:AGPLink()
+                self:AGPHoldGate(link)
 
                 if (IsValid(self.pgate)) then
                     if (self.pgate.IsOpen) then
-                        self.pgate.EventHorizon.AutoClose = false
-                        self.pgate.DisAutoClose = true
-
-                        for k, v in pairs(self.gate) do
-                            if (v.EventHorizon == self.pgate.EventHorizon.Target) then
-                                if (IsValid(v.EventHorizon)) then
-                                    v.EventHorizon.AutoClose = false
-                                end
-
-                                self.pgate.DisAutoClose = true
-                                self.SignalLost = false
-                                UpdateRenderTarget(self.RTCamera)
-                            end
+                        if (link) then
+                            self.SignalLost = false
+                            UpdateRenderTarget(self.RTCamera)
                         end
                     else
                         if (self.SignalLost2 == 1) then
@@ -307,6 +365,8 @@ if SERVER then
                     end
                 end
             else
+                self:AGPHoldGate()
+
                 if (self.SignalLost2 == 1) then
                     self.SignalLost = true
                 else
@@ -315,24 +375,42 @@ if SERVER then
 
                 UpdateRenderTarget(self.RTCamera)
             end
+        else
+            self:AGPHoldGate() -- (its owner left the server: nobody needs the signal, the gate may shut)
+        end
+
+        -- the film's machine: its lamps burn while somebody drives it
+        if (self.Look and self.Look.lamps) then
+            local on = (self.Control or self.WireControl) and 1 or 0
+            for _, e in ipairs({ self, self.Camera, self.CamStand }) do
+                if (IsValid(e) and e:GetSkin() ~= on) then e:SetSkin(on) end
+            end
         end
 
         if (IsValid(self.Controler)) then
             if (self.FirstPerson) then
+                -- (turned in the machine's own frame: on a slope the head leaned off its stand, turned about the world's axis)
+                local function turn(e, pitch, yaw)
+                    if (not IsValid(e)) then return end
+                    local a = self:WorldToLocalAngles(e:GetAngles())
+                    e:SetAngles(self:LocalToWorldAngles(Angle(a.p + pitch, a.y + yaw, 0)))
+                end
+
                 if (self.Controler:KeyDown("MALP", "CAMUP")) then
-                    self.Camera:SetAngles(self.Camera:GetAngles() + Angle(-1, 0, 0))
+                    turn(self.Camera, -1, 0)
                 elseif (self.Controler:KeyDown("MALP", "CAMLEFT")) then
-                    self.Camera:SetAngles(self.Camera:GetAngles() + Angle(0, 1, 0))
-                    self.CamStand:SetAngles(self.CamStand:GetAngles() + Angle(0, 1, 0))
+                    turn(self.Camera, 0, 1)
+                    turn(self.CamStand, 0, 1)
                 elseif (self.Controler:KeyDown("MALP", "CAMRIGHT")) then
-                    self.Camera:SetAngles(self.Camera:GetAngles() + Angle(0, -1, 0))
-                    self.CamStand:SetAngles(self.CamStand:GetAngles() + Angle(0, -1, 0))
+                    turn(self.Camera, 0, -1)
+                    turn(self.CamStand, 0, -1)
                 elseif (self.Controler:KeyDown("MALP", "CAMDOWN")) then
-                    self.Camera:SetAngles(self.Camera:GetAngles() + Angle(1, 0, 0))
+                    turn(self.Camera, 1, 0)
                 end
 
                 if (self.Controler:KeyDown("MALP", "RESETCAM")) then
                     self.Camera:SetAngles(self:GetAngles())
+                    if (IsValid(self.CamStand)) then self.CamStand:SetAngles(self:GetAngles()) end   -- (it stayed turned under the head)
                 end
             end
         end
@@ -405,8 +483,14 @@ if SERVER then
 
         local vel1 = self:GetForward() * (spd - trn)
         local vel2 = self:GetForward() * (spd + trn)
+        self:AGPBrake(not dovel)
+
+        -- in the air the wheels turn, but they push nothing: nose up it climbed into the sky
+        if (dovel and not self:AGPGrounded()) then dovel = false end
 
         if dovel then
+            self:AGPWake()
+
             if self.Sounds.LoopSound then
                 self.Sounds.LoopSound:Play()
                 self.Sounds.LoopSound:SetSoundLevel(75) -- AGP: was 130 (heard all over the map)
@@ -447,8 +531,9 @@ if SERVER then
     function ENT:SpawnCamera(ent, p)
         if (IsValid(self)) then
             local e = ent or ents.Create("prop_physics")
-            e:SetModel("models/madjawa/malp/malpcam.mdl")
-            e:SetPos(self:GetPos() + self:GetRight() * -15 + self:GetUp() * 35.5 + self:GetForward() * 32.5)
+            local at = self.Look.camAt
+            e:SetModel(self.Look.cam)
+            e:SetPos(self:GetPos() + self:GetRight() * at.y + self:GetUp() * at.z + self:GetForward() * at.x)
             e:SetAngles(self:GetAngles())
             e:Spawn()
             e:Activate()
@@ -461,11 +546,20 @@ if SERVER then
         end
     end
 
+    -- wheels and camera touch no gate themselves: each player's game cuts them off at a horizon where the body is cut (AGPCutParts)
+    function ENT:AGPNameParts()
+        for i = 1, 8 do
+            local e = i == 7 and self.Camera or i == 8 and self.CamStand or self.MalpWheels[i]
+            self:SetNWEntity("AGPPart" .. i, IsValid(e) and e or NULL)
+        end
+    end
+
     function ENT:SpawnCamStand(ent, p)
         if (IsValid(self)) then
             local e = ent or ents.Create("prop_physics")
-            e:SetModel("models/madjawa/malp/malpcamstand.mdl")
-            e:SetPos(self:GetPos() + self:GetRight() * -15 + self:GetUp() * 35.5 + self:GetForward() * 32.5)
+            local at = self.Look.standAt
+            e:SetModel(self.Look.stand)
+            e:SetPos(self:GetPos() + self:GetRight() * at.y + self:GetUp() * at.z + self:GetForward() * at.x)
             e:SetAngles(self:GetAngles())
             e:Spawn()
             e:Activate()
@@ -485,12 +579,14 @@ if SERVER then
         self.Controler:SetNWEntity("MALP", self)
         self.Controler:SetNWBool("FirstPerson", true)
         self.Controler:SetEyeAngles(self.Camera:GetAngles() + Angle(0, 180, 0))
-        self.Controler:SetViewEntity(self.Camera)
+        self.Controler:SetViewEntity(self.Look.eye and IsValid(self.RTCamera) and self.RTCamera or self.Camera) -- (the film's head has its lens in front)
         self.FirstPerson = true
         self.OriginPos = self.Controler:GetPos()
     end
 
     function ENT:StopSpectate(p)
+        self.FirstPerson = false
+        if (not IsValid(self.Controler)) then return end
         self.Controler:SetMoveType(MOVETYPE_VPHYSICS)
         if (AGP and AGP.ShipRespawnPilot) then AGP.ShipRespawnPilot(self.Controler) else self.Controler:Spawn() end -- AGP: keeps armour and ammo, no Ha'tak bunk move (agp_ship_shield.lua)
         self.Controler:SetPos(self.OriginPos)
@@ -502,29 +598,54 @@ if SERVER then
         self.FirstPerson = false
     end
 
-    --######### @ aVoN
-    function ENT:FindGate(dist)
-        local gate = {}
-        local pos = self:GetPos()
-
-        -- Find the gates by their class name
-        for k, v in pairs(ents.FindByClass("stargate_*")) do
-            local sg_dist = (pos - v:GetPos()):Length()
-
-            if (dist >= sg_dist) then
-                dist = sg_dist
-                gate[k] = v
+    -- AGP: the wormhole that carries the signal: from a gate at its owner to one at the machine, dialled from either side. Any gate
+    -- there, not only the nearest: with a second, closed gate closer to its owner the wormhole was not found and shut on the signal
+    function ENT:AGPLink()
+        local pos, reach = self.Owner:GetPos(), 5000 * 5000
+        local near, far = {}, {}
+        for _, v in ipairs(ents.FindByClass("stargate_*")) do
+            local eh = v.IsStargate and v.EventHorizon
+            if (IsValid(eh)) then
+                local d = v:GetPos():DistToSqr(pos)
+                if (v.IsOpen and d <= reach) then near[#near + 1] = { v, eh, d } end
+                if (v:GetPos():DistToSqr(self:GetPos()) <= reach) then far[#far + 1] = { v, eh } end
             end
         end
-        -- Returns what we've found, a gate or no gate.
+        table.sort(near, function(a, b) return a[3] < b[3] end)
+        for _, n in ipairs(near) do
+            for _, f in ipairs(far) do
+                if (n[1] ~= f[1]) then
+                    local eh = n[2].Target == f[2] and n[2] or f[2].Target == n[2] and f[2]
+                    if (eh) then
+                        self.pgate = n[1]
+                        return eh
+                    end
+                end
+            end
+        end
+    end
 
-        return gate
+    -- AGP: it stays open as long as the signal needs it, and only this wormhole: once a machine stood on the other side, no gate near
+    -- its owner ever closed by itself again
+    function ENT:AGPHoldGate(eh)
+        local old = self.AGPHeld
+        if (old == eh and (not eh or eh.AutoClose == false)) then return end
+        self.AGPHeld = eh
+        if (IsValid(old) and old ~= eh and old.AGPMalp == self) then
+            old.AGPMalp = nil
+            old.AutoClose = StarGate.CFG:Get("stargate", "autoclose", true)
+            if (old.AGPWent) then old:AGPAutoClose(self) end
+        end
+        if (eh and eh.AutoClose) then
+            eh.AutoClose, eh.AGPMalp = false, self
+            if (eh.DoAutoClose) then eh.DoAutoClose, eh.AGPWent = false, true end -- (its own way through had started the countdown: the signal was gone four seconds later)
+        end
     end
 
     function ENT:SpawnRTCam(ent, p)
         if (IsValid(self)) then
             local e = ent or ents.Create("gmod_cameraprop")
-            e:SetPos(self.Camera:GetPos())
+            e:SetPos(self.Look.eye and self.Camera:LocalToWorld(self.Look.eye) or self.Camera:GetPos())
             e:Spawn()
             e:Activate()
             e:SetParent(self.Camera)
@@ -547,7 +668,7 @@ if SERVER then
 
         -- Find the gates by their class name
         for _, v in pairs(ents.FindByClass("stargate_*")) do
-            local sg_dist = (pos - v:GetPos()):Length() -- Distance between the player and the gate
+            local sg_dist = v.IsStargate and (pos - v:GetPos()):Length() or math.huge -- Distance between the player and the gate (an iris has a stargate_ class too)
 
             -- is the defined distance bigger than the distance between the player and gate
             if (dist >= sg_dist) then
@@ -584,6 +705,11 @@ if SERVER then
     function ENT:HealthRepair(health)
         self.EntHealth = health
         self:SetWire("Health", health)
+        -- AGP: a repaired probe measures right again (its readings stayed scrambled for good)
+        if (health >= 50 and self.damaged) then
+            self.damaged = false
+            timer.Remove("MALP_DMG" .. self:EntIndex())
+        end
     end
 
     function ENT:Destroy()
@@ -594,7 +720,14 @@ if SERVER then
         util.Effect("HelicopterMegaBomb", effectdata)
         util.Effect("Explosion", effectdata, true, true)
         constraint.RemoveAll(self)
+        -- on tracks its wheels are never seen: they stay fixed under the wreck (loose ones would roll away unseen)
+        if (self.Look and self.Look.tracks) then
+            for i = 1, 6 do
+                if (IsValid(self.MalpWheels[i])) then constraint.Weld(self, self.MalpWheels[i], 0, 0, 0, true) end
+            end
+        end
         self.SignalLost = true
+        self:AGPHoldGate()
         UpdateRenderTarget(NULL)
         self.Destroyed = true
 
@@ -673,6 +806,7 @@ if SERVER then
             for i = 1, 6 do
                 if (dupeInfo.MalpWheels[i]) then
                     self.MalpWheels[i] = CreatedEntities[dupeInfo.MalpWheels[i]]
+                    if (self.Look.tracks and IsValid(self.MalpWheels[i])) then self.MalpWheels[i]:SetNoDraw(true) self.MalpWheels[i]:DrawShadow(false) end
                 end
             end
         end
@@ -688,6 +822,7 @@ if SERVER then
         if (dupeInfo.RTCamera) then
             self:SpawnRTCam(CreatedEntities[dupeInfo.RTCamera], ply)
         end
+        self:AGPNameParts()
 
         if (not IsValid(ply) and game.SinglePlayer()) then
             ply = Entity(1)
@@ -743,6 +878,7 @@ if CLIENT then
     local function SetData(um)
         local p = LocalPlayer()
         local ent = um:ReadEntity()
+        if (not IsValid(ent)) then return end   -- (far away, not known here yet)
         ent.SignalLost = um:ReadBool()
         ent.gravity = um:ReadFloat()
         ent.habitat = um:ReadShort()
@@ -753,7 +889,76 @@ if CLIENT then
 
     usermessage.Hook("MALPData", SetData)
 
+    -- AGP: the tracks of the film's machine: one model a side whose belt has a sequence "roll" (one lug further along its way); how
+    -- far each side went over the ground turns belt, discs and rollers, so turning on the spot runs them against each other
+    local TRACK, SIDE, LUG = "models/agp/props/agp_movie_malp_track_", 30, 4.5283
+    local ROUND = { disc_front = 11.5, disc_rear = 11.5, end_front = 8.76, end_rear = 8.76, roller_1 = 3.7, roller_2 = 3.1, roller_3 = 3.7 }
+    function ENT:AGPTracks()
+        if (not self:GetNWBool("AGPTracks", false)) then return end
+        self.AGPBelts = self.AGPBelts or {}
+        local seen = self:GetForward()
+        for i, side in ipairs({ "l", "r" }) do
+            local b = self.AGPBelts[i]
+            if (not IsValid(b)) then
+                b = ClientsideModel(TRACK .. side .. ".mdl", RENDERGROUP_OPAQUE)
+                if (not IsValid(b)) then return end
+                b:SetPos(self:GetPos()) b:SetAngles(self:GetAngles()) b:SetParent(self)
+                b:ResetSequence(b:LookupSequence("roll")) b:SetPlaybackRate(0)
+                b:CreateShadow()
+                b.way = 0
+                self.AGPBelts[i] = b
+            end
+            local off = self:GetNoDraw() or self:IsDormant()
+            if (b:GetNoDraw() ~= off) then b:SetNoDraw(off) end
+            local c, m = self:GetColor(), self:GetMaterial()
+            if (b:GetMaterial() ~= m) then b:SetMaterial(m) end
+            b:SetColor(c) b:SetRenderMode(self:GetRenderMode())
+            local cut = self.AGPCut -- (halfway in a gate: cut where the body is)
+            if (cut ~= b.cut) then
+                b.cut = cut
+                b:SetRenderClipPlaneEnabled(cut ~= nil)
+                if (cut) then b:SetRenderClipPlane(cut[1], cut[2]) end
+            end
+            local at = self:LocalToWorld(Vector(0, i == 1 and SIDE or -SIDE, 0))
+            local d = b.last and (at - b.last):Dot(seen) or 0
+            b.last = at
+            if (math.abs(d) > 0.002 and math.abs(d) < 60) then -- (a gate takes it further than that: no turning)
+                b.way = b.way + d
+                b:SetCycle(b.way / LUG % 1)
+                for bone, rad in pairs(ROUND) do
+                    local n = b:LookupBone(bone)
+                    if (n) then b:ManipulateBoneAngles(n, Angle(math.deg(b.way / rad) % 360, 0, 0)) end
+                end
+            end
+        end
+    end
+
+    function ENT:OnRemove()
+        for _, b in pairs(self.AGPBelts or {}) do if (IsValid(b)) then b:Remove() end end
+        self.AGPBelts = nil
+    end
+
+    function ENT:NotifyShouldTransmit(on)
+        for _, b in pairs(self.AGPBelts or {}) do if (IsValid(b)) then b:SetNoDraw(not on) b.last = nil end end
+    end
+
+    -- halfway in a gate wheels and camera are cut off where the body is (the front wheels came out behind the horizon)
+    function ENT:AGPCutParts()
+        local cut = self.AGPCut
+        if (cut == self.AGPPartsCut) then return end
+        self.AGPPartsCut = cut
+        for i = 1, 8 do
+            local e = self:GetNWEntity("AGPPart" .. i)
+            if (IsValid(e)) then
+                e:SetRenderClipPlaneEnabled(cut ~= nil)
+                if (cut) then e:SetRenderClipPlane(cut[1], cut[2]) end
+            end
+        end
+    end
+
     function ENT:Think()
+        self:AGPTracks()
+        self:AGPCutParts()
         local p = LocalPlayer()
         local control = p:GetNetworkedBool("ControllingMALP", false)
 
@@ -862,15 +1067,15 @@ but most credit should go to Madjawa
                 local temperature = malp.temp
 
                 if (habitable == 1) then
-                    habitable = "Yes"
+                    habitable = AGP.L("agp_ship_yes", "Yes")
                 else
-                    habitable = "No"
+                    habitable = AGP.L("agp_ship_no", "No")
                 end
 
                 if (pressure == 1) then
-                    pressure = "Yes"
+                    pressure = AGP.L("agp_ship_yes", "Yes")
                 else
-                    pressure = "No"
+                    pressure = AGP.L("agp_ship_no", "No")
                 end
 
                 pressure = pressure .. " (" .. math.Round(malp.o2, 2) .. "% O2)"

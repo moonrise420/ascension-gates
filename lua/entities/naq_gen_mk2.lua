@@ -134,7 +134,7 @@ if SERVER then
             if (self.Detonation < 6 and not self.Exploded) then
                 self.Overloaded = true
 
-                if (self:GetSkin() < 2) then
+                if (self:GetSkin() < 2 and not self.AGPTitle) then
                     self:SetSkin(2)
                 end
 
@@ -301,14 +301,14 @@ if CLIENT then
                 surface.DrawTexturedRect(ScrW() / 2 + 6 + w, ScrH() / 2 - 50 - h, 180, 360)
                 surface.SetFont("center2")
                 surface.SetFont("header")
-                AGP.DrawBoxTitle(AGP.L("naq_gen_mk2", "Naquadah Generator MK2"), ScrW() / 2 + 54 + w, ScrH() / 2 + 41 - h, Color(0, 255, 255, 255))
+                AGP.DrawBoxTitle(AGP.L(ent.AGPTitle or "naq_gen_mk2", "Naquadah Generator MK2"), ScrW() / 2 + 54 + w, ScrH() / 2 + 41 - h, Color(0, 255, 255, 255))
                 draw.DrawText(AGP.L("agp_ui_status", "Status"), "center2", ScrW() / 2 + 40 + w, ScrH() / 2 + 65 - h, Color(209, 238, 238, 255), 0)
                 draw.DrawText(AGP.L("agp_ui_naquadah", "Naquadah"), "center2", ScrW() / 2 + 40 + w, ScrH() / 2 + 115 - h, Color(209, 238, 238, 255), 0)
                 draw.DrawText(AGP.L("agp_ui_capacity", "Capacity"), "center2", ScrW() / 2 + 40 + w, ScrH() / 2 + 165 - h, Color(209, 238, 238, 255), 0)
 
                 if (IsValid(self.Entity)) then
                     add = self.Entity:GetNetworkedString("add")
-                    perc = self.Entity:GetNWString("perc")
+                    perc = self.Entity:GetNWString("perc", "0")
                     eng = self.Entity:GetNWString("eng")
                 end
 

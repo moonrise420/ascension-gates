@@ -75,7 +75,7 @@ if SERVER then
             self.Phys:SetVelocity(vel) -- end
         end
 
-        self.Entity:SetLocalVelocity(vel)
+        self.Entity:SetLocalVelocity(vel:Length() > 7900 and vel:GetNormalized() * 7900 or vel)   -- (above 8000 the engine writes a warning into the console, every shot)
         self.Created = CurTime()
         self.CoreNotCollide = self.Owner.CoreNotCollide
         self.CoreEntity = self.Owner.CoreEntity
@@ -259,10 +259,13 @@ if SERVER then
             self.Phys:SetVelocity(vel2)
         end
 
-        self.Entity:SetLocalVelocity(vel2)
+        self.Entity:SetLocalVelocity(vel2:Length() > 7900 and vel2:GetNormalized() * 7900 or vel2)   -- (above 8000 the engine writes a warning into the console, every shot)
     end
 
-    StarGate.Teleport:Add("energy_pulse", ENT.FixAngles)
+    -- (the shots built on this one too: their direction stayed the old one behind a gate)
+    for _, class in ipairs({ "energy_pulse", "energy_pulse_alkesh", "energy_pulse_destiny", "energy_pulse_traveler", "energy_pulse_wraith" }) do
+        StarGate.Teleport:Add(class, ENT.FixAngles)
+    end
 
     -- ######################## Damage system
     function ENT:Blast(effect, pos, ent, norm, smoke, dmg, rad, old_vel)
@@ -385,7 +388,8 @@ if CLIENT then
         local size = self.Entity:GetNetworkedInt("Size", 0)
 
         -- X,Y and shaft-leght!
-        self.Sizes = {20 + size * 3, 20 + size * 3, 180 + size * 10}
+        local look = self:GetNWFloat("AGPShotLook", 1) -- a mothership's bolts are drawn bigger (seen from far away); the hit is the same
+        self.Sizes = {(20 + size * 3) * look, (20 + size * 3) * look, (180 + size * 10) * look}
     end
 
     --################### Draw the shot @aVoN
@@ -395,7 +399,9 @@ if CLIENT then
             self.StartPos = self.Entity:GetPos()
         end
 
-        local start = self.Entity:GetPos()
+        -- AGP: a shot from a weapon in the hand is seen leaving its muzzle (lua/autorun/agp_muzzle.lua)
+        local start, muzzle = self.Entity:GetPos()
+        if (AGP and AGP.MuzzleEase) then start, muzzle = AGP.MuzzleEase(self) end
         local color = self.Entity:GetColor()
 
         -- AGP: a staff weapon with the shaft off (tool presets, e.g. Quantum Torpedo) marks its shots
@@ -410,9 +416,11 @@ if CLIENT then
                 end
             end
 
-            local length = math.Clamp((self.Entity:GetPos() - self.StartPos):Length(), 0, self.Sizes[3])
+            local back = (muzzle or self.StartPos) - start
+            if (muzzle and back:Length() < self.Sizes[3] * 2) then dir = back:GetNormalized() end   -- (the trail points at the gun it left)
+            local length = math.Clamp(back:Length(), 0, self.Sizes[3])
             render.SetMaterial(self.Shaft)
-            render.DrawBeam(self.Entity:GetPos(), self.Entity:GetPos() + dir * length, self.Sizes[1], 1, 0, color)
+            render.DrawBeam(start, start + dir * length, self.Sizes[1], 1, 0, color)
         end
 
         render.SetMaterial(self.Glow)
@@ -427,7 +435,8 @@ if CLIENT then
         local size = self.Entity:GetNWInt("Size", 0)
 
         -- X,Y and shaft-leght!
-        self.Sizes = {20 + size * 3, 20 + size * 3, 180 + size * 10}
+        local look = self:GetNWFloat("AGPShotLook", 1) -- a mothership's bolts are drawn bigger (seen from far away); the hit is the same
+        self.Sizes = {(20 + size * 3) * look, (20 + size * 3) * look, (180 + size * 10) * look}
 
         -- ######################## Flyby-light
         if (StarGate.VisualsWeapons(self.LightSettings)) then

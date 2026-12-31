@@ -1,6 +1,7 @@
 ring_ancient = Ringitransporter (Iidsed)
 ring_goauld = Ringitransporter (Goa'uld)
 ring_ori = Ringitransporter (Ori)
+ring_film = Ringitransporter (film)
 ring_panel_ancient = Ringipaneel (Iidsed)
 ring_panel_goauld = Ringipaneel (Goa'uld)
 ring_panel_ori = Ringipaneel (Ori)
@@ -95,7 +96,7 @@ weapon_staff = Sauarelv
 weapon_zat = Zat'nik'tel
 
 // Player Misc Weapons
-weapon_misc_cat = Misc Mängija
+weapon_misc_cat = Muu
 weapon_misc_atanik = Ataniku käevõru
 weapon_misc_virus = AGV
 weapon_misc_gdhd = Goa'uldi mobiilne DHD

@@ -17,8 +17,8 @@ ENT.Sounds = {
 
 
 function ENT:Initialize()
-    self.Emitter = ParticleEmitter(Vector(0, 0, 0))
-    self.Emitter2 = ParticleEmitter(Vector(0, 0, 0))
+    self.Emitter = AGP.KeepEmitter(self, ParticleEmitter(Vector(0, 0, 0)))
+    self.Emitter2 = AGP.KeepEmitter(self, ParticleEmitter(Vector(0, 0, 0)))
     self.IdleSound = self.IdleSound or CreateSound(self.Entity, self.Sounds.Idle)
     self.Entity:SetNWInt("Advance", 0)
     self.KillTime = 0
@@ -133,6 +133,7 @@ local VGUI = {}
 function VGUI:Init()
     local DermaPanel = vgui.Create("DFrame")
     if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+    if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, function() return self.Entity end) end
     DermaPanel:SetSize(500, 455)
     DermaPanel:Center()
     DermaPanel:SetTitle(SGLanguage.GetMessage("mcd_title"))
@@ -495,9 +496,9 @@ function VGUI:Init()
                 net.WriteBit(tobool(containment))
                 net.WriteBit(tobool(antiNC))
                 net.WriteInt(NumPad.NumPad1:GetValue(), 16)
-                net.WriteInt(col.r, 8)
-                net.WriteInt(col.g, 8)
-                net.WriteInt(col.b, 8)
+                net.WriteUInt(col.r, 8)
+                net.WriteUInt(col.g, 8)
+                net.WriteUInt(col.b, 8)
             end
 
             net.SendToServer()
@@ -511,6 +512,7 @@ local VGUI_AbortScreen = {}
 function VGUI_AbortScreen:Init()
     local DermaPanel = vgui.Create("DFrame")
     if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+    if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, function() return self.Entity end) end
     DermaPanel:SetSize(350, 100)
     DermaPanel:Center()
     DermaPanel:SetTitle(AGP.L("agp_ui_imd_options", "IMD options"))

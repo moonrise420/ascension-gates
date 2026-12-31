@@ -87,7 +87,7 @@ function ShouldEHEntitiesCollide(ent1,ent2)
 	if (tent.IsStargate) then
 		-- AGP (the ring's physics decides who passes): ships made for Stargates - the Puddle Jumper, the Gate Glider -
 		-- pass a Stargate's ring as in the series, their boxes are wider than its opening; not the small Orlin gate's
-		if ((ent.IsJumper or ent:GetClass() == "sg_vehicle_gate_glider") and not tent.IsStargateOrlin) then return false end
+		if ((ent.IsJumper or ent:GetClass() == "sg_vehicle_gate_glider") and (not tent.IsStargateOrlin or tent:GetNWBool("AGPOrlinFull",false))) then return false end
 		return
 	end
 

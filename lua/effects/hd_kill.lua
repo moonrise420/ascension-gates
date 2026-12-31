@@ -86,7 +86,7 @@ function EFFECT:Render()
 	if(not (viewmodel and viewmodel:IsValid())) then self.Draw = false return end; -- Failsafe
 	local attach = viewmodel:GetAttachment(1);
 	if(not (attach and attach.Pos)) then self.Draw = false return end; -- Failsafe
-	self.Start = attach.Pos;
+	self.Start = AGP and AGP.EffectMuzzle and AGP.EffectMuzzle(self.Parent) or attach.Pos; -- AGP: in third person from the hand (it began in the air in front of it)
 	--################### Autoaim for the head
 	local time = CurTime();
 	local normal = self.Parent:GetAimVector();

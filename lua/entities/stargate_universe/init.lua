@@ -342,6 +342,30 @@ function ENT:AddSymbols()
 	end
 end
 
+-- AGP: the gate as it was drawn before the series (writing on oval plates, brass mesh, green lamps). Same gate, other models:
+-- same size and the same places for the symbols, so dialling, wire and sounds stay as they are
+local CONCEPT = "models/agp/gates/agp_universe_concept_";
+function ENT:AGPSetConcept()
+	if (self.AGPConcept or not util.IsValidModel(CONCEPT.."ring.mdl") or not IsValid(self.Gate) or not IsValid(self.Chevron)) then return end
+	self.AGPConcept = true;
+	self.Models = { Base=CONCEPT.."ring.mdl", Ring=self.Models.Ring, Chevrons=CONCEPT.."chevrons.mdl", Symbol=CONCEPT.."symbol.mdl" };
+	self.Mats = { Off=CONCEPT.."chev_off", On=CONCEPT.."chev_on" };
+	self.MatsSymb = { Off=CONCEPT.."sym_off", On=CONCEPT.."sym_on", ColOff=Color(255,255,255) };
+	self:AGPNewBody(self.Models.Base);
+	self.Gate:SetModel(self.Models.Base);
+	self.Chevron:SetModel(self.Models.Chevrons);
+	self.Chevron:SetMaterial(self.Mats.Off);
+	for i=1,45 do
+		local e = self.Symbols[i];
+		if (IsValid(e)) then
+			e:SetModel(self.Models.Symbol);
+			e:SetBodygroup(0,i); -- (the plate of this place; 5, 10 .. 45 are empty: a chevron sits there)
+			e:SetMaterial(self.MatsSymb.Off);
+			e:SetColor(self.MatsSymb.ColOff);
+		end
+	end
+end
+
 function ENT:DeriveOnSetColor(color)
 	self.BaseClass.DeriveOnSetColor(self,color)
 	if (not self.Chevron) then return end
@@ -867,10 +891,10 @@ function ENT:TriggerInput(k,v,mobile,mdhd,ignore)
 	elseif(k == "Activate Chevrons" and not self.NewActive and not self.WireManualDial)then
 		if (v >= 1 and self:CheckEnergy(true,true)) then
 			self.Entity:EmitSound(self.Sounds.Activate,90,math.random(95,100));
-	    	self.Chevron:SetMaterial("The_Sniper_9/Universe/Stargate/UniverseChevronOn.vmt");
+	    	self.Chevron:SetMaterial(self.Mats.On);
 	    	self.Entity:SetNWBool("ActChevronsL",true);
 	    else
-			self.Chevron:SetMaterial("The_Sniper_9/Universe/Stargate/UniverseChevronOff.vmt");
+			self.Chevron:SetMaterial(self.Mats.Off);
 			self.Entity:SetNWBool("ActChevronsL",false);
 		end
 	elseif(k == "Force Encode Symbol" and IsValid(self.Gate) and not self.Active and (not self.NewActive or self.WireManualDial) and not self.WireBlock and not self.WireSpin) then
@@ -1152,6 +1176,7 @@ end
 function ENT:Close(ignore,fast)
 	self.DialType = self.DialType or {};
 	if (self.DialType.Fast==nil) then self.DialType.Fast = false end
+	self:AGPFunnelShut();
 	self:StopActions();
 	-- Remove the EH
 	if(self.EventHorizon and self.EventHorizon:IsValid()) then
@@ -1195,5 +1220,11 @@ function ENT:Close(ignore,fast)
 end
 
 if (StarGate and StarGate.CAP_GmodDuplicator) then
-	duplicator.RegisterEntityClass( "stargate_universe", StarGate.CAP_GmodDuplicator, "Data" )
+	duplicator.RegisterEntityClass( "stargate_universe", function(ply,data)
+		local e = StarGate.CAP_GmodDuplicator(ply,data);
+		-- AGP: the drawn look at once, before anything is welded to it (a new model gets a new physics body)
+		local info = istable(data.EntityMods) and data.EntityMods.StarGateExtraDupeInfo;
+		if (IsValid(e) and istable(info) and info.AGPConcept) then e:AGPSetConcept() end
+		return e;
+	end, "Data" )
 end

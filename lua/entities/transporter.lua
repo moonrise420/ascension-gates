@@ -276,8 +276,8 @@ if SERVER then
     end
 
     -- AGP: what moves under a place (a flying ship's floor): the beam takes 0.8 s, and the ship flew on - who was beamed aboard
-    -- came out hundreds of units behind it (test rcbeam). The place is kept in that body, and people and things come out with
-    -- its speed instead of the one of where they were
+    -- came out hundreds of units behind it. The place is kept in that body, and people and things come out with its speed
+    -- instead of the one of where they were
     local function MovingUnder(pos, skip)
         local tr = util.TraceLine({ start = pos, endpos = pos - Vector(0, 0, 200), mask = MASK_SOLID, filter = function(x)
             return not (skip[x] or x:IsPlayer() or x:IsNPC() or x:GetClass() == "ring_ring")
@@ -307,6 +307,7 @@ if SERVER then
         local vfrom = IsValid(onto) and (onto:LocalToWorld(lstart) - start) / 0.8 or vector_origin
         local vto = IsValid(body) and (pos - first) / 0.8 or vector_origin
         e:SetPos(pos)
+        StarGate.AGPJumped(e)
         BeamShow(e) -- AGP: visible again at the destination (restores the colour/render mode saved by BeamHide)
 
         if (isplayer) then
@@ -516,8 +517,11 @@ if SERVER then
         return gps
     end
 
+    local opened = setmetatable({}, { __mode = "k" })   -- who opened which transporter's menu: only they may beam with it
     function ENT:Use(ply)
         if (self:GetWire("Disable Use") >= 1) then return end
+        opened[self] = opened[self] or {}
+        opened[self][ply] = true
         net.Start("CAP.AsgardTransporter")
         net.WriteEntity(self)
         net.WriteInt(0, 8)
@@ -529,7 +533,7 @@ if SERVER then
 
     net.Receive("CAP.AsgardTransporter", function(len, ply)
         local self = net.ReadEntity()
-        if (not IsValid(self)) then return end
+        if (not IsValid(self) or self:GetClass() ~= "transporter" or not (opened[self] and opened[self][ply])) then return end
         if (self:GetWire("Disable Use") >= 1) then return end
         local type = net.ReadInt(4)
 
@@ -681,6 +685,7 @@ if CLIENT then
             local gps = net.ReadTable()
             DermaPanel = vgui.Create("DFrame")
             if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+            if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, ent) end
             DermaPanel:SetSize(380, 390)
             DermaPanel:Center()
             DermaPanel:SetTitle("")

@@ -12,8 +12,8 @@ end
 list.Set("CAP.Weapon", SWEP.PrintName or "", SWEP)
 
 SWEP.Author 		= "Nova Astral"
-SWEP.Purpose		= "Repair Ships, DHD's and Stargates"
-SWEP.Instructions	= "Left Click to repair"
+SWEP.Purpose = (AGP and AGP.L) and AGP.L("agp_wp_sg_repair_tool_p", "Repairs ships, DHDs and Stargates") or "Repairs ships, DHDs and Stargates"
+SWEP.Instructions = (AGP and AGP.L) and AGP.L("agp_wp_sg_repair_tool_i", "Left click: repair") or "Left click: repair"
 
 SWEP.DrawCrosshair	= true
 SWEP.SlotPos = 1
@@ -81,10 +81,6 @@ if SERVER then
 		if CurTime() > self.NextTrace then
 			self.Trace = self.Owner:GetEyeTrace()
 			self.NextTrace = CurTime() + 0.1
-
-			if(IsValid(self.Trace.Entity) and self.Trace.Entity.EntHealth and self.Trace.Entity.MaxHealth) then
-				local trclass = self.Trace.Entity:GetClass()
-			end
 		end
 
 		local welding = false -- AGP: repairing something this tick (drives the welding sound below)
@@ -97,7 +93,7 @@ if SERVER then
 					self:SetNWInt("health",curhp)
 					self:SetNWInt("maxhealth",maxhp)
 					self:SetNWString("screencol","100 200 100 255")
-					self:SetNWString("repairname",self.Trace.Entity:GetNWString("WireName", self.Trace.Entity.PrintName) or trclass)
+					self:SetNWString("repairname",self.Trace.Entity:GetNWString("WireName", self.Trace.Entity.PrintName or self.Trace.Entity:GetClass()))
 
 					-- AGP: (was: start on the key press, stop on the release or at full health - only while still
 					-- aiming at it, so looking away or letting go elsewhere left the loop playing)

@@ -68,22 +68,8 @@ end
 
 --################### Holster @aVoN
 function SWEP:Holster()
-    self.Weapon:SendWeaponAnim(ACT_VM_HOLSTER) -- Animation
-    -- This fixes a gay bug, where the Zat's animation fades out and the new selected weapon too fast in so the new selected weapon has the Zat's model!
-    local p = self.Owner
-
-    if (p:IsPlayer()) then
-        timer.Simple(0.5, function()
-            if (p and p:IsValid() and p:Alive()) then
-                local w = p:GetActiveWeapon()
-
-                if (w and w:IsValid()) then
-                    w:SendWeaponAnim(ACT_VM_DRAW)
-                end
-            end
-        end)
-    end
-
+    -- AGP: no closing animation here. The weapon is gone in the same moment, nobody saw it, and it kept the Zat's model in the hand for
+    -- the next weapon (CAP's timer played that weapon's draw animation after half a second to get rid of it)
     if SERVER then
         self.Owner:EmitSound(self.Sounds.Holster, 90)
     end

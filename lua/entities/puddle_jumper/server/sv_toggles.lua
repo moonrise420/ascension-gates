@@ -254,8 +254,8 @@ function ENT:ToggleCloak() --############# Toggle Cloak @ RononDex
 				self.CanDoCloak=false
 				self.CanShield=((self.EntHealth or 0) > 250) -- AGP: was true (a shield broken by hits came back)
 
+				AGP.HideEnd("jumper" .. self:GetCreationID())   -- (the pilot and everybody aboard)
 				if IsValid(self.Pilot) then 
-                    self.Pilot:SetNoTarget(false); 
                     self:SpawnPilot(self:GetPos()+self:GetForward()*47.5+self:GetUp()*-17.5+self:GetRight()*32.5);
                 end
                 
@@ -270,7 +270,7 @@ function ENT:ToggleCloak() --############# Toggle Cloak @ RononDex
 
 
 				if IsValid(self.Pilot) then 
-                    self.Pilot:SetNoTarget(true);
+                    AGP.Hide(self.Pilot, "jumper" .. self:GetCreationID(), true);
                     if(IsValid(self.PilotAvatar)) then
                         self.PilotAvatar:Remove();
                     end

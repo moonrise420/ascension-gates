@@ -2,6 +2,7 @@
 ring_ancient = Kruhy (antické)
 ring_goauld = Kruhy (goa'uldské)
 ring_ori = Kruhy (orájské)
+ring_film = Kruhy (film)
 ring_panel_ancient = Panel kruhů (antický)
 ring_panel_goauld = Panel kruhů (goa'uldský)
 ring_panel_ori = Panel kruhů (orájský)
@@ -101,7 +102,7 @@ weapon_wraith_blaster = Wraithský omračovač
 weapon_tac = TAC
 
 // Player Misc Weapons
-weapon_misc_cat = Různé zbraně pro hráče
+weapon_misc_cat = Různé
 weapon_misc_atanik = Náramek Ataniků
 weapon_misc_virus = AGV
 weapon_misc_gdhd = Goa'uldské přenosné DHD

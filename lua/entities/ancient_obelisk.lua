@@ -221,7 +221,7 @@ if SERVER then
                     if (dist < self.Range) then
                         timer.Create("Transport" .. v:EntIndex(), 0.5, 1, function()
                             if not IsValid(self.Entity) then return end
-                            if not IsValid(v) then return end
+                            if not (IsValid(v) and IsValid(self.PairGate) and IsValid(self.TargetGate)) then return end
                             oldpos = self.PairGate:WorldToLocal(v:GetPos()) + Vector(0, 0, 5)
                             newpos = self.TargetGate:LocalToWorld(oldpos)
                             v:SetPos(newpos)
@@ -230,6 +230,7 @@ if SERVER then
                                 v:SetEyeAngles(v:GetAimVector():Angle() - Angle(0, deltayaw, 0))
                             else
                                 v:SetAngles(v:GetAimVector():Angle() - Angle(0, deltayaw, 0))
+                                StarGate.AGPJumped(v)
                             end
 
                             local fx3 = EffectData()

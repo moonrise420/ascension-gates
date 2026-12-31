@@ -81,11 +81,6 @@ classname=dhd_city
 position=-566.092896 -560.854309 4624.444336
 angles=-0.105 179.965 0.069
 [dhd]
-classname=dhd_atlantis
-position=-566.092896 -560.854309 4500.444336
-angles=8.957 50.099 0.894
-destroyed=false
-[dhd]
 classname=dhd_sg1
 position=-5364.458008 8979.241211 10157.994141
 angles=15.000 3.175 0.000

@@ -468,6 +468,7 @@ end
 
 function ENT.Sequence:OnButtonChevron(lightup, dialchev, address, symbol, fail, busy, slow)
 	local action = self:New();
+	self:AGPShowAddress(address); -- AGP: for the ring symbols
 	local dialaddress = "";
 	local dialsymbol = "";
 	for i=1,dialchev do

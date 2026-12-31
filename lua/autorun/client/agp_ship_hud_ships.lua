@@ -54,6 +54,18 @@ local VOLLEY_SPEC = { keys = VOLLEY_KEYS, rows = function(e, th) return { volley
 local S = HUD.Ships
 S.sg_vehicle_alkesh = capital("goauld", { "agp_hud_n_alkesh", "Al'kesh" }, "Alkesh", {
 	keys = { FLY, UPDOWN, BOOST, ROLL, FIRE, K("BOMB", "agp_hud_k_bomb", "Drop bombs (bombing run)"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT } })
+-- the Goa'uld motherships (agp_mothership_base)
+S.sg_vehicle_raship = capital("goauld", { "ent_ship_raship", "Ra's Ship" }, "RaShip", VOLLEY_SPEC)
+S.sg_vehicle_apophisship = capital("goauld", { "ent_ship_apophisship", "Apophis' Mothership" }, "ApophisShip", VOLLEY_SPEC)
+S.sg_vehicle_gadmeer = capital("gadmeer", { "ent_ship_gadmeer", "Gadmeer Ship" }, "GadmeerShip", {
+	keys = { FLY, UPDOWN, BOOST, ROLL, FIRE, K("TRACK", "agp_hud_k_firewall", "Wall of fire (hold)"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT } })
+S.sg_vehicle_anubisship = capital("goauld", { "ent_ship_anubisship", "Anubis' Mothership" }, "AnubisShip", {
+	keys = { FLY, UPDOWN, BOOST, ROLL, FIRE, K("TRACK", "agp_hud_k_dome", "Dome weapon at the crosshair"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT },
+	rows = function(e, th)
+		if (e:GetNWBool("AGPDomeOff", false)) then return { { "text", L("agp_hud_r_dome", "Dome weapon"), L("agp_hud_off", "off"), th.dim or th.warn } } end
+		local t = e:GetNWFloat("AGPVolleyAt", 0) - CurTime()
+		return { { "text", L("agp_hud_r_dome", "Dome weapon"), t > 0 and L("agp_hud_cool", "cooling %d s", math.ceil(t)) or L("agp_hud_ready", "ready"), t > 0 and th.warn or th.good } }
+	end })
 S.sg_vehicle_aurora = capital("ancient", { "agp_hud_n_aurora", "Aurora" }, "Aurora", {   -- AGP: Mouse1 drones go to the crosshair
 	keys = { FLY, UPDOWN, BOOST, ROLL, K("FIRE", "agp_hud_k_dronesaim", "Drones at the crosshair"), K("TRACK", "agp_hud_k_turretvolley", "Turret volley at the crosshair"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT } })
 local DST_TURRETS = K("TRACK", "agp_hud_k_sideturrets", "Turrets at the crosshair (hold)")
@@ -109,6 +121,8 @@ S.sg_vehicle_gateseeder = capital("destiny", { "agp_hud_n_seeder", "Seed Ship" }
 S.sg_vehicle_oneill = capital("tauri", { "agp_hud_n_oneill", "O'Neill" }, "Oneill", { tag = "ASGARD",
 	keys = { FLY, UPDOWN, BOOST, ROLL, FIRE, K("TRACK", "agp_hud_k_asgardbeam", "Asgard beam at the crosshair (hold)"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT } })
 S.sg_vehicle_prometheus = capital("tauri", { "agp_hud_n_prometheus", "Prometheus" }, "Prometheus", {
+	keys = { FLY, UPDOWN, BOOST, ROLL, K("FIRE", "agp_hud_k_missiles", "Missiles"), K("TRACK", "agp_hud_k_railguns", "Rail guns"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT } })
+S.sg_vehicle_daedalus_concept = capital("tauri", { "ent_ship_daedalus_concept", "Daedalus (Concept)" }, "DaedalusConcept", {
 	keys = { FLY, UPDOWN, BOOST, ROLL, K("FIRE", "agp_hud_k_missiles", "Missiles"), K("TRACK", "agp_hud_k_railguns", "Rail guns"), SHIELD, DHD, HYPER, LAND, VIEW, CAM, BOOM, EXIT } })
 S.sg_vehicle_replicator = capital("asuran", { "agp_hud_n_replicator", "Replicator Ship" }, "ReplicatorMS", VOLLEY_SPEC)
 S.sg_vehicle_traveler = capital("traveler", { "agp_hud_n_traveler", "Traveler Ship" }, "Traveler", VOLLEY_SPEC)
@@ -202,7 +216,7 @@ S.sg_vehicle_f302 = { theme = "tauri", title = { "agp_hud_n_f302", "F-302" }, la
 		K("EJECT", "agp_hud_k_eject", "Eject"), K("FPV", "agp_hud_k_view", "Change view"), BOOM, EXIT } }
 
 S.sg_vehicle_daedalus = { theme = "tauri", title = { "agp_hud_n_daedalus", "BC-304 Daedalus" }, layout = "Daedalus", shield = true, hullMaxNW = "clmaxhealth", hullMax = 20000,
-	noStatus = true, marker = "aim", keysPos = "center", -- its own BC-304 HUD stays (the author likes it); here only the controls and the crosshair
+	noStatus = true, marker = "aim", keysPos = "center", --
 	chips = function(e, th)
 		local c = chipsCommon(e, th)
 		local m = e:GetNWInt("ViewMode", 0)
@@ -269,6 +283,7 @@ S.agp_hatak = { noFreeLook = true, theme = "goauld", title = { "agp_hud_n_hatak"
 -- the MALP (remote controlled from the player): only the controls plate (F1), in the middle - its own camera screen
 -- shows the readings in the corner
 S.malp = { theme = "tauri", title = { "agp_hud_n_malp", "MALP" }, layout = "MALP", noStatus = true, noFreeLook = true, keysPos = "center",
+	keysUp = function() return LocalPlayer():GetNWBool("FirstPerson") and ScrH() * 0.225 or 0 end, -- (seen through its camera: above the row of instruments, the plate lay behind the signal sign)
 	keys = { K({ "FWD", "BACK", "LEFT", "RIGHT" }, "agp_hud_k_malpdrive", "Drive / turn"), K("VIEW", "agp_hud_k_malpview", "Camera view"),
 		K({ "CAMLEFT", "CAMRIGHT", "CAMUP", "CAMDOWN" }, "agp_hud_k_malpcam", "Turn the camera"), K("RESETCAM", "agp_hud_k_malpreset", "Camera straight ahead"),
 		K("CONTROL", "agp_hud_k_malpstop", "Stop controlling") } }

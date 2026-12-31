@@ -98,7 +98,7 @@ local function SendCode(EntTable)
 			EntTable.Stand = true;
 			local id = EntTable:EntIndex();
 			timer.Create("GDOTimer"..id,0.5,0,function()
-				if (not IsValid(EntTable)) then timer.Remove("GDOTimer"); return end
+				if (not IsValid(EntTable)) then timer.Remove("GDOTimer"..id); return end
 				local ent = EntTable;
 				local cod = iris_comp.GDOStatus;
 				if (IsValid(iris_comp)) then
@@ -121,6 +121,7 @@ local function SendCode(EntTable)
 				if (IsValid(ent) and IsValid(ent.Owner) and ent.Stand and IsValid(ent.gate) and IsValid(ent.gate.Target) and ent.gate.IsOpen) then
 					if (not ent.gate.Target:IsBlocked(1,1) and answer!=3) then
 						timer.Simple(0.5,function() --So the Iris Computer can change the GDO text after it receives a code
+							if (not IsValid(ent)) then return end
 							if (IsValid(iris_comp) and iris_comp.GDOText and iris_comp.GDOText!="") then
 								ent:SetNWString("gdo_textdisplay", iris_comp.GDOText);
 							else
@@ -191,8 +192,8 @@ function SWEP:PrimaryAttack()
 		self.Weapon:SetNextPrimaryFire( CurTime() + self.Primary.Delay + 1 )
 		self.Owner:SetAnimation(PLAYER_ATTACK1); -- AGP: a player animation (was ACT_VM_PRIMARYATTACK, a view model one: no third-person press)
 		self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
-		timer.Simple(self.Primary.Delay+1, function() if IsValid(self) then SendCode(self) end end)
-		timer.Simple(2, function() if IsValid(self) then self:SetNWString("gdo_textdisplay",self.Owner:GetInfo("cl_weapon_gdo_iriscode"):gsub("[^0-9]","")) end end);
+		timer.Simple(self.Primary.Delay+1, function() if IsValid(self) and IsValid(self.Owner) then SendCode(self) end end)
+		timer.Simple(2, function() if IsValid(self) and IsValid(self.Owner) then self:SetNWString("gdo_textdisplay",self.Owner:GetInfo("cl_weapon_gdo_iriscode"):gsub("[^0-9]","")) end end);
 		timer.Simple(self.Primary.Delay+5, function() if (IsValid(self) and not self.Stand) then self:SetNWString("gdo_textdisplay", "GDO") end end);
 	end
 end

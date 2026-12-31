@@ -63,6 +63,11 @@ if SERVER then
 		return e;
 	end
 
+	function ENT:OnRemove()
+		if (self.Sound) then self.Sound:Stop() end   -- (a looping sound: it ends with the device)
+		StarGate.WireRD.OnRemove(self)
+	end
+
 	function ENT:TurnOn()
 		self.Entity:SetNWBool("Active", true)
 		self.Sound:PlayEx(0.5,70)

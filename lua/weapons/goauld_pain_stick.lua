@@ -166,8 +166,8 @@ AGP.SGCWeapon(SWEP, {
     end or nil,
 })
 
--- AGP: the hand on the stick in view - a little higher and tilted up (chosen from pictures of several positions,
--- suite vmoff)
+--
+--
 if (CLIENT) then
     function SWEP:GetViewModelPosition(p, a)
         local b = Angle(a.p, a.y, a.r)

@@ -405,7 +405,7 @@ if CLIENT then
     font.extended = true surface.CreateFont("AppleCore", font)
 
     function ENT:Initialize()
-        self.Emitter = ParticleEmitter(self.Entity:GetPos())
+        self.Emitter = AGP.KeepEmitter(self, ParticleEmitter(self.Entity:GetPos()))
         self.Wire = 0
         self.NameA = ""
         self.NameB = ""

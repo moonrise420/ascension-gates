@@ -20,7 +20,7 @@ pages = {
 - **Tato nápověda:** příkaz do konzole **agp_wiki**, nebo [Q] > Ascension Gates > Config > **Nápověda (Wiki)**.
 # První kroky
 1. Stiskni [Q] a otevři záložku **Ascension Gates**.
-2. Vytvoř dvě Stargate brány a jedno DHD (kategorie **Brány a Kruhy**).
+2. Vytvoř dvě Stargate brány a jedno DHD (kategorie **Brány** a **DHD**).
 3. Podívej se na DHD a stiskni [E]. Vytoč druhou bránu.
 4. Projdi bránou.
 > Najeď myší na nastavení: krátký řádek ti řekne, co dělá.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargate, DHD a kruhy", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Vytvoř bránu a DHD, stiskni E na DHD, vytoč adresu. Kruhy tě přenesou mezi blízkými platformami kruhů.
 # Kde je vzít
-- [Q] > Ascension Gates > **Brány a Kruhy**: brány, DHD, kruhy a panely kruhů.
+- [Q] > Ascension Gates > **Brány**: brány. **Rampy**: rampy pro brány. **DHD**: všechna DHD. **Kruhy a rampy**: kruhy, panely kruhů a jejich rampy.
 - Nástroje ([Q] > vpravo > Ascension Gates > Tech): Přenosné DHD, DHD Superbrány, Iris, Goa'uldká Iris.
 # Vytáčení přes DHD
 1. Postav DHD blízko brány (blíž než 1000 jednotek).
@@ -58,10 +58,23 @@ pages = {
 1. Podívej se na bránu, drž [C] a klikni na bránu pravým tlačítkem.
 2. Vyber položku. Každý typ brány má své vlastní, např. **Typ horizontu událostí**, **Barva horizontu událostí**, automatické zavření.
 - **Bod původu** (brány s prstencem SG-1): domovský symbol brány, např. **Země (antarktická brána)**, Abydos, P7J-989, **Planeta Fénix**.
+- **Symboly na prstenci** (brána z Atlantidy): Pegas, Mléčná dráha nebo Universe. Mění jen vzhled, adresy zůstávají stejné.
+- Orlinovy brány (malá i v plné velikosti) vyhoří asi po minutě, nebo 3 s po průchodu, a pak minutu odpočívají. **Brána postavená na Zemi (malá)** nevyhoří nikdy. Má vlastní adresu a dá se vytočit.
+- **Brána (Orlin, koncept)** a **Brána (Destiny, koncept)** byly nakresleny pro seriál, ale nikdy se v něm neobjevily. Fungují jako ty běžné.
+- **DHD (notebook):** přenosné DHD do terénu. [E] otevře nabídku vytáčení; obrazovka ukazuje bránu, rozsvícené chevrony a zda je připravená, vytáčí, je otevřená nebo má příchozí červí díru.
+- **Průchod Furlingů:** postavte aspoň dva. Každý průchod má kód ze čtyř znaků, vytesaný pod kulatými zámky. Pomocí [E] na krystalech otočte ukazatel na čtyři znaky jiného průchodu: oba se na 15 sekund naplní světlem a kdo nebo co projde jedním, vyjde z druhého. Střed zámku průchod zavře nebo znaky smaže.
+- **Thorovo kladivo:** jeho modré světlo přejede po každém, kdo se přiblíží. Lidé jdou dál, Goa'uld je přenesen do labyrintu. Jediná cesta ven vede pod kladivem: jeho červené světlo zabije symbionta, hostitel přežije. Je-li labyrint v nastavení vypnutý, je přenesen k objektu **Thorovo kladivo (východ)** na mapě. Ten osvobodí i každého, koho jím někdo protlačí.
+- **Asgardský vytáčeč:** vytočí hvězdnou bránu z ruky. Brána se otevře hned, bez výtrysku.
+- **Křišťálová lebka:** dívej se jí čtyři sekundy do očí a budeš mimo fázi. Nikdo tě nevidí ani nezraní a procházíš lidmi i dveřmi, ale nemůžeš nic držet ani používat. Podívej se do ní znovu a vrátíš se.
+- **Mimozemská koule:** [E] ji probudí. Její tyče přibijí ke zdi každého, koho vidí. Pustí, když na ní někdo volný podrží [E], nebo když se poblíž otevře brána.
+- Rampy pro brány (vlastní skupina **Rampy**): rampa SGC je i bez svorek visících ze zdi, rampa Moebius i s lávkou. Nástroj na dveře má **dveře SGC**.
+- **Rampa SGC, budoucnost:** modrá světelná linka kolem plošiny svítí jasněji, dokud je brána otevřená. **Goa'uldské svorky brány** se kolem brány zavřou samy; [E] je otevírá a zavírá.
+- **Rampa Creek Mountain:** držák brány z filmu z roku 1994, se čtyřmi svorkami, lávkou skrz prstenec, světelnými trubicemi podél lávky a schody.
+- Další dvě: plošina **základny Alfa**, jejíž výstražné lampy svítí, dokud brána vytáčí nebo je otevřená, a kolébka pro bránu Universe, jejíž válce se otáčejí s prstencem. Wire: Lights 1 = zapnuto, -1 = vypnuto, 0 = podle brány.
 > Antarktická brána je bod původu, ne skupina. Adresa, skupina a jméno: [E] na bránu.
 # Clona
 - Nástroj **Clona**: levý klik na bránu. Klávesy: numerická [2] ji přepíná.
-- **Počítač clony** (Brány a Kruhy): přiložíš ho k bráně s clonou, [E] = menu (kódy, automatické zavření).
+- **Počítač clony** (Brány): přiložíš ho k bráně s clonou, [E] = menu (kódy, automatické zavření).
 - **GDO** (zbraň): pravý klik = napsat svůj kód, levý klik = poslat ho na otevřenou bránu.
 # Kruhy
 - Platforma kruhů + panel kruhů, blízko sebe (panel funguje pro kruhy do 500 jednotek).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: režim přistání (drží rovinu).
 - [E] vystoupit. [Backspace] autodestrukce.
 # Velké lodě
-- Aurora, Destiny, Gate Seeder, O'Neill, mateřská loď Ori, Prometheus, mateřská loď Replikátorů, loď Poutníků, křižník Wraithů.
+- Aurora, Destiny, Gate Seeder, O'Neill, mateřská loď Ori, Prometheus, mateřská loď Replikátorů, loď Poutníků, křižník Wraithů, Raova loď, Apophisova mateřská loď, Anubisova mateřská loď, Loď Gadmeerů, Daedalus (koncept).
 - Stejné klávesy jako Al'kesh. Navíc [Mouse2] sledovat cíl, [G] štít.
+- Goa'uldské mateřské lodě: [Mouse2] salva. Anubisova mateřská loď: [Mouse2] otevře kupoli, její těžký paprsek pálí v zaměřovači (každých 20 s). Raova loď: přistaň pomocí [Enter], i na vrcholu pyramidy.
+- Loď Gadmeerů: [Mouse1] jeden těžký výstřel. Podrž [Mouse2]: z lodi padá ohnivá stěna a spálí vše pod ní.
+- Daedalus (koncept): první návrh lodi Daedalus. [Mouse1] rakety, letí k zaměřovači. Podrž [Mouse2]: kolejnicová děla.
+- Raova pyramida: [E] na kamenné dveře je otevře. Uvnitř, za sloupovou síní, je místo pro bránu a DHD. **Raova pyramida + brána** přidá bránu Abydos s rampou a DHD.
+- Obě pyramidy a hangár jsou ve skupině **Budovy**.
 # Malé lodě
 - **Puddle Jumper:** [Mouse1] drony (moduly se otevřou samy), [Mouse2] držet = drony sledují tvůj zaměřovač, [Alt] maskování, [2] dveře, [T] vznášení, [G] štít, [R] vytočit nejbližší bránu.
 - **Tel'tak:** [Mouse2] tyčová děla, [G] štít, [Alt] maskování, drž [R] hyperprostor, [2] dveře. Kruhový paprsek: [Enter] (režim přistání), pak [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Máš nainstalovaný Spacebuild? Pak se používá síť Spacebuildu. Energetické uzly PowerGridu pak fungují jako uzly Spacebuildu: propoj je pomocí nástroje Propojení PowerGrid. Admini mohou zapnout **Vždy PowerGrid**.
 # Zdroje energie
 - **ZPM:** nástroj **ZPM MK III**. Vlož ho do hubu ZPM nebo do {page:goauldpower|Goa'uldského energetického uzlu}.
-- **Naquadahový generátor:** nástroj v Energy.
+- **Naquadahový generátor:** nástroj v Energy. **Orbanský naquadahový reaktor** je ve skupině PowerGrid: [E] ho zapne, je silnější než Mk1 a slabší než Mk2.
 - **Goa'uldské energetické krystaly:** v {page:goauldpower|Goa'uldském energetickém uzlu}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Hangár kluzáků: ztracené kluzáky se vrátí:** ano nebo ne, a za kolik sekund (výchozí 60).
 - **Bublina štítu (všechny lodě):** jen při zásahu a při zapnutí nebo vypnutí (výchozí), nebo vždy viditelná.
 - **Autodestrukce: odpočet (všechny lodě):** 1 až 600 sekund (výchozí 5).
+- **Goa'uldské mateřské lodě:** pevnost trupu a štítu, síla zbraní, Anubisova zbraň v kupoli zapnuta nebo vypnuta.
+# Zařízení: [Q] > Ascension Gates > Config > Zařízení AGP
+- Thorovo kladivo: labyrint zapnut nebo vypnut. Křišťálová lebka: kdy se hráč vrátí sám (výchozí 300 s). Mimozemská koule: kdy pustí (výchozí 120 s), zda přibíjí hráče, zda se mohou osvobodit, zda může zabít.
 # Nastavení energie: [Q] > PowerGrid > Nastavení > PowerGrid
 - **Jak se díly propojují:** Ručně / Automaticky / Kombinace / Vypnuto. Viz {page:spacegrid|PowerGrid}.
 - **Vždy PowerGrid:** použít PowerGrid i se Spacebuildem (potřebuje změnu mapy).

@@ -351,6 +351,11 @@ function ENT:Touch(e,override)
 
 		-- for support another addons/ents
 		if (e.CAPOnShieldTouch) then
+			-- AGP: the pulse explodes ON the bubble. A fast one (38 units a tick) was first noticed up to 38 units inside, and a blast more than
+			-- 30 units deep counted as one from inside (AGP.ShieldBlocksBlasts): one shot in thirty killed people under the raised shield
+			local c = self.Entity:GetPos();
+			local d = e:GetPos() - c;
+			if (not self.Parent.Containment and d:LengthSqr() > 1 and d:LengthSqr() < self.Size * self.Size) then e:SetPos(c + d:GetNormalized() * (self.Size + 4)) end
 			e:CAPOnShieldTouch(self);
 		end
 

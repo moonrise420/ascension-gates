@@ -73,9 +73,9 @@ if (CLIENT) then
 		});
 		self:AddControl("CheckBox", {Label = AGP.L("agp_ui_reversed_starts_invisible_becomes_solid", "Reversed (starts invisible, becomes solid)"), Command = "shield_door_reversed"});
 		self:AddControl("CheckBox", {Label = AGP.L("agp_ui_toggle_active", "Toggle Active"), Command = "shield_door_toggle"});
-		self:AddControl("Numpad",   {Label = "Button", ButtonSize = "22", Command = "shield_door_key"});
+		self:AddControl("Numpad",   {Label = SGLanguage.GetMessage("stool_toggle"), ButtonSize = "22", Command = "shield_door_key"});
 		self:AddControl("Color",{
-			Label = "Color",
+			Label = SGLanguage.GetMessage("stool_stargate_shield_str_color"),
 			Red = "shield_door_r",
 			Green = "shield_door_g",
 			Blue = "shield_door_b",

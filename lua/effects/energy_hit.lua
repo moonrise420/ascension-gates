@@ -112,6 +112,7 @@ function EFFECT:Init(data)
 		dynlight.B = self.Color.b;
 		dynlight.DieTime = CurTime()+1;
 	end
+	if (em) then em:Finish() end   -- (closed, or every shot left one open)
 end
 
 function EFFECT:Think() return false end; -- Make it die instantly

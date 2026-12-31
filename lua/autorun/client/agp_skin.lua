@@ -246,6 +246,22 @@ local function textWidth(p, t)
     local w, h = surface.GetTextSize(t)
     return w, h
 end
+-- how many lines a text takes in the font that is set, broken at the words as the label does it (the text's width divided by the
+-- room was one line short when the words did not fill the lines: "... (équipage : sans / limite)")
+function AGP.TextLines(text, room)
+    local n = 0
+    local sp = surface.GetTextSize(" ")
+    for _, line in ipairs(string.Explode("\n", text)) do
+        local x = 0
+        n = n + 1
+        for part in string.gmatch(line, "%S+") do
+            local w = surface.GetTextSize(part)
+            if x > 0 and x + sp + w > room then n = n + 1 x = w else x = x > 0 and x + sp + w or w end
+            if x > room then n = n + math.ceil(x / room) - 1 x = x % room end
+        end
+    end
+    return n
+end
 local function tooWide(p, room)
     if not (IsValid(p) and p.GetText and p:IsVisible()) then return false end
     local t = p:GetText()
@@ -259,8 +275,63 @@ local function wrapLabel(lbl, w)
     lbl:SetAutoStretchVertical(true)
     lbl:SizeToContentsY()
 end
+-- a button whose text needs more than one line: every line centred like the text of the other buttons (the engine's own wrapping starts
+-- them all at the left edge), so we break and draw them; a button that is left-aligned on purpose keeps the engine's way
+local function buttonLines(p, w)
+    local t, font = p:GetText(), p:GetFont() or "DermaDefault"
+    local key = t .. "|" .. font .. "|" .. w
+    if p.AGPLinesKey == key then return p.AGPLines end
+    surface.SetFont(font)
+    local lines, cur = {}, nil
+    for _, part in ipairs(string.Explode("\n", t)) do
+        cur = nil
+        for word in part:gmatch("%S+") do
+            local try = cur and (cur .. " " .. word) or word
+            if cur and surface.GetTextSize(try) > w then lines[#lines + 1] = cur cur = word else cur = try end
+        end
+        lines[#lines + 1] = cur or ""
+    end
+    p.AGPLinesKey, p.AGPLines = key, lines
+    return lines
+end
+local function buttonLeft(p)   -- (where the text's place starts: right of the button's own picture)
+    return p.ClassName == "DButton" and IsValid(p.m_Image) and p.m_Image:GetWide() + 10 or 4
+end
+local function wrapButton(p, keepTall)   -- keepTall: its window gives it its height
+    local _, lh = textWidth(p, "Ay")
+    local al = p.GetContentAlignment and p:GetContentAlignment() or 5
+    if al == 1 or al == 4 or al == 7 then
+        p:SetWrap(true)
+        p:SetTall(math.max(p:GetTall(), (math.ceil(textWidth(p, p:GetText()) / math.max(20, p:GetWide() - 12)) + 1) * lh + 6))
+        return
+    end
+    if not keepTall then p:SetTall(math.max(p:GetTall(), #buttonLines(p, math.max(20, p:GetWide() - buttonLeft(p) - 4)) * lh + 8)) end
+    if p.AGPWrapPaint then return end
+    p.AGPWrapPaint = true
+    local old = p.Paint
+    p.Paint = function(self, w, h)
+        if old and old(self, w, h) == true then return true end   -- (it draws its own text)
+        local x0 = buttonLeft(self)
+        local lines = buttonLines(self, math.max(20, w - x0 - 4))
+        local font = self:GetFont() or "DermaDefault"
+        surface.SetFont(font)
+        local _, th = surface.GetTextSize("Ay")
+        local col = self:GetTextColor() or self:GetTextStyleColor() or color_white
+        local y = math.floor((h - #lines * th) / 2)
+        for i, l in ipairs(lines) do draw.SimpleText(l, font, math.floor((x0 + w - 4) / 2), y + (i - 1) * th, col, TEXT_ALIGN_CENTER) end
+        return true   -- (not the engine's text on top)
+    end
+end
+AGP.WrapButton = wrapButton
 function AGP.FitTexts(root)
     if not IsValid(root) then return end
+    -- AGP: a page that has no width yet squeezed its check box labels into 40 pixels, and they stayed so: once more a little later
+    if root:GetWide() < 120 then
+        root.AGPFitTries = (root.AGPFitTries or 0) + 1
+        if root.AGPFitTries <= 20 then timer.Simple(0.5, function() if IsValid(root) then AGP.FitTexts(root) end end) end
+        return
+    end
+    root.AGPFitTries = nil
     local rootX = root:LocalToScreen(0, 0)
     local rootR = rootX + root:GetWide()
     -- AGP: is the page dark (our windows, dark menu skins) or bright (Garry's Mod's own white tool pages)? A box that
@@ -270,28 +341,28 @@ function AGP.FitTexts(root)
         if p.AGPDark ~= nil then onDark = p.AGPDark end
         local cls = p.ClassName or ""
         local x = p:LocalToScreen(0, 0)
+        -- the right edge for its text: the window's, or its own where a scroll bar takes some of the window
+        local right = p:GetDock() == TOP and p:GetWide() > 80 and math.min(rootR, x + p:GetWide()) or rootR
         if cls == "DNumSlider" and IsValid(p.Label) and p:GetWide() > 80 and tooWide(p.Label, p.Label:GetWide() - 4) and not p.AGPFitted then
             -- the label on its own line(s) above the slider; the height comes from the text (auto-stretch measured a
             -- narrow label once and made the slider row hundreds of pixels tall)
             p.AGPFitted = true
             local lbl = p.Label
             local _, lh = textWidth(lbl, "Ay")
-            local lines = math.max(1, math.ceil(textWidth(lbl, lbl:GetText()) / (p:GetWide() - 12)))
+            textWidth(lbl, "Ay")   -- (sets the label's font)
+            local lines = AGP.TextLines(lbl:GetText(), math.max(p:GetWide() - 12, 1))
             lbl:Dock(TOP)
             lbl:SetWrap(true); lbl:SetAutoStretchVertical(false)
             lbl:SetTall(lines * lh + 4)
             p:SetTall(lbl:GetTall() + 30)
             p:InvalidateLayout(true)
-        elseif cls == "DCheckBoxLabel" and IsValid(p.Label) and (x + p.Label.x + textWidth(p.Label, p.Label:GetText()) > rootR - 4) then
-            local w = math.max(40, rootR - (x + p.Label.x) - 6)
+        elseif cls == "DCheckBoxLabel" and IsValid(p.Label) and (x + p.Label.x + textWidth(p.Label, p.Label:GetText()) > right - 4) then
+            local w = math.max(40, right - (x + p.Label.x) - 6)
             wrapLabel(p.Label, w)
             p:SetTall(math.max(p:GetTall(), p.Label:GetTall()))
             p.PerformLayout = function(self2) if IsValid(self2.Button) then self2.Button:SetPos(0, 2) end end
         elseif (cls == "DButton" or cls == "DImageButton") and p.GetText and tooWide(p, p:GetWide() - 8) then
-            local _, lh = textWidth(p, "Ay")
-            p:SetWrap(true); p:SetContentAlignment(5)
-            local lines = math.ceil(textWidth(p, p:GetText()) / math.max(20, p:GetWide() - 12)) + 1
-            p:SetTall(math.max(p:GetTall(), lines * lh + 6))
+            wrapButton(p)
         elseif cls == "DLabel" and not (p:GetParent() and (p:GetParent().ClassName == "DNumSlider" or p:GetParent().ClassName == "DCheckBoxLabel")) then
             local room = math.min(p:GetWide(), rootR - x) - 4
             local _, lh = textWidth(p, "Ay")

@@ -115,7 +115,9 @@ function ENT.Sequence:OpenGate()
 	local autoclose = StarGate.CFG:Get("stargate","autoclose_time",38);
 	action:Add({f=self.SetStatus,v={self,true,false},d=autoclose*60});
 	if(autoclose > 0) then
-		action:Add({f=self.Close,v={self},d=0}); -- Close the gate after the ammount of time mentioned above
+		-- (the gate itself: self is the sequence table here) Close the gate after the ammount of time mentioned above. AGP: as every
+		-- other shutting, both ends forget each other: the called gate later shut the caller's next wormhole
+		action:Add({f=self.Entity.DeactivateStargate,v={self.Entity,true},d=0});
 	end
 
 	self.OldDialedAddress = self.DialledAddress --set variable for the most recent dialled address for adria dialer
@@ -136,13 +138,18 @@ end
 --##################################
 
 
+-- AGP: a black-hole funnel is drawn back in when the gate starts closing (it stayed until the horizon was gone), and one
+-- still waiting to appear does not come any more
+function ENT:AGPFunnelShut()
+	timer.Remove("stargate_blackhole_whirlpool"..self:EntIndex());
+	self.AGPShutEH = self.EventHorizon;
+	if (IsValid(self.whirlpool)) then self.whirlpool:AGPClose() end
+end
+
 --################# Close wormhole (effect) @aVoN
 function ENT:Close(ignore)
 	if (not IsValid(self.Entity)) then return end
-	-- AGP: a black-hole vortex goes at once when the gate starts closing (it stayed until the horizon was gone), and one
-	-- still waiting to appear does not come any more
-	timer.Remove("stargate_blackhole_whirlpool"..self:EntIndex());
-	if (IsValid(self.whirlpool)) then self.whirlpool:Remove() end
+	self:AGPFunnelShut();
 	self:StopActions();
 	-- Remove the EH
 	if(self.EventHorizon and self.EventHorizon:IsValid()) then

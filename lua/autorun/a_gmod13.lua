@@ -232,7 +232,7 @@ if (SERVER) then
             RenderTargetCamera:Fire("SetOn", "", 0.0)
         end
 
-        Pos = Ent:LocalToWorld(Vector(12, 0, 0))
+        local Pos = Ent:LocalToWorld(Vector(12, 0, 0))
         RenderTargetCamera:SetPos(Pos)
         RenderTargetCamera:SetAngles(Ent:GetAngles())
         RenderTargetCamera:SetParent(Ent)

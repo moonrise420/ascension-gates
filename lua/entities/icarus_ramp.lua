@@ -44,7 +44,7 @@ if SERVER then
 
     function ENT:SpawnFunction(p, t)
         if (not t.HitWorld) then return end
-        e = ents.Create("icarus_ramp")
+        local e = ents.Create("icarus_ramp")
         e:SetPos(t.HitPos + Vector(0, 0, 41))
         ang = p:GetAimVector():Angle()
         ang.p = 0
@@ -82,8 +82,8 @@ if SERVER then
     end
 
     function ENT:OnRemove()
+        if (self.SND) then self.SND:Stop() end   -- (the alarm is a looping sound: it ends with the ramp)
         if (self.Entity and self.Entity:IsValid()) then
-            self.Entity:Remove()
             self.Entity:SetNWBool("icarus_smoke", false)
         end
     end
@@ -241,7 +241,7 @@ if SERVER then
 
     function ENT:GateFinder()
         for _, v in pairs(StarGate.GetConstrainedEnts(self.Entity, 2) or {}) do
-            if (IsValid(v) and v:GetClass():find("stargate_*")) then
+            if (IsValid(v) and v.IsStargate) then
                 self.Gate = v
             end
         end
@@ -267,6 +267,9 @@ if SERVER then
                 self:AlarmSound(false)
                 self.nalarm = false
             end
+        elseif (self.nalarm) then   -- (its gate is gone: the alarm could not be switched off any more)
+            self:AlarmSound(false)
+            self.nalarm = false
         end
     end
 
@@ -315,7 +318,7 @@ if CLIENT then
     ENT.RenderGroup = RENDERGROUP_BOTH
 
     function ENT:Initialize()
-        self.Emitter = ParticleEmitter(self.Entity:GetPos())
+        self.Emitter = AGP.KeepEmitter(self, ParticleEmitter(self.Entity:GetPos()))
     end
 
     function ENT:Think()

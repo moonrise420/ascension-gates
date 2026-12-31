@@ -456,6 +456,7 @@ if SERVER then
     function ENT:SpawnChargingEffect()
         --Should stop this effect from not showing sometimes.
         timer.Simple(0.1, function()
+            if (not IsValid(self)) then return end
             local effectInfo = EffectData()
             effectInfo:SetEntity(self.Entity)
             effectInfo:SetMagnitude(10)

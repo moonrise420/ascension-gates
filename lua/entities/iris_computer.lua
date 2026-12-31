@@ -48,8 +48,31 @@ if SERVER then
         self:CreateWireOutputs("Incoming Wormhole", "Code Status", "Gate Active", "Received Code", "Code Description [STRING]", "Iris Active", "Busy")
     end
 
+    -- AGP: opens or shuts the iris through its Activate input, which remembers the order while the iris is still moving
+    -- (a direct Toggle in those ~4 s was lost: the code was "accepted" and the iris stayed shut)
+    local function MoveIris(iris, shut)
+        if (iris.TriggerInput) then
+            iris:TriggerInput("Activate", shut and 1 or 0)
+        elseif (shut ~= (iris.IsActivated and true or false)) then
+            iris:Toggle()
+        end
+    end
+
     --timer function
-    local function AutoClose(EntTable)
+    local AutoClose
+    local function CloseLater(EntTable, sec)   -- (one at a time: a new code starts the time again)
+        timer.Create("AGPIrisComputerClose" .. EntTable:EntIndex(), sec, 1, function() AutoClose(EntTable) end)
+    end
+
+    -- the seconds until the iris stands open: the time it stays open counts from there, as its window says
+    local function OpenIn(iris)
+        local left = math.max((iris.NextAction or 0) - CurTime(), 0)
+        if (iris.WireWanted == false) then left = left + 4.1 end   -- (it shuts first, then it opens)
+        return left
+    end
+
+    AutoClose = function(EntTable)
+        if (not IsValid(EntTable)) then return end   -- (removed before its time to close came)
         local gate, iris
 
         if EntTable.LockedGate == EntTable.Entity then
@@ -58,8 +81,14 @@ if SERVER then
             gate, iris = EntTable.LockedGate, EntTable.LockedIris
         end
 
-        if gate.IsOpen and not iris.IsActivated then
-            iris:Toggle()
+        -- (not open yet, a close time shorter than the ~4 s it takes: shut it after that, not in the traveller's face)
+        if (IsValid(iris) and (iris.WireWanted == false or not iris.IsActivated and iris:IsBusy())) then
+            CloseLater(EntTable, math.max(EntTable.closetime or 0, 1))
+            return
+        end
+
+        if IsValid(gate) and IsValid(iris) and gate.IsOpen and not iris.IsActivated then
+            MoveIris(iris, true)
             EntTable.didclose = true
         end
 
@@ -150,13 +179,16 @@ if SERVER then
 
         if IsValid(gate) and IsValid(iris) then
             if not gate.Outbound and (gate.IsOpen or gate.NewActive) then
-                if self.autoclose and not self.didclose then
+                if (iris.IsActivated) then self.ShutSeen = true end   -- AGP: it was shut during this wormhole: who opens it now (code, hand, Wire) wants it open
+
+                if self.autoclose and not self.didclose and not self.ShutSeen then
                     if not iris.IsActivated and (not iris:IsBusy() or gate.NoxDialingType) then
-                        iris:Toggle()
+                        MoveIris(iris, true)
                         self.didclose = true --We won't close the iris again until then next time the gate is active
                     end
                 end
             else
+                self.ShutSeen = nil
                 self.wireCode = 0
                 self.CodeStatus = 0
                 self.wireDesc = ""
@@ -242,18 +274,10 @@ if SERVER then
         end
 
         if (iname == "Iris Control" and IsValid(iris)) then
-            if (iris.TriggerInput) then
-                -- AGP: through the iris's Activate input, which remembers the state while the iris is still moving
-                -- (a direct Toggle during the ~4 s movement was ignored, so Wire said "open" and the iris stayed shut)
-                iris:TriggerInput("Activate", value > 0 and 1 or 0)
-            elseif (value > 0 and not iris.IsActivated or value <= 0 and iris.IsActivated) then
-                iris:Toggle()
-            end
+            MoveIris(iris, value > 0)
 
             if value == 0 and self.closetime ~= 0 then
-                timer.Simple(self.closetime, function()
-                    AutoClose(self)
-                end)
+                CloseLater(self, self.closetime + OpenIn(iris))
             end
         elseif (iname == "GDO Status") then
             self.GDOStatus = value
@@ -366,6 +390,7 @@ if SERVER then
 
         if (not IsValid(gate) or not IsValid(iris)) then return -2 end
         local ret = 0
+        if (iris.IsActivated) then self.ShutSeen = true end
         self.wireCode = code
         self:SetWire("Received Code", self.wireCode)
 
@@ -376,19 +401,18 @@ if SERVER then
 
                 if IsValid(iris) and iris.IsActivated then
                     if not self.donotautoopen and not self.ManualOpen then
-                        iris:Toggle()
+                        MoveIris(iris, false)
                         ret = 1
 
                         if self.closetime ~= 0 then
-                            timer.Simple(self.closetime, function()
-                                AutoClose(self)
-                            end)
+                            CloseLater(self, self.closetime + OpenIn(iris))
                         end
                     else
                         ret = 2
                         self.CodeStatus = 1
                     end
                 else
+                    if (iris.WireWanted and not self.donotautoopen and not self.ManualOpen) then MoveIris(iris, false) end   -- (open, but about to shut)
                     ret = 1
                     self.CodeStatus = 1
                 end
@@ -401,12 +425,10 @@ if SERVER then
 
             if IsValid(iris) and iris.IsActivated then
                 if not self.donotautoopen and not self.ManualOpen then
-                    iris:Toggle()
+                    MoveIris(iris, false)
 
                     if self.closetime ~= 0 then
-                        timer.Simple(self.closetime, function()
-                            AutoClose(self)
-                        end)
+                        CloseLater(self, self.closetime + OpenIn(iris))
                     end
                 else
                     ret = 2
@@ -539,6 +561,7 @@ if CLIENT then
 
         local DermaPanel = vgui.Create("DFrame")
         if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+        if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, ent) end
         DermaPanel:SetSize(400, 305)
         DermaPanel:Center()
         DermaPanel:SetTitle("")

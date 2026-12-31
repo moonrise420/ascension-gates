@@ -93,6 +93,11 @@ converted to Source formats.
   - https://sketchfab.com/3d-models/531d783c4d874421936990d90c01ea06 (Goa'uld Grenades/Throwables - goauld_grenades)
   - https://sketchfab.com/3d-models/a2c2858c553f42d7a1d0b11af4196411 (Goa'uld Alkesh - ship_alkesh, the Al'kesh ship)
   - https://sketchfab.com/3d-models/814874dcf1334df38727c2132454787d (Goa'uld Death Glider - ship_glider, the Death Glider)
+- Anubis' mothership (models/agp/goauld_ships/agp_anubis_ship, materials/models/agp/goauld_ships/anubis):
+  "Inspired by Stargate SG-1 - Anubis Mothership V1" by Ska-Ara, licensed under CC BY-NC-SA 4.0 -
+  https://sketchfab.com/3d-models/inspired-by-stargate-sg-1-anubis-mothership-v1-1d7ef37289234ba8ae2786e3d2f2de71
+  Changed for Ascension Gates: made lighter (from about a million triangles to 59,000), the dome's leaves and the tower
+  movable, textures made smaller, own collision, converted to Source formats. The changed version stays under CC BY-NC-SA 4.0.
 - Throne (throne): "Egyptian Throne" by Andres Piroso, licensed under CC BY 4.0 -
   https://sketchfab.com/3d-models/a40211c975cd4466ab8375145f3888cb
 - Pilot chair (pilot_chair, also the "Goa'uld Pilot Chair" seat): "PHARAOH'S CHAIR" by R08 (rp02908), CC BY 4.0 -
@@ -140,6 +145,9 @@ converted to Source formats.
 - The Goa'uld hand device as worn in third person (models/agp/w_hdevice_fit): the device of CAP's first-person model
   (models/weapons/v_models/v_hdevice: geometry, UVs, materials unchanged) carried joint by joint onto the player
   skeleton's right hand.
+- The "Wormhole X-Treme!" gate and its ramp (models/agp/gates/agp_wxt_*, materials/models/agp/gates/agp_wxt_*): the
+  set gate of the show-within-the-show from SG-1 5x12 "Wormhole X-Treme!", MGM's design, modelled and textured anew
+  for Ascension Gates after the series' production drawings ("Wormhole Portal Device").
 
 ## Own models (Ascension Gates, CC BY-NC-SA 4.0 like the pack)
 - Ha'tak interior (models/agp/hatak/agp_hatak_interior2), Goa'uld door panels (models/agp/hatak/props/door_*),
@@ -163,6 +171,49 @@ converted to Source formats.
 - Al'kesh (sg_vehicle_alkesh): own code; flies on CAP's ship base (RononDex), its cannons and bombs
   are CAP's energy pulse (aVoN, Madman07); the model is Ska-Ara's (ship_alkesh, see the Sketchfab list). Its sounds
   (pulse_weapon/staff_weapon.mp3, glider/deathglideridleoutside.wav) are CAP's, from the series.
+- Ra's ship (sg_vehicle_raship) and Apophis' mothership (sg_vehicle_apophisship): own models and code, designed after the 1994 film
+  and the series (MGM); Anubis' mothership (sg_vehicle_anubisship): own code, Ska-Ara's model (see the Sketchfab list). All three
+  fly on CAP's ship base (RononDex) and fire CAP's energy pulse (aVoN, Madman07); Anubis' dome weapon is CAP's energy_beam2
+  (Madman07). Their sounds are CAP's (glider/hatak_blast.wav, weapons/hatak_fire.mp3, glider/deathglideridleoutside.wav,
+  dakara/dakara_door.wav, pulse_weapon/staff_cannon_open.wav, weapons/asgard_beam.wav) and Half-Life 2's.
+- Pyramid of Ra with its inside and door (agp_ra_pyramid, models/agp/goauld_ships/agp_ra_pyramid*, agp_ra_secret_*, agp_ra_find_*): own models, textures and code, designed after the pyramid of Abydos in Stargate SG-1 (MGM).
+- Abydos ramp (models/agp/gates/agp_sun_dais, materials/models/agp/gates/sun_dais): own model and textures, own design in the style of the Pyramid of Ra.
+- SGC ramp without the hanging clamps (models/agp/earth/sgc_ramp_free): Zup's SGC ramp (CAP team) with its two upper clamp arms taken away.
+- Moebius ramp with a walkway (models/agp/earth/moebius_ramp_walk): Boba Fett's Moebius ramp with the walkway, rails and steps of Zup's SGC ramp (both CAP team), put together and one rail added by Ascension Gates.
+- SGC door (models/agp/earth/sgc_door, sgc_door_frame) and laptop DHD (models/agp/earth/dial_laptop, materials/models/agp/earth): own models and textures, own design in the style of Stargate SG-1 (MGM).
+- Alpha Site platform (models/agp/wishes/alpha3_ramp, agp_lit_ramp): own model, textures and code, designed after Stargate SG-1 (MGM).
+- Universe gate cradle (models/agp/wishes/roller_cradle, agp_lit_ramp): own model, textures, code and design.
+- Labyrinth of Thor's Hammer (agp_thor_labyrinth, models/agp/wishes/lab_*): own models, textures and code, designed after Stargate SG-1 (MGM).
+- Gadmeer ship (sg_vehicle_gadmeer, models/agp/ships/gadmeer): own model, textures and code, designed after Stargate SG-1 (MGM). Its fire and
+  flight sounds (sound/agp/wishes/gadmeer_*) are from the series.
+- Crystal Skull and Alien Orb (agp_crystal_skull, agp_pin_orb, models and materials in agp/wishes): own models, textures and code, designed after Stargate SG-1 (MGM).
+  The skull's flash and return and the orb's rods (sound/agp/wishes/skull_*, orb_*) are from the series; the other sounds are CAP's and Half-Life 2's.
+- SGC ramp of the far future with its red clamps (models/agp/wishes/future_ramp, agp_future_clamps; agp_lit_ramp): own model, textures and code, designed after Stargate SG-1 (MGM).
+- Goa'uld gate clamps, two versions (models/agp/wishes/gate_clamps and thin_clamps, agp_lit_ramp): own model, textures and code, designed after Stargate SG-1 (MGM).
+- Stargate (Ori) and its base (stargate_ori, models/agp/gates/agp_ori_gate_*, materials/models/agp/ori_gate): own models, textures, code and design; the gate works like the
+  Tollan gate (CAP team).
+- Daedalus concept ship (sg_vehicle_daedalus_concept, models/agp/ships/daedalus_concept): own model, textures and code, after James Robbins'
+  concept drawing for Stargate SG-1 (MGM). Its engine and gun sounds are the Prometheus'.
+- Orbanian naquadah reactor (agp_orban_reactor, models/agp/wishes/orban_reactor): own model, textures and code, designed after Stargate SG-1 (MGM);
+  it runs on RononDex' Naquadah Generator Mk2.
+- Creek Mountain ramp (models/agp/wishes/creek_ramp): own model, textures and code, designed after the 1994 film "Stargate" (MGM).
+- Stargate (Destiny, Concept) (models/agp/gates/agp_universe_concept_*): own models and textures after production drawings for Stargate Universe (MGM); gate code and sounds are the Universe gate's
+- Stargate (Movie, Concept) (models/agp/gates/agp_movie_concept_*): own models and textures after a production drawing for the 1994 film "Stargate" (MGM); gate code and sounds are the Movie gate's
+- Stargate (Tollan, Concept) (models/agp/gates/agp_tollan_concept_*): own models and textures after a production sketch for Stargate SG-1, season 3 (MGM); gate code and sounds are the Tollan gate's
+- The iris as first drawn (models/agp/gates/agp_iris_concept): own model and textures after the production drawing for Stargate SG-1 "The Enemy Within" (MGM); code and sounds are the iris'
+- Stargate (Orlin, Concept) (models/agp/gates/agp_orlin_concept_gate, _frame): own models and textures after the production drawing for Stargate SG-1 "Ascension" (MGM); gate code and sounds are the Orlin gate's
+- Stargate (Orlin, Full Size): Iziraider's Orlin gate (CAP team), scaled to the size of a normal Stargate with a finer wire texture.
+- Death Glider (Movie) (models/agp/ships/agp_film_glider): own model and textures after Oliver Scholl's concept drawing of the Udajeet for the film Stargate (1994, MGM); flies on the Death Glider's code.
+- Rings (Movie) (ring_base_film, models/agp/props/agp_film_ring) and M.A.L.P. (Movie) (models/agp/props/agp_movie_malp_*), M.A.L.P. (Six Wheels) (models/agp/props/agp_film_malp_*): own models and textures, designed after the film Stargate (1994, MGM); they run on the code of CAP's rings and M.A.L.P.
+- Thor's Hammer and its way out (agp_thors_hammer, agp_thors_hammer_arch), the Furling Doorway (agp_furling_door) and the Asgard Dialer
+  (agp_asgard_dialer), models and materials in agp/wishes: own models, textures and code, designed after Stargate SG-1 (MGM). Their sounds
+  (sound/agp/wishes) are from the series; the shriek of the dying symbiote is CAP's larva sound.
+- Stargate (Earth-Built, Small) (models/agp/gates/agp_earth_gate): own model and textures; gate code, sounds and the ramp are the Orlin gate's
+  (aVoN, Madman07, Llapp, Rafael De Jongh, Assassin21, AlexALX; ramp by ZsDaniel).
+- DHD (Tollan) (models/agp/dhd_tollan): own textures and reshaped casing on CAP's Milky Way DHD (MarkJaw), with CAP's Milky Way symbols.
+- HD kawoosh (materials/agp/effects/kawoosh_hd): CAP's pictures of the kawoosh and of the opening and closing horizon, redrawn four times sharper by Ascension Gates.
+- Milky Way and Universe symbols on the Atlantis gate's ring (materials/agp/gates/pegasus_sym_*): own drawings after the symbols of the SG-1
+  and Universe gates in this pack.
 - O'Neill (sg_vehicle_oneill): own model and code, designed after the series; flies on CAP's ship base (RononDex), its ion guns fire CAP's energy pulse
   (aVoN, Madman07), its Asgard beam is CAP's energy_beam2. Its sounds
   (eap/ship/armes/asgardflak.mp3, asgardcanonbeam.mp3, eap/ship/moteur/asgard.wav) are from the series.
@@ -200,12 +251,6 @@ converted to Source formats.
 - Stargate (Alteran) (stargate_alteran): own models and code, a remaster of the Alteran gate's form (own Ancient-style glyphs)
   on CAP's Stargate SG1 gate (aVoN, Madman07, Llapp,
   Rafael De Jongh, AlexALX).
-- Stargate (Wormhole X-Treme!) (stargate_wormholex): own models and code, built after the series' production drawings of the
-  Wormhole X-Treme! set gate and ramp (MGM), on CAP's Stargate Atlantis gate (aVoN, Madman07, Llapp, Rafael De Jongh, AlexALX).
-- Orlin gate ramp in full size (ramp tool): ZsDaniel's minigate ramp and brace (CAP team), scaled to fit a normal Stargate.
-- City DHD with Milky Way glyphs: ZsDaniel's City DHD textures with MarkJaw's Milky Way glyph art (CAP team; glyphs MGM).
-- Points of origin (Antarctic, P7J-989, Phoenix planet): Madman07's SG-1 ring and MarkJaw's DHD buttons (CAP team), symbols
-  modelled after the series (MGM).
 - Wraith enzyme and tretonin (wraith_enzyme, tretonine): own models and code, designed after the series;
   Half-Life 2's injection sound.
 - Goa'uld healing device (goauld_healing_device): own model and code, designed after the series; Half-Life 2's health charger hum.
@@ -214,6 +259,19 @@ converted to Source formats.
 - CAP originals missing from CAP's resource pack, recovered unchanged from the map items rp_stargate_planets (Workshop 2980690118),
   Stargate Project Map (3333236467) and 489460336, which ship them: iziraider/minigate/dark_grey, iziraider/gatebearing/whiteon
   (+ normals), models/dedalus/blanc + sol1 (control chair base), models/props/metal (Destiny bar, Boba Fett).
+- Orlin gate ramp and brace in full size (models/agp/gates/agp_orlin_ramp_full, materials/models/agp/gates/agp_orlin_ramp_full*):
+  ZsDaniel's minigate ramp (CAP team, models/zsdaniel/minigate-ramp) scaled to fit a normal Stargate, its texture
+  enlarged and sharpened; the brace's inner ends trimmed to the bigger gate's opening.
+- City DHD with Milky Way glyphs (materials/models/agp/dhd/agp_city_mw_buttons*): ZsDaniel's City DHD button atlas (CAP team)
+- DHD (Pegasus concept) (models/agp/dhd/agp_dhd_sga_concept*, agp_sga_concept_*): design after James Robbins' concept art "Atlantean DHD" for Stargate Atlantis (MGM); glyph art from ZsDaniel's City DHD button atlas and leg pattern from Madman07's Pegasus gate textures (CAP team), recoloured; model and remaining textures by Ascension Gates
+- Destiny (walk-in) inside (models/agp/destiny/int_*, materials/models/agp/destiny/int_*): rooms designed after Stargate Universe (MGM); room models, textures and code by Ascension Gates. In the rooms stand CAP's props: the Universe Stargate (stargate_universe: Iziraider, The_Sniper_9) on the SGU ramp (Boba Fett), the Destiny dial console and countdown clocks (destiny_console, destiny_timer: Iziraider), the kino dispenser (Iziraider) and kino (Boba Fett), the Destiny doors (Madman07), the bridge's cog door (CryptAlchemy) and the shield emitter (Madman07). The FTL jump sounds (eap/hyperespace/destiny_ftl_jump_in/out.wav) are from the series.
+  with each Pegasus glyph replaced by the Milky Way glyph of the same address letter, taken from MarkJaw's DHD button
+  art (CAP team); glyph designs from Stargate SG-1 (MGM).
+- Points of origin on the SG-1 ring (models/agp/gates/agp_ring_sg1_poo): Madman07's ring_sg1 (CAP team) with its Earth
+  piece made a choice; the Antarctic, P7J-989 and Phoenix planet symbols modelled by Ascension Gates after the series
+  (designs MGM). Point-of-origin buttons of the SG-1, Infinity/Virgo and concept DHDs (materials/models/agp/dhd/agp_dhd_*):
+  MarkJaw's DHD button art (CAP team) with the symbols redrawn after the series (MGM). City DHD centre button variants
+  (materials/models/agp/dhd/agp_city_mw_buttons_*): ZsDaniel's City DHD atlas (CAP team) with Milky Way symbols (MGM).
 
 ## Fonts (resource/fonts)
 All fonts are Ascension Gates' own (CC BY 4.0):

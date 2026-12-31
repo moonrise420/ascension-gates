@@ -1,4 +1,4 @@
-SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc Weapons"   -- AGP: one of our two weapon folders (was "Ascension Gates: Misc": a folder of its own)
+SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc"   -- AGP: one of our two weapon folders (was "Ascension Gates: Misc": a folder of its own)
 SWEP.PrintName = "Minidrone Platform Key";
 SWEP.Author = "Madman07";
 SWEP.Contact = "";
@@ -174,8 +174,8 @@ end
 if (AGP and AGP.BlueprintArms) then
     AGP.BlueprintArms(SWEP, { vm = "models/Madman07/minidrone_platform/key_v.mdl", hide = { "v_hands" }, arms = AGP.BlueprintRigs.iziR })
 end
--- (third person: the key in the hand - its world model has no hand bone, the engine left it at the feet; this half of
--- fix was lost with the first-person change and found again by suite heldall)
+--
+--
 if (AGP and AGP.WorldOnHand) then
     AGP.WorldOnHand(SWEP, { model = "models/Madman07/minidrone_platform/key_w.mdl", pos = Vector(3.4, 2.4, -0.6), ang = Angle(-120, 180, 0), size = 1.5 })
 end

@@ -182,7 +182,7 @@ if SERVER then
     end
 
     function ENT:PostEntityPaste(player, Ent, CreatedEntities)
-        if (StarGate.NotSpawnable(Ent:GetClass(), ply)) then
+        if (StarGate.NotSpawnable(Ent:GetClass(), player)) then
             self.Entity:Remove()
 
             return
@@ -300,7 +300,7 @@ if SERVER then
     function ENT:FindTarget()
         for _, gate in pairs(ents.FindByClass("stargate_*")) do
             local gateDistance = self.Entity:GetPos():Distance(gate:GetPos())
-            if (gateDistance < MAX_GATE_DISTANCE and self:IsAimedAtGate(gate)) then return gate end
+            if (gate.IsStargate and gateDistance < MAX_GATE_DISTANCE and self:IsAimedAtGate(gate)) then return gate end -- (an iris has a stargate_ class too)
         end
 
         return nil

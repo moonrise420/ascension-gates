@@ -282,6 +282,14 @@ if SERVER then
 
         local time = CurTime()
 
+        if (self.AGPRaised) then   -- (the hand stays up while the beam is held, then goes down again)
+            if (self.AttackMode == 2 and self.Owner:GetNWBool("shooting_hand", false)) then self.AGPRaised = time + 0.6 end
+            if (self.AGPRaised < time) then
+                self.AGPRaised = nil
+                self:SetHoldType("melee")
+            end
+        end
+
         if ((self.LastThink or 0) + 0.1 < time) then
             self.LastThink = time
             --primary reserve
@@ -298,8 +306,15 @@ if SERVER then
         end
     end
 
+    -- AGP: whoever sees the wearer sees the hand raised at the target while it works (it hung down at the side, the beam in the air)
+    function SWEP:AGPRaiseHand(t)
+        self.AGPRaised = CurTime() + t
+        if (self:GetHoldType() ~= "magic") then self:SetHoldType("magic") end
+    end
+
     --################### Do a push @ jdm12989
     function SWEP:PushEffect()
+        self:AGPRaiseHand(0.8)
         local e = self.Owner
 
         -- Timer fixes bug, where you cant see your own effect
@@ -316,6 +331,7 @@ if SERVER then
     -- FIXME: SERIOUSLY, this needs to put into clientside!!!!!
     --################### Do the beam effect@aVoN
     function SWEP:KillEffect()
+        self:AGPRaiseHand(0.6)
         local spectating = 1
 
         if (self.Owner:IsPlayer() and self.Owner:GetViewEntity() == self.Owner) then
@@ -407,7 +423,7 @@ if CLIENT then
             mode = AGP.L("agp_mode_ring_menu", "Open the ring dial menu")
         end
 
-        draw.WordBox(8, ScrW() - 188, ScrH() - 120, AGP.L("agp_ui_primary", "Primary:") .. " " .. mode, "Default", Color(0, 0, 0, 80), Color(255, 220, 0, 220))
+        AGP.HintBox(188, ScrH() - 120, AGP.L("agp_ui_primary", "Primary:") .. " " .. mode, "Default", Color(0, 0, 0, 80), Color(255, 220, 0, 220))
     end
 end
 
@@ -422,3 +438,6 @@ end
 if (AGP and AGP.WorldMerged) then
     AGP.WorldMerged(SWEP, { model = "models/agp/w_hdevice_fit.mdl", convar = "agp_hdev_fix", stand_in = AGP.HandDeviceStandIn })
 end
+
+-- AGP: where the hand is as its wearer sees it (the push wave leaves it: lua/effects/hd_push.lua)
+if (AGP and AGP.MuzzleTrack) then AGP.MuzzleTrack(SWEP, { vm = true, fmt = true, reach = 6 }) end

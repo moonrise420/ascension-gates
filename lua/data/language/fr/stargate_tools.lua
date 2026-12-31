@@ -439,8 +439,8 @@ Utilisation :
 
 stool_sgcscreen_controls =[[Contrôles :
 
-- Appuie sur 0 du pavé numérique (par défaut) pour passer d'un programme à l'autre, puis sur Entrée pour choisir le programme mis en surbrillance avec les flèches.
-- Pour l'autodestruction, va à l'écran Gate Active et maintiens le 1 du pavé numérique ; tape ton code ; appuie sur Entrée ; appuie sur le 1 du pavé numérique pour activer la bombe.
+- Appuie sur Ctrl (par défaut) pour passer d'un programme à l'autre, puis sur Entrée pour choisir le programme mis en surbrillance avec les flèches.
+- Pour l'autodestruction, va à l'écran Gate Active et appuie sur F1 (par défaut) ; tape ton code ; appuie sur Entrée ; appuie encore sur F1 pour activer la bombe.
 - Pour annuler, va à l'écran Gate Active et tape seulement ton code d'annulation. Puis appuie sur Entrée.
 - Pour composer une adresse, va à l'écran "Address Book", choisis une adresse avec les flèches et appuie deux fois sur Entrée.
 - Pour composer manuellement une adresse, entre l'adresse souhaitée sur l'écran "Dialing Program".
@@ -453,9 +453,9 @@ Instructions de CryptAlchemy
 stool_sgcscreen_sv = Options du serveur :
 stool_sgcscreen_cl = Options de l'écran :
 stool_sgcscreen_conn_sv = Connexion automatique au serveur le plus proche
-stool_sgcscreen_conn_sg = Connexion automatique à la porte des étoiles la plus\nproche
-stool_sgcscreen_conn_ic = Connexion automatique à l'ordinateur d'iris le plus\nproche
-stool_sgcscreen_conn_nb = Connexion automatique à la bombe au Naquadah la\nplus proche
+stool_sgcscreen_conn_sg = Connexion automatique à la porte des étoiles la plus proche
+stool_sgcscreen_conn_ic = Connexion automatique à l'ordinateur d'iris le plus proche
+stool_sgcscreen_conn_nb = Connexion automatique à la bombe au Naquadah la plus proche
 stool_sgcscreen_key = Touche de sélection de programme:
 stool_sgcscreen_keyd = Touche du menu d'auto-destruction:
 stool_sgcscreen_keyboard = Créer avec un clavier

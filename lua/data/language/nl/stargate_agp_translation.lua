@@ -153,7 +153,7 @@ weapon_wraith = Wraith-handen
 weapon_wraith_blaster = Wraith-blaster
 weapon_tac = TAC
 weapon_wraith_grenade = Wraith-granaat
-weapon_misc_cat = Overige wapens
+weapon_misc_cat = Overig
 weapon_misc_atanik = Atanik-armband
 weapon_misc_virus = AGV
 weapon_misc_gdhd = Mobiele Goa'uld-DHD
@@ -1555,8 +1555,8 @@ Gebruik:
 5. Houd E ingedrukt op de computer om het systeem uit te zetten.]]
 stool_sgcscreen_controls = [[Bediening:
 
-- Druk op numpad 0 (standaard) om tussen programma's te wisselen; markeer een programma met de pijltjestoetsen en kies het met Enter.
-- Zelfvernietiging: ga naar het scherm "Gate actief" en houd numpad 1 ingedrukt, typ je code, druk op Enter en druk dan op numpad 1 om de bom te activeren.
+- Druk op Ctrl (standaard) om tussen programma's te wisselen; markeer een programma met de pijltjestoetsen en kies het met Enter.
+- Zelfvernietiging: ga naar het scherm "Gate actief" en druk op F1 (standaard), typ je code, druk op Enter en druk dan nog eens op F1 om de bom te activeren.
 - Afbreken: ga naar het scherm "Gate actief" en typ alleen je afbreekcode. Druk dan op Enter.
 - Diallen: ga naar je adresboek, kies een adres met de pijltjestoetsen en druk twee keer op Enter.
 - Handmatig diallen: voer het gewenste adres in op het scherm van de dialcomputer.

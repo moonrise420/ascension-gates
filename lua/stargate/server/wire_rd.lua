@@ -595,6 +595,9 @@ end
 
 --################# Restore entity modifiers @aVoN
 function StarGate.WireRD.PostEntityPaste(self, Player, Ent, CreatedEntities)
+    -- a copy belongs to who pasted it, as a spawned one does (a copied directional nuke belonged to nobody: E did nothing)
+    if (IsValid(Player) and IsValid(Ent) and not IsValid(Ent.Owner)) then Ent.Owner = Player end
+
     if (RD_ApplyDupeInfo) then
         RD_ApplyDupeInfo(Ent, CreatedEntities)
     end

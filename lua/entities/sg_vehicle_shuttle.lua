@@ -146,10 +146,14 @@ if SERVER then
         self.EntHealth = health
         self:SetWire("Health", health)
         self:SetNWInt("health", self.EntHealth) -- fix: was self.health (nil)
+        -- AGP: a repaired hull brings the systems back (they stayed off for good)
+        if (health > 250) then self.TurretDisabled = false end
+        if (health > 150) then self.ShieldOffline = false end
     end
 
     --######### @ RononDex
     function ENT:DoKill(ply)
+        if (self.Done) then return end -- (two hits in one moment killed the pilot twice)
         self.Done = true
         local velocity = self:GetForward()
         local effectdata = EffectData()
@@ -181,6 +185,11 @@ if SERVER then
     --################# Get out the jumper@RononDex
     function ENT:ExitShut()
         if (not IsValid(self.Pilot)) then return end
+        -- AGP: what getting in set on him, as every other ship does (he stayed unseen and without collision)
+        StarGate.KeyBoard.ResetKeys(self.Pilot, self.Vehicle)
+        self.Pilot:SetNWBool("Flying" .. self.Vehicle, false)
+        self.Pilot:SetCollisionGroup(COLLISION_GROUP_PLAYER)
+        self.Pilot:SetColor(Color(255, 255, 255, 255))
         self.Pilot:UnSpectate()
         self.Pilot:DrawViewModel(true)
         self.Pilot:DrawWorldModel(true)
@@ -354,102 +363,28 @@ if CLIENT then
         self.UDist = 400
         self.KBD = self.KBD or KBD:CreateInstance(self)
         self.Vehicle = "Shuttle"
+        local mn, mx = self:GetRenderBounds()
+        self:SetRenderBounds(mn - Vector(200, 0, 0), mx)   -- (the fire behind it still shows when the hull is out of the picture)
     end
 
-    function ENT:Effects()
-        local pos = {}
-        pos[1] = self:GetPos() + self:GetForward() * -390 + self:GetUp() * 40 + self:GetRight() * 270
-        pos[2] = self:GetPos() + self:GetForward() * -390 + self:GetUp() * 67.5 + self:GetRight() * 190
-        pos[3] = self:GetPos() + self:GetForward() * -390 + self:GetUp() * 40 + self:GetRight() * -270
-        pos[4] = self:GetPos() + self:GetForward() * -390 + self:GetUp() * 67.5 + self:GetRight() * -190
-        local p = LocalPlayer()
-        local Shuttle = p:GetNetworkedEntity("ScriptedVehicle", NULL)
-        local roll = math.Rand(-90, 90)
-        local normal = (self.Entity:GetForward() * -1):GetNormalized()
-
-        if ((Shuttle) and (Shuttle:IsValid() and (Shuttle == self))) then
-            for i = 1, 4 do
-                if ((p:KeyDown("Shuttle", "FWD"))) then
-                    if (StarGate.VisualsShips("cl_shuttle_heatwave")) then
-                        local fx = self.FXEmitter:Add("sprites/heatwave", pos[i])
-                        fx:SetVelocity(normal * 2)
-                        fx:SetDieTime(0.2)
-                        fx:SetStartAlpha(255)
-                        fx:SetEndAlpha(255)
-                        fx:SetStartSize(90)
-                        fx:SetEndSize(50)
-                        fx:SetColor(255, 255, 255)
-                        fx:SetRoll(roll)
-                    end
-
-                    if (StarGate.VisualsShips("cl_shuttle_sprites")) then
-                        local fx2 = self.FXEmitter:Add("sprites/orangecore1", pos[i])
-                        fx2:SetVelocity(normal * 2)
-                        fx2:SetDieTime(0.02)
-                        fx2:SetStartAlpha(255)
-                        fx2:SetEndAlpha(255)
-                        fx2:SetStartSize(60)
-                        fx2:SetEndSize(35)
-                        fx2:SetColor(math.Rand(200, 255), math.Rand(200, 255), 165)
-                        fx2:SetRoll(roll)
-                    end
-                end
-            end
+    -- AGP: fire out of its eight nozzles, seen by everyone (it was round puffs, bigger than the nozzles and beside them, and only the
+    -- pilot saw them): the four big ones while it flies, the four small ones with the boost. { place
+    -- on the model, radius of the mouth }, measured on models/Iziraider/shuttle/shuttle.mdl
+    local BIG = { { Vector(-402, 190, 71), 28 }, { Vector(-396, 275, 44), 28 }, { Vector(-402, -190, 71), 28 }, { Vector(-396, -275, 44), 28 } }
+    local SMALL = { { Vector(-384, 363, 30), 17 }, { Vector(-377, 420, -2), 17 }, { Vector(-384, -363, 30), 17 }, { Vector(-377, -420, -2), 17 } }
+    function ENT:DrawTranslucent()
+        local fast = self:GetVelocity():Dot(self:GetForward()) > 1320   -- (without the boost it flies 1250 at the most)
+        self.AGPBoostK = math.Approach(self.AGPBoostK or 0, fast and 1 or 0, FrameTime() * 4)
+        local k = self:AGPEngineLevel()
+        if (k < 0.02 or self:WaterLevel() > 0) then return end
+        if (StarGate.VisualsShips("cl_shuttle_sprites")) then
+            for _, n in ipairs(BIG) do self:AGPExhaust(n[1], n[2], 190, k) end
+            for _, n in ipairs(SMALL) do self:AGPExhaust(n[1], n[2], 170, self.AGPBoostK) end
         end
-    end
-
-    function ENT:BoostFX()
-        local pos = {}
-        pos[1] = self:GetPos() + self:GetRight() * 365 + self:GetForward() * -390 + self:GetUp() * 20
-        pos[2] = self:GetPos() + self:GetRight() * -365 + self:GetForward() * -390 + self:GetUp() * 20
-        pos[3] = self:GetPos() + self:GetRight() * 430 + self:GetForward() * -390
-        pos[4] = self:GetPos() + self:GetRight() * -430 + self:GetForward() * -390
-        local normal = (self.Entity:GetForward() * -1):GetNormalized()
-        local roll = math.Rand(-90, 90)
-        local p = LocalPlayer()
-        local Shuttle = p:GetNetworkedEntity("ScriptedVehicle", NULL)
-
-        if ((p:KeyDown("Shuttle", "SPD")) and (p:KeyDown("Shuttle", "FWD")) and ((Shuttle) and (Shuttle:IsValid()) and (Shuttle == self))) then
-            local vel = Shuttle:GetVelocity()
-
-            for i = 1, 4 do
-                if (StarGate.VisualsShips("cl_shuttle_sprites")) then
-                    local aftbrn = self.FXEmitter:Add("sprites/orangecore1", pos[i])
-                    aftbrn:SetVelocity(normal * 2)
-                    aftbrn:SetDieTime(0.05)
-                    aftbrn:SetStartAlpha(255)
-                    aftbrn:SetEndAlpha(100)
-                    aftbrn:SetStartSize(40)
-                    aftbrn:SetEndSize(13.5)
-                    aftbrn:SetColor(math.Rand(220, 255), math.Rand(220, 255), 155)
-                    aftbrn:SetRoll(roll)
-                end
-
-                if (StarGate.VisualsShips("cl_shuttle_heatwave")) then
-                    local heatwv = self.FXEmitter:Add("sprites/heatwave", pos[i])
-                    heatwv:SetVelocity(normal * 2)
-                    heatwv:SetDieTime(0.2)
-                    heatwv:SetStartAlpha(255)
-                    heatwv:SetEndAlpha(255)
-                    heatwv:SetStartSize(50)
-                    heatwv:SetEndSize(18)
-                    heatwv:SetColor(255, 255, 255)
-                    heatwv:SetRoll(roll)
-                end
-            end
-        end
-    end
-
-    function ENT:Draw()
-        local p = LocalPlayer()
-        self.BaseClass.Draw(self)
-
-        if (p:KeyDown("Shuttle", "FWD")) then
-            self:Effects()
-        end
-
-        if (p:KeyDown("Shuttle", "SPD")) then
-            self:BoostFX()
+        if ((self.AGPHazeAt or 0) < CurTime() and StarGate.VisualsShips("cl_shuttle_heatwave")) then
+            self.AGPHazeAt = CurTime() + 0.04
+            local n = BIG[math.random(#BIG)]
+            self:AGPExhaustHaze(n[1], n[2], 190 * k)
         end
     end
 

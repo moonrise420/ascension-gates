@@ -71,7 +71,7 @@ function TOOL:DrawGhostEntity()
 end
 
 function TOOL:ControlsPanel(Panel)
-    Panel:NumSlider(AGP.L("agp_ui_powercell_capacity", "Powercell Capacity"), "powercell_small_capacity", 0, 100, 4)
+    Panel:NumSlider(AGP.L("agp_ui_powercell_capacity", "Powercell Capacity"), "powercell_small_capacity", 0, 100, 0)
 
     if (StarGate.HasResourceDistribution) then
         -- AGP: was bound to zpm_mk3_autolink (changed the ZPM tool, not this one); own setting now

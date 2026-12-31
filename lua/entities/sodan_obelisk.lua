@@ -304,7 +304,7 @@ if SERVER then
                         self.TransportTimers[tname] = true
                         timer.Create(tname, 0.5, 1, function()
                             if not IsValid(self.Entity) then return end
-                            if not IsValid(v) then return end
+                            if not (IsValid(v) and IsValid(self.Target)) then return end
                             oldpos = self.Entity:WorldToLocal(v:GetPos()) + Vector(0, 0, 5)
                             newpos = self.Target:LocalToWorld(oldpos)
                             v:SetPos(newpos)
@@ -313,6 +313,7 @@ if SERVER then
                                 v:SetEyeAngles(v:GetAimVector():Angle() - Angle(0, deltayaw, 0))
                             else
                                 v:SetAngles(v:GetAimVector():Angle() - Angle(0, deltayaw, 0))
+                                StarGate.AGPJumped(v)
                             end
 
                             local fx3 = EffectData()
@@ -545,6 +546,7 @@ if CLIENT then
         Window:SetVisible(true)
         local e = um:ReadEntity()
         if (not IsValid(e)) then return end
+        if (AGP and AGP.CloseWith) then AGP.CloseWith(Window, e) end
         Window.TextEntry:SetText(e:GetNWString("pass"))
     end
 

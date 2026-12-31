@@ -22,10 +22,10 @@ end
 function AGP.KeyPress(ent, ply, layout, key)
 	if (not IsValid(ply) or not ply.KeyDown) then return false end
 	local down = ply:KeyDown(layout, key) and true or false
-	ent.AGPHeld = ent.AGPHeld or {}
+	ent.AGPKeysDown = ent.AGPKeysDown or {}
 	local id = tostring(layout) .. "/" .. key
-	local was = ent.AGPHeld[id]
-	ent.AGPHeld[id] = down
+	local was = ent.AGPKeysDown[id]
+	ent.AGPKeysDown[id] = down
 	local tap = ply.AGPTap and ply.AGPTap[id]
 	if (tap) then ply.AGPTap[id] = nil end
 	return (down and not was) or (tap ~= nil and CurTime() - tap < 1)

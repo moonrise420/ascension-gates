@@ -123,6 +123,7 @@ function SWEP:Think()
 	if(self.Owner:KeyDown(IN_USE)) then
 		if(atkPress) then
 			timer.Simple(self.Delay, function()
+				if (not IsValid(self) or not IsValid(self.Owner)) then return end
 				for _,v in pairs(ents.FindByClass("puddle_jumper")) do
 					if(v.Owner==self.Owner) then
 						v:ToggleShield()

@@ -26,7 +26,7 @@ ENT.KawooshTypes = {
 	}, 
 	["movie"] = {
 		ID = 2,
-		BackKawooshTime = 2.0,
+		BackKawooshTime = 1.25, -- AGP: the vortex grows out of the back while the burst in front falls back, as in the film
 		KawooshDmg = {(1/3),16,2.0},
 		KawooshData = {
 			Time=2.1, -- Time to draw the vortex

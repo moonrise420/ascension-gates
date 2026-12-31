@@ -143,6 +143,7 @@ sg_err_14 = [[Ditt Wiremod är inaktuellt. Uppdatera det till den senaste versio
 ring_ancient = Ringar (Antikerna)
 ring_goauld = Ringar (Goa'uld)
 ring_ori = Ringar (Ori)
+ring_film = Ringar (Film)
 ring_panel_ancient = Ringpanel (Antikerna)
 ring_panel_goauld = Ringpanel (Goa'uld)
 ring_panel_ori = Ringpanel (Ori)
@@ -237,7 +238,7 @@ weapon_wraith_blaster = Wraith-blaster
 weapon_tac = TAC
 weapon_wraith_grenade = Wraith-granat
 // Övriga spelarvapen
-weapon_misc_cat = Diverse vapen
+weapon_misc_cat = Diverse
 weapon_misc_atanik = Atanik-armband
 weapon_misc_virus = AGV
 weapon_misc_gdhd = Goa'uldisk mobil DHD
@@ -1647,8 +1648,8 @@ Så här använder du dem:
 5. Håll ned E på datorn för att stänga av systemet.]]
 stool_sgcscreen_controls =[[Kontroller:
 
-- Tryck på numpad 0 (standard) för att växla mellan program och tryck på Enter för att välja programmet efter att du markerat det med piltangenterna.
-- För självförstörelse: gå till skärmen "Port aktiv" och håll ned numpad 1; skriv in din kod; tryck på Enter; tryck på numpad 1 för att aktivera bomben.
+- Tryck på Ctrl (standard) för att växla mellan program och tryck på Enter för att välja programmet efter att du markerat det med piltangenterna.
+- För självförstörelse: gå till skärmen "Port aktiv" och tryck på F1 (standard); skriv in din kod; tryck på Enter; tryck på F1 igen för att aktivera bomben.
 - För att avbryta: gå till skärmen "Port aktiv" och skriv bara in din avbrytningskod. Tryck sedan på Enter.
 - För att ringa: gå till adressboksskärmen, välj en av adresserna med piltangenterna och tryck på Enter två gånger.
 - För att ringa manuellt: skriv in önskad adress på uppringningsdatorns skärm.

@@ -8,7 +8,7 @@
 	healing yourself, the hand turns it round, the dome towards you.
 ]]
 SWEP.PrintName = "Goa'uld Healing Device"
-SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc Weapons"   -- AGP: one of our two weapon folders (was "Misc": a folder of its own)
+SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc"   -- AGP: one of our two weapon folders (was "Misc": a folder of its own)
 if (SGLanguage ~= nil and SGLanguage.GetMessage ~= nil) then
     SWEP.PrintName = SGLanguage.GetMessage("wp_goauld_medical")
     SWEP.Category = SGLanguage.GetMessage("weapon_misc_cat")

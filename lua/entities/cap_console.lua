@@ -143,7 +143,7 @@ function ENT:TriggerInput(variable, value)
 			self:SetWire("Pressed",1)
 
 			timer.Simple(0.1,function()
-				if(self.Entity ~= nil) then
+				if(IsValid(self)) then
 					self:SetWire("Pressed",0)
 				end
 			end)
@@ -172,7 +172,7 @@ function ENT:Use(ply)
 	self:SetWire("Pressed",1)
 
 	timer.Simple(0.1,function()
-		if(self.Entity ~= nil) then
+		if(IsValid(self)) then
 			self:SetWire("Pressed",0)
 		end
 	end)

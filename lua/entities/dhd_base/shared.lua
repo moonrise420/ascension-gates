@@ -191,7 +191,7 @@ end
 
 properties.Add( "Stargate.DHD.SG1.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_01d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_01d"), AGPLabel = "stargate_c_tool_01d",
 	Order		=	-100,
 	MenuIcon	=	"icon16/plugin_delete.png",
 
@@ -223,7 +223,7 @@ properties.Add( "Stargate.DHD.SG1.On",
 
 properties.Add( "Stargate.DHD.SG1.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_01"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_01"), AGPLabel = "stargate_c_tool_01",
 	Order		=	-100,
 	MenuIcon	=	"icon16/plugin_add.png",
 
@@ -256,7 +256,7 @@ properties.Add( "Stargate.DHD.SG1.Off",
 
 properties.Add( "Stargate.DHD.Atl.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_02"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_02"), AGPLabel = "stargate_c_tool_02",
 	Order		=	-100,
 	MenuIcon	=	"icon16/plugin_add.png",
 
@@ -288,7 +288,7 @@ properties.Add( "Stargate.DHD.Atl.On",
 
 properties.Add( "Stargate.DHD.Atl.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_02d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_02d"), AGPLabel = "stargate_c_tool_02d",
 	Order		=	-100,
 	MenuIcon	=	"icon16/plugin_delete.png",
 
@@ -321,7 +321,7 @@ properties.Add( "Stargate.DHD.Atl.Off",
 
 properties.Add( "Stargate.DHD.AtlSnd.On",
 {
-	MenuLabel	=	"Enable Alt Sound", --this should have language added
+	MenuLabel	=	AGP.L("agp_cm_altsound", "Enable Alt Sound"), AGPLabel = "agp_cm_altsound",
 	Order		=	-100,
 	MenuIcon	=	"icon16/plugin_add.png",
 
@@ -354,7 +354,7 @@ properties.Add( "Stargate.DHD.AtlSnd.On",
 
 properties.Add( "Stargate.DHD.AtlSnd.Off",
 {
-	MenuLabel	=	"Disable Alt Sound", --this should have language added
+	MenuLabel	=	AGP.L("agp_cm_altsoundd", "Disable Alt Sound"), AGPLabel = "agp_cm_altsoundd",
 	Order		=	-100,
 	MenuIcon	=	"icon16/plugin_delete.png",
 
@@ -388,7 +388,7 @@ properties.Add( "Stargate.DHD.AtlSnd.Off",
 
 properties.Add( "Stargate.DHD.Glyphs.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_18"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_18"), AGPLabel = "stargate_c_tool_18",
 	Order		=	-102,
 	MenuIcon	=	"icon16/plugin_add.png",
 
@@ -419,7 +419,7 @@ properties.Add( "Stargate.DHD.Glyphs.On",
 
 properties.Add( "Stargate.DHD.Glyphs.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_18d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_18d"), AGPLabel = "stargate_c_tool_18d",
 	Order		=	-102,
 	MenuIcon	=	"icon16/plugin_delete.png",
 
@@ -452,7 +452,7 @@ properties.Add( "Stargate.DHD.Glyphs.Off",
 
 properties.Add( "Stargate.DHD.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_20"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_20"), AGPLabel = "stargate_c_tool_20",
 	Order		=	-98,
 	MenuIcon	=	"icon16/plugin_add.png",
 
@@ -483,7 +483,7 @@ properties.Add( "Stargate.DHD.On",
 
 properties.Add( "Stargate.DHD.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_20d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_20d"), AGPLabel = "stargate_c_tool_20d",
 	Order		=	-98,
 	MenuIcon	=	"icon16/plugin_delete.png",
 

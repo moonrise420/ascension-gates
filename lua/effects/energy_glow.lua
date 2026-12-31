@@ -58,6 +58,7 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	if IsValid(self.Parent) then
 		self.LastPos = self.Parent:LocalToWorld(self.LocalPos);
 	end

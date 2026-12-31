@@ -89,6 +89,7 @@ end
 
 --################# Render @aVoN
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	if(not (self.Parent and self.Parent:IsValid())) then self.Draw = nil end;
 	if(not self.Draw) then return end;
 	if(self.Parent:GetClass()=="wraith_bomb") then

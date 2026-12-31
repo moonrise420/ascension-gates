@@ -20,7 +20,7 @@ pages = {
 - **Cette aide :** commande de console **agp_wiki**, ou [Q] > Ascension Gates > Config > **Aide (Wiki)**.
 # Premiers pas
 1. Appuie sur [Q] et ouvre l'onglet **Ascension Gates**.
-2. Fais apparaître deux Stargates et un DHD (catégorie **Portes et anneaux**).
+2. Fais apparaître deux Stargates et un DHD (catégories **Portes** et **DHD**).
 3. Regarde le DHD et appuie sur [E]. Compose l'autre porte.
 4. Traverse.
 > Passe la souris sur un réglage : une courte ligne te dit ce qu'il fait.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargates, DHD et anneaux", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Fais apparaître une porte et un DHD, appuie sur E sur le DHD, compose. Les anneaux te déplacent entre des plateformes d'anneaux proches.
 # Les obtenir
-- [Q] > Ascension Gates > **Portes et anneaux** : portes, DHD, anneaux et panneaux d'anneaux.
+- [Q] > Ascension Gates > **Portes** : portes. **Rampes** : rampes pour portes. **DHD** : tous les DHD. **Anneaux et rampes** : anneaux, panneaux d'anneaux et leurs rampes.
 - Outils ([Q] > côté droit > Ascension Gates > Tech) : DHD mobile, DHD Superporte, Iris, Iris Goa'uld.
 # Composer avec le DHD
 1. Place le DHD près de la porte (à moins de 1000 unités).
@@ -58,10 +58,23 @@ pages = {
 1. Regarde la porte, maintiens [C] et fais un clic droit sur la porte.
 2. Choisis une entrée. Chaque type de porte a les siennes, p. ex. **Type d'horizon des événements**, **Couleur de l'horizon des événements**, fermeture automatique.
 - **Point d'origine** (portes avec l'anneau SG-1) : le symbole d'origine de la porte, p. ex. **Terre (porte de l'Antarctique)**, Abydos, P7J-989, **Planète du Phénix**.
+- **Symboles de l'anneau** (porte d'Atlantis) : Pégase, Voie lactée ou Universe. Seul l'aspect change, les adresses restent les mêmes.
+- Les portes d'Orlin (petite et taille réelle) grillent au bout d'une minute environ, ou 3 s après un passage, puis se reposent une minute. **Porte (construite sur Terre, petite)** ne grille jamais. Elle a sa propre adresse et peut être composée.
+- **Porte (Orlin, concept)** et **Porte (Destiny, concept)** ont été dessinées pour la série mais n'y sont jamais apparues. Elles fonctionnent comme les normales.
+- **DHD (portable) :** un DHD mobile pour le terrain. [E] ouvre le menu de composition ; l'écran montre la porte, les chevrons allumés et si elle est prête, compose, est ouverte ou reçoit un vortex entrant.
+- **Passage des Furlings:** placez-en au moins deux. Chaque passage a un code de quatre signes, gravé sous ses serrures rondes. Avec [E] sur les cristaux, tournez l'aiguille vers les quatre signes d'un autre passage : les deux se remplissent de lumière pendant 15 secondes, et ce qui entre par l'un sort par l'autre. Le centre de la serrure ferme le passage ou efface les signes.
+- **Marteau de Thor :** sa lumière bleue passe sur tous ceux qui s'approchent. Les humains continuent leur chemin, un Goa'uld est emmené dans son labyrinthe. La seule sortie passe sous le marteau : sa lumière rouge tue le symbiote et l'hôte survit. Si le labyrinthe est désactivé dans les réglages, il est emmené à un **Marteau de Thor (sortie)** posé sur la carte. Celui-ci libère aussi quiconque est poussé à travers.
+- **Composeur Asgard:** compose l'adresse d'une porte depuis la main. La porte s'ouvre aussitôt, sans vague.
+- **Crâne de cristal :** regardez-le dans les yeux pendant quatre secondes et vous êtes déphasé. Personne ne vous voit ni ne vous blesse, vous traversez les gens et les portes, mais vous ne pouvez rien tenir ni utiliser. Regardez-le de nouveau pour revenir.
+- **Orbe extraterrestre :** [E] le réveille. Ses tiges clouent au mur tous ceux qu'il voit. Il lâche prise quand quelqu'un de libre maintient [E] sur lui, ou quand une porte des étoiles s'ouvre à côté.
+- Rampes pour portes (groupe à part, **Rampes**) : la rampe du SGC existe aussi sans les pinces qui pendent du mur, la rampe Moebius aussi avec une passerelle. L'outil des portes a la **porte du SGC**.
+- **Rampe du SGC, futur :** une ligne de lumière bleue autour du plancher brille plus fort tant que la porte est ouverte. **Pinces de porte goa'uld :** elles se referment d'elles-mêmes autour d'une porte ; [E] les ouvre et les ferme.
+- **Rampe de Creek Mountain:** le support de la porte du film de 1994, avec quatre pinces, une passerelle à travers l'anneau, des tubes lumineux le long de celle-ci et des marches.
+- Deux autres : la plate-forme du **site Alpha**, dont les lanternes s'allument quand sa porte compose ou est ouverte, et un berceau pour la porte Universe, dont les rouleaux tournent avec l'anneau. Wire : Lights 1 = allumé, -1 = éteint, 0 = suit la porte.
 > La porte de l'Antarctique est un point d'origine, pas un groupe. Adresse, groupe et nom : [E] sur la porte.
 # Iris
 - Outil **Iris** : clic gauche sur une porte. Touche : [2] du pavé numérique l'active ou la coupe.
-- **Iris Computer** (Portes et anneaux) : pose-le contre une porte avec iris, [E] = menu (codes, fermeture auto).
+- **Iris Computer** (Portes) : pose-le contre une porte avec iris, [E] = menu (codes, fermeture auto).
 - **GDO** (arme) : clic droit = taper ton code, clic gauche = l'envoyer à une porte ouverte.
 # Anneaux
 - Plateforme d'anneaux + panneau d'anneaux, proches l'un de l'autre (le panneau marche pour des anneaux à moins de 500 unités).
@@ -217,8 +230,13 @@ pages = {
 - [Enter] : mode atterrissage (reste à l'horizontale).
 - [E] descendre. [Backspace] autodestruction.
 # Vaisseaux mères
-- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser.
+- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser, Vaisseau de Râ, Vaisseau-mère d'Apophis, Vaisseau-mère d'Anubis, Vaisseau Gadmeer, Dédale (concept).
 - Mêmes touches que l'Al'kesh. En plus [Mouse2] suivre la cible, [G] bouclier.
+- Vaisseaux-mères goa'uld : [Mouse2] salve. Vaisseau-mère d'Anubis : [Mouse2] ouvre le dôme, son rayon lourd frappe au viseur (toutes les 20 s). Vaisseau de Râ : posez-le avec [Enter], aussi sur une pyramide.
+- Vaisseau Gadmeer : [Mouse1] un tir lourd. Maintenez [Mouse2] : un mur de feu tombe du vaisseau et brûle ce qui est dessous.
+- Dédale (concept) : le premier dessin du Dédale. [Mouse1] des missiles qui volent vers le viseur. Maintenez [Mouse2] : canons électromagnétiques.
+- Pyramide de Râ : [E] sur la porte de pierre l'ouvre. À l'intérieur, derrière la salle des colonnes, il y a la place pour une porte des étoiles et un DHD. **Pyramide de Râ + porte** contient déjà la porte d'Abydos, sa rampe et un DHD.
+- Les deux pyramides et le hangar sont dans le groupe **Bâtiments**.
 # Petits vaisseaux
 - **Puddle Jumper :** [Mouse1] drones (ouvre les nacelles tout seul), [Mouse2] maintenu = les drones suivent ta visée, [Alt] camouflage, [2] porte, [T] vol stationnaire, [G] bouclier, [R] composer la porte la plus proche.
 - **Tel'tak :** [Mouse2] canons à bâton, [G] bouclier, [Alt] camouflage, maintiens [R] hyperespace, [2] porte. Faisceau d'anneaux : [Enter] (mode atterrissage), puis [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Spacebuild est installé ? Alors le réseau de Spacebuild est utilisé. Les nœuds d'énergie de PowerGrid servent alors de nœuds Spacebuild : relie avec l'outil Liaison PowerGrid. Les admins peuvent activer **Toujours PowerGrid**.
 # Sources d'énergie
 - **ZPM :** outil **ZPM MK III**. Mets-le dans un hub ZPM ou un {page:goauldpower|hub d'énergie goa'uld}.
-- **Générateur de naquadah :** outil dans Energy.
+- **Générateur de naquadah :** outil dans Energy. Le **Réacteur à naquadah orbanien** se trouve dans le groupe PowerGrid : [E] l'allume, plus puissant que le Mk1, moins que le Mk2.
 - **Cristaux d'énergie goa'uld :** dans le {page:goauldpower|hub d'énergie goa'uld}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Baie des planeurs : les planeurs perdus reviennent :** oui ou non, et après combien de secondes (par défaut 60).
 - **Bulle du bouclier (tous les vaisseaux) :** seulement à l'impact et à l'activation ou la désactivation (par défaut), ou toujours visible.
 - **Autodestruction : compte à rebours (tous les vaisseaux) :** de 1 à 600 secondes (5 par défaut).
+- **Vaisseaux-mères goa'uld :** solidité de la coque et du bouclier, puissance des armes, arme du dôme d'Anubis activée ou non.
+# Appareils : [Q] > Ascension Gates > Config > Appareils AGP
+- Marteau de Thor : labyrinthe activé ou non. Crâne de cristal : quand un joueur revient de lui-même (300 s par défaut). Orbe extraterrestre : quand il lâche prise (120 s par défaut), s'il cloue les joueurs, s'ils peuvent se libérer, s'il peut tuer.
 # Réglages de l'énergie : [Q] > PowerGrid > Réglages > PowerGrid
 - **Comment les pièces se connectent :** Manuel / Automatique / Mixte / Désactivé. Voir {page:spacegrid|PowerGrid}.
 - **Toujours PowerGrid :** utiliser PowerGrid même avec Spacebuild (demande un changement de carte).

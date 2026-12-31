@@ -37,6 +37,7 @@ HUD.Themes = {
 	ori      = { line = Color(255, 225, 160), tag = "ORI" },
 	asuran   = { line = Color(190, 160, 255), tag = "REPLICATOR" },
 	traveler = { line = Color(255, 165, 90), tag = "TRAVELER" },
+	gadmeer  = { line = Color(150, 215, 255), tag = "GADMEER" },
 }
 local BG = Color(14, 18, 30, 225)          -- navy plate
 local FRAME = Color(200, 205, 212, 235)    -- light grey frame
@@ -187,17 +188,30 @@ local function drawStatus(e, spec, th)
 	rows[#rows + 1] = { "text", L("agp_hud_speed", "Speed"), HUD.SpeedText(e.AGPHudSpd) }
 	local chips = spec.chips and spec.chips(e, th) or {}
 
-	local w, pad = 236, 12
-	local h = 40
+	local title = spec.title and L(spec.title[1], spec.title[2]) or e.PrintName or ""
+	surface.SetFont("AGPHudTitle"); local nameW = surface.GetTextSize(title)
+	local pad = 12
+	-- (a long name or line in some languages: the plate grows with it, in steps, so that it does not tremble with the numbers)
+	local need = nameW + 16
+	surface.SetFont("AGPHudSmall")
+	for _, r in ipairs(rows) do
+		need = math.max(need, surface.GetTextSize(r[2] or "") + surface.GetTextSize(r[1] == "bar" and r[4] or r[3] or "") + 14)
+	end
+	local w = need + pad * 2 <= 236 and 236 or math.ceil((need + pad * 2) / 20) * 20
+	-- the species: beside the name; under it when a long name needs the room
+	local tag = spec.tag or th.tag
+	surface.SetFont("AGPHudTag"); local tagW = surface.GetTextSize(tag)
+	local under = pad + nameW + 10 > w - 22 - tagW
+	local top = under and 50 or 40
+	local h = top
 	for _, r in ipairs(rows) do h = h + (r[1] == "bar" and 30 or 18) end
 	if (#chips > 0) then h = h + 20 end
 	h = h + 6
 	local x, y = 20, ScrH() - 20 - h
 	HUD.Panel(x, y, w, h, th)
-	local title = spec.title and L(spec.title[1], spec.title[2]) or e.PrintName or ""
 	HUD.Title(title, x + pad, y + 9, acc)
-	draw.SimpleText(spec.tag or th.tag, "AGPHudTag", x + w - 22, y + 30, DIM, TEXT_ALIGN_RIGHT)
-	local cy = y + 40
+	draw.SimpleText(tag, "AGPHudTag", x + w - (under and pad or 22), y + (under and 32 or 20), DIM, TEXT_ALIGN_RIGHT)
+	local cy = y + top
 	for _, r in ipairs(rows) do
 		if (r[1] == "bar") then
 			cy = cy + HUD.Bar(x + pad, cy, w - pad * 2, r[3], r[5] or acc, r[2], r[4])
@@ -251,6 +265,7 @@ local function drawKeys(e, spec, th)
 		local w, h = hw + 70, 32
 		local x, y = ScrW() - 20 - w, ScrH() - 20 - h
 		if (spec.keysPos == "center") then x = ScrW() / 2 - w / 2 end
+		if (spec.keysUp) then y = y - spec.keysUp() end
 		HUD.Panel(x, y, w, h, th, 10)
 		draw.SimpleText(head, "AGPHudTitle", x + 12, y + 16, TEXT, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 		draw.SimpleText("[" .. hudKeyName() .. "]", "AGPHudKey", x + w - 16, y + 16, acc, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
@@ -286,6 +301,7 @@ local function drawKeys(e, spec, th)
 	local w = math.Clamp(kmax + lmax + 36, hw + 70, 420)
 	local h = 40 + #list * rowH + 6
 	local x, y = ScrW() - 20 - w, ScrH() - 20 - h
+	if (spec.keysUp) then y = math.max(20, y - spec.keysUp()) end -- (above a craft's own instruments)
 	if (spec.keysPos == "center") then x = ScrW() / 2 - w / 2 end -- the Daedalus keeps its own plates left and right
 	HUD.Panel(x, y, w, h, th)
 	HUD.Title(head, x + 12, y + 9, acc)

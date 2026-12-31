@@ -33,6 +33,7 @@ function EFFECT:Init(data)
 	self.TargetEnt	= StarGate.FindEntInsideSphere(self.StartPos, 10, "event_horizon")[1];	-- Remote Gate
 	if (not IsValid(self.TargetEnt)) then return end
 	self.Parent		= data:GetEntity();
+	if (not IsValid(self.Parent)) then return end   -- (too far away: this game does not know it)
 	self.StartPos	= StarGate.GetEntityCentre(self.Parent);
 	self.Length		= 256;
 	self.AimVector	= self.TargetEnt:GetForward();
@@ -55,6 +56,7 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	if (self.Draw) then
 		local texcoor = CurTime()*-7;
 		render.SetMaterial(self.RefractBeam);

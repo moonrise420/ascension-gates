@@ -99,11 +99,6 @@ destroyed=false
 classname=dhd_city
 position=-10731.656250 -281.149963 6881.101074
 angles=0.000 59.376 0.000
-[dhd]
-classname=dhd_atlantis
-position=-10696.123047 -278.237549 6609.221680
-angles=8.957 50.099 0.894
-destroyed=false
 [ring_base]
 classname=ring_base_ancient
 position=-9326.892578 -11104.103516 9699.031250

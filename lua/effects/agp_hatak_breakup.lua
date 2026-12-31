@@ -19,6 +19,11 @@ local CHUNKS = { "models/gibs/metal_gib1.mdl", "models/gibs/metal_gib2.mdl", "mo
 local GLOW = Material("sprites/light_glow02_add")
 local RING = Material("refract_ring")
 
+-- how high the ground is under a spot (nil: none near), and a cloud that stays above it while it swells: a cloud reaching into the
+-- ground is cut off there in a straight line
+local function groundUnder(pos, reach) return AGP.GroundUnder(pos, reach) end
+local function staysAbove(p, gz, s0, s1, life) AGP.StaysAbove(p, gz, s0, s1, life) end
+
 local function flame() return "particles/flamelet" .. math.random(1, 5) end
 
 -- a piece of the hull flying off, burning (a client model moved by hand: no physics, gone after a few seconds)
@@ -101,6 +106,7 @@ function EFFECT:Init(data)
 	end
 
 	local em = ParticleEmitter(pos)
+	AGP.KeepOutOfSky(em)
 	self.Em = em
 	if (not em) then return end
 
@@ -112,6 +118,7 @@ function EFFECT:Init(data)
 		p:SetStartSize(r * 1.4); p:SetEndSize(r * 2.6)
 		p:SetColor(255, 220, 170)
 	end
+	local gz = groundUnder(pos, r * 6)
 	-- dark smoke first, behind the fire (additive fire straight over a blue sky turns pink)
 	for i = 1, 5 do
 		local d = (n * 1.2 + VectorRand() * 0.8):GetNormalized()
@@ -133,9 +140,11 @@ function EFFECT:Init(data)
 		if (p) then
 			p:SetVelocity(base + d * r * math.Rand(1.2, 2.8))
 			p:SetAirResistance(110)
-			p:SetDieTime(math.Rand(1.0, 1.9))
+			local life, s0, s1 = math.Rand(1.0, 1.9), r * math.Rand(0.4, 0.6), r * math.Rand(0.85, 1.2)
+			p:SetDieTime(life)
 			p:SetStartAlpha(255); p:SetEndAlpha(0)
-			p:SetStartSize(r * math.Rand(0.4, 0.6)); p:SetEndSize(r * math.Rand(0.85, 1.2))
+			p:SetStartSize(s0); p:SetEndSize(s1)
+			staysAbove(p, gz, s0, s1, life)
 			p:SetRoll(math.Rand(0, 360)); p:SetRollDelta(math.Rand(-1.2, 1.2))
 			p:SetColor(255, math.random(120, 190), math.random(50, 100))
 		end
@@ -225,8 +234,13 @@ function EFFECT:InitEnd(data)
 		return c + fwd * ext.x * math.Rand(-f, f) + right * ext.y * math.Rand(-f, f) + up * ext.z * math.Rand(-f, f)
 	end
 
+	-- the ground under a spot, looked for from the height of the ship's middle (a hill beside it: from its top)
+	local function floorAt(at) return groundUnder(Vector(at.x, at.y, c.z + R * 0.5), R * 4) or groundUnder(c, R * 3) end
+	self.FloorAt = floorAt
+
 	self.LightId = math.random(4096, 1048575)
 	local em = ParticleEmitter(c)
+	AGP.KeepOutOfSky(em)
 	self.Em = em
 	if (em) then
 		-- dark smoke first, behind the fire: the fireball stays orange over a bright sky and ends in smoke
@@ -235,11 +249,13 @@ function EFFECT:InitEnd(data)
 			local d = (sp - c):GetNormalized()
 			local p = em:Add(SMOKE[1], sp)
 			if (p) then
+				local life, s0, s1 = math.Rand(3.2, 4.2), R * math.Rand(0.35, 0.5), R * math.Rand(0.8, 1.0)
 				p:SetVelocity(d * R * math.Rand(0.2, 0.45))
 				p:SetAirResistance(20)
-				p:SetDieTime(math.Rand(3.2, 4.2))
+				p:SetDieTime(life)
 				p:SetStartAlpha(210); p:SetEndAlpha(0)
-				p:SetStartSize(R * math.Rand(0.35, 0.5)); p:SetEndSize(R * math.Rand(0.8, 1.0))
+				p:SetStartSize(s0); p:SetEndSize(s1)
+				staysAbove(p, floorAt(sp + d * R * 0.6), s0, s1, life)
 				p:SetRoll(math.Rand(0, 360)); p:SetRollDelta(math.Rand(-0.3, 0.3))
 				p:SetColor(30, 26, 24)
 			end
@@ -250,11 +266,13 @@ function EFFECT:InitEnd(data)
 			local d = (sp - c):GetNormalized()
 			local p = em:Add(FIRE[math.random(#FIRE)], sp)
 			if (p) then
+				local life, s0, s1 = math.Rand(2.4, 3.3), R * math.Rand(0.35, 0.5), R * math.Rand(0.8, 1.05)
 				p:SetVelocity(d * R * math.Rand(0.2, 0.5) + VectorRand() * R * 0.08)
 				p:SetAirResistance(20)
-				p:SetDieTime(math.Rand(2.4, 3.3))
+				p:SetDieTime(life)
 				p:SetStartAlpha(math.random(200, 240)); p:SetEndAlpha(0)
-				p:SetStartSize(R * math.Rand(0.35, 0.5)); p:SetEndSize(R * math.Rand(0.8, 1.05))
+				p:SetStartSize(s0); p:SetEndSize(s1)
+				staysAbove(p, floorAt(sp + d * R * 0.6), s0, s1, life)
 				p:SetRoll(math.Rand(0, 360)); p:SetRollDelta(math.Rand(-0.5, 0.5))
 				p:SetColor(255, math.random(105, 160), math.random(30, 70))
 			end
@@ -263,8 +281,10 @@ function EFFECT:InitEnd(data)
 		for i = 1, 10 do
 			local p = em:Add(FIRE[math.random(#FIRE)], c + VectorRand() * R * 0.2)
 			if (p) then
+				local life = math.Rand(1.2, 1.8)
+				staysAbove(p, floorAt(c), R * 0.45, R * 0.7, life)
 				p:SetVelocity(VectorRand() * R * 0.15)
-				p:SetDieTime(math.Rand(1.2, 1.8))
+				p:SetDieTime(life)
 				p:SetStartAlpha(255); p:SetEndAlpha(0)
 				p:SetStartSize(R * 0.45); p:SetEndSize(R * 0.7)
 				p:SetRoll(math.Rand(0, 360)); p:SetRollDelta(math.Rand(-1, 1))
@@ -279,6 +299,7 @@ function EFFECT:InitEnd(data)
 			if (p) then
 				p:SetVelocity(d * ringMax / 2)
 				p:SetDieTime(2)
+				staysAbove(p, floorAt(c + d * ringMax * 0.5), R * 0.12, R * 0.35, 2)
 				p:SetStartAlpha(210); p:SetEndAlpha(0)
 				p:SetStartSize(R * 0.12); p:SetEndSize(R * 0.35)
 				p:SetRoll(math.Rand(0, 360))
@@ -374,11 +395,13 @@ function EFFECT:Think()
 				local d = VectorRand():GetNormalized()
 				local p = em:Add(SMOKE[math.random(#SMOKE)], self.C + d * self.R * math.Rand(0.3, 0.8))
 				if (p) then
+					local life, s0, s1 = math.Rand(4, 6.5), self.R * math.Rand(0.5, 0.7), self.R * math.Rand(1.0, 1.4)
 					p:SetVelocity(d * self.R * math.Rand(0.1, 0.3))
 					p:SetAirResistance(10)
-					p:SetDieTime(math.Rand(4, 6.5))
+					p:SetDieTime(life)
 					p:SetStartAlpha(math.random(70, 110)); p:SetEndAlpha(0)
-					p:SetStartSize(self.R * math.Rand(0.5, 0.7)); p:SetEndSize(self.R * math.Rand(1.0, 1.4))
+					p:SetStartSize(s0); p:SetEndSize(s1)
+					staysAbove(p, self.FloorAt(self.C + d * self.R * 0.6), s0, s1, life)
 					p:SetRoll(math.Rand(0, 360)); p:SetRollDelta(math.Rand(-0.2, 0.2))
 					local c = math.random(35, 55)
 					p:SetColor(c, c * 0.95, c * 0.9)
@@ -411,25 +434,32 @@ function EFFECT:Think()
 		end
 	end
 	if (now < self.DieAt or alive) then return true end
-	if (em) then em:Finish(); self.Em = nil end
+	if (em) then AGP.FinishEmitter(em); self.Em = nil end
 	for _, c in ipairs(self.Chunks) do if (IsValid(c.m)) then c.m:Remove() end end
 	return false
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
+	AGP.DrawBigSmoke(self.Em)
 	local now = CurTime()
 	if (self.End) then
 		local t = now - self.T0
 		-- the flash at the heart (0.3 s), then the orange glow of the fireball fading with it
 		render.SetMaterial(GLOW)
-		if (t < 0.3) then
-			local s = self.R * (3 + t * 6)
-			render.DrawSprite(self.C, s, s, Color(255, 250, 235, 255 * (1 - t / 0.3)))
-		end
-		if (t < 1.5) then
+		-- (drawn over the ground as far as the ship's middle can be seen: the ground cut them off in a straight line)
+		self.Vis = self.Vis or util.GetPixelVisibleHandle()
+		local seen = util.PixelVisible(self.C, self.R * 0.4, self.Vis)
+		if (t < 1.5 and seen > 0) then
+			cam.IgnoreZ(true)
+			if (t < 0.3) then
+				local s = self.R * (3 + t * 6)
+				render.DrawSprite(self.C, s, s, Color(255, 250, 235, 255 * (1 - t / 0.3) * seen))
+			end
 			local f = t / 1.5
 			local s = self.R * (2.2 + f * 1.2)
-			render.DrawSprite(self.C, s, s, Color(255, 140, 50, 170 * (1 - f) ^ 2))
+			render.DrawSprite(self.C, s, s, Color(255, 140, 50, 170 * (1 - f) ^ 2 * seen))
+			cam.IgnoreZ(false)
 		end
 		-- the shock wave bending the light as it passes (the pack's refract ring)
 		if (t < 2 and RING) then
@@ -437,8 +467,10 @@ function EFFECT:Render()
 			render.UpdateRefractTexture()
 			RING:SetFloat("$refractamount", 0.08 * (1 - t / 2))
 			render.SetMaterial(RING)
-			render.DrawQuadEasy(self.C, self.Ang:Up(), rr, rr, Color(255, 255, 255, 255), 0)
-			render.DrawQuadEasy(self.C, -self.Ang:Up(), rr, rr, Color(255, 255, 255, 255), 0)
+			AGP.NoFog(function()
+				render.DrawQuadEasy(self.C, self.Ang:Up(), rr, rr, Color(255, 255, 255, 255), 0)
+				render.DrawQuadEasy(self.C, -self.Ang:Up(), rr, rr, Color(255, 255, 255, 255), 0)
+			end)
 		end
 		return
 	end

@@ -1,6 +1,7 @@
 ring_ancient = Ringen (Ancient)
 ring_goauld = Ringen (Goa'uld)
 ring_ori = Ringen (Ori)
+ring_film = Ringen (Film)
 ring_panel_ancient = Ringpaneel (Ancient)
 ring_panel_goauld = Ringpaneel (Goa'uld)
 ring_panel_ori = Ringpaneel (Ori)

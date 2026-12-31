@@ -27,6 +27,39 @@ hook.Add("ShouldCollide", "AGPRingsPassCargo", function(a, b)
     local pa, pb = a.AGPRingPass, b.AGPRingPass
     if ((pa and pa[b]) or (pb and pb[a])) then return false end
 end)
+-- how many rings come out (nine in the film: ring_base_film), and what a trace from here never hits: platform, rings, the traveller.
+-- The other platform's rings too: people arrive while those stand round them, and the black rings are solid across the middle for a
+-- trace. One traveller was set on top of a ring, the next was given no floor and fell through the sand
+ENT.RingCount = 5
+local function RingFilter(self, ent)
+    local t = {self.Entity}
+    for _, r in pairs(self.Rings) do t[#t + 1] = r end
+    if (IsValid(self.Other) and self.Other ~= self.Entity) then
+        for _, r in pairs(self.Other.Rings or {}) do t[#t + 1] = r end
+    end
+    t[#t + 1] = ent
+    return t
+end
+
+-- the floor under a place where someone arrives. Who stands there (or is just leaving) is no floor; under a low ceiling it looks from further down
+local function ArrivalFloor(self, ent, at)
+    local filter = RingFilter(self, ent)
+    for _, e in ipairs(ents.FindInSphere(at, 120)) do
+        if (e:IsPlayer() or e:IsNPC() or e:IsNextBot() or e:IsWeapon()) then filter[#filter + 1] = e end
+    end
+    for _, up in ipairs({ 60, 30, 12 }) do
+        local tr = util.TraceLine({ start = at + Vector(0, 0, up), endpos = at - Vector(0, 0, 60), filter = filter, mask = MASK_SOLID })
+        if (not tr.StartSolid) then return tr.Hit and tr.HitPos.z or nil end
+    end
+end
+
+-- would the rings take it along? (a frozen or fixed prop, or one wider than the rings, is a floor)
+local function Cargo(e)
+    if (e:IsNPC() or e:IsNextBot() or e:IsWeapon() or e:IsRagdoll()) then return true end
+    local phys = e:GetPhysicsObject()
+    return IsValid(phys) and phys:IsMotionEnabled() and e:BoundingRadius() < 80 and not IsValid(e:GetParent()) and not constraint.HasConstraints(e)
+end
+
 local function RingsPass(rings, e)
     for _, r in pairs(rings or {}) do
         if (IsValid(r) and r ~= e) then
@@ -205,6 +238,7 @@ end
 function ENT:ReturnRings()
     self.Entity:EmitSound("tech/ring_transporter3.wav", 100, 100)
     local times = {0.2, 0.7, 1.0, 1.2, 1.4}
+    if (self.RingCount ~= 5) then for k = 1, self.RingCount do times[k] = 0.2 + (k - 1) * 1.2 / (self.RingCount - 1) end end
 
     for k, v in pairs(self.Rings) do
         timer.Simple(times[k], function()
@@ -291,7 +325,7 @@ function ENT:DoTeleport()
                     local trace = {}
                     trace.start = destination
                     trace.endpos = destination + Vector(0, 0, -5)
-                    trace.filter = {self.Entity, self.Rings[1], self.Rings[2], self.Rings[3], self.Rings[4], self.Rings[5], ent}
+                    trace.filter = RingFilter(self, ent)
                     table.Add(trace.filter, player.GetAll())
                     local traceRes = util.TraceLine(trace)
 
@@ -307,10 +341,9 @@ function ENT:DoTeleport()
                     elseif (not ent:IsPlayer()) then
                         -- AGP: the same for NPCs, props and everything else: its lowest part on top of the floor (set down a
                         -- few units into it, an NPC stood stuck and a prop was shot out of it)
-                        local fl = util.TraceLine({ start = destination + Vector(0, 0, 60), endpos = destination - Vector(0, 0, 60),
-                            filter = { self.Entity, self.Rings[1], self.Rings[2], self.Rings[3], self.Rings[4], self.Rings[5], ent }, mask = MASK_SOLID })
+                        local floor = ArrivalFloor(self, ent, destination)
                         local low = destination.z + ent:OBBMins().z
-                        if (fl.Hit and not fl.StartSolid and low < fl.HitPos.z) then destination = destination + Vector(0, 0, fl.HitPos.z - low + 2) end
+                        if (floor and low < floor) then destination = destination + Vector(0, 0, floor - low + 2) end
                     end
 
                     -- ragdoll fix by AlexALX
@@ -323,7 +356,7 @@ function ENT:DoTeleport()
                             local trace = {}
                             trace.start = bone_destination
                             trace.endpos = bone_destination + Vector(0, 0, -5)
-                            trace.filter = {self.Entity, self.Rings[1], self.Rings[2], self.Rings[3], self.Rings[4], self.Rings[5], ent}
+                            trace.filter = RingFilter(self, ent)
                             table.Add(trace.filter, player.GetAll())
                             local traceRes = util.TraceLine(trace)
 
@@ -349,6 +382,7 @@ function ENT:DoTeleport()
                     end
 
                     ent:SetPos(destination)
+                    StarGate.AGPJumped(ent)
                     ent.AGPRingArrive = CurTime() -- AGP: a ship shield lets ring arrivals in (ship_shield/init.lua)
                     hook.Run("StarGate.Arrived", ent, self.Other)   -- (a flying ship takes who arrives along at once)
                     -- AGP: what arrives passes through the rings standing round it (arriving props and Replicators shoved
@@ -382,7 +416,7 @@ function ENT:ReadyChecks()
     if self and IsValid(self.Entity) then
         -- Receiving end is not valid anymore - Retreive the rings!
         if (not IsValid(self.Other)) then
-            if (self.Ready == 5) then
+            if (self.Ready == self.RingCount) then
                 timer.Simple(0.3, function()
                     if IsValid(self.Entity) then
                         self:ReturnRings()
@@ -401,7 +435,7 @@ function ENT:ReadyChecks()
             return
         end
 
-        if self.Other.Ready == 5 and self.Ready == 5 then
+        if self.Other.Ready == self.Other.RingCount and self.Ready == self.RingCount then
             timer.Simple(0.3, function()
                 if IsValid(self.Entity) then
                     self.Entity:DoTeleport()
@@ -488,7 +522,7 @@ function ENT:DoRings()
         dir = -1
     end
 
-    for i = 1, 5 do
+    for i = 1, self.RingCount do
         self.Rings[i] = ents.Create("ring_ring")
         self.Rings[i].GateSpawnerSpawned = self.GateSpawnerSpawned
         self.Rings[i]:SetModel(self.RingModel or "models/Madman07/ancient_rings/ring.mdl") -- fix: the bare base has no RingModel
@@ -542,22 +576,35 @@ function ENT:DoRings()
     end
 
     local num = 20
+    local count = self.RingCount
+    local more = {} -- when ring k starts, if there are not five: the furthest one first, all of them in the same time as five
+    for k = 1, count do more[k] = 2 + (count - k) * 1.7 / (count - 1) end
+    if (count == 5) then more = nil end
     self.Ready = 0
     -- find the end position
     local trace = {}
     -- Instead of using a mask to avoid "stuff in the ring's way", Catdaemon, I start the traceline a bit later
     trace.start = self.Entity:GetPos() + self.Entity:GetUp() * 110
     trace.endpos = self.Entity:GetPos() + self.Entity:GetUp() * self.WireRange
-    trace.filter = {self.Entity, self.Rings[1], self.Rings[2], self.Rings[3], self.Rings[4], self.Rings[5]}
+    trace.filter = RingFilter(self)
     table.Add(trace.filter, player.GetAll())
     local traceRes = util.TraceLine(trace)
 
+    -- AGP: hanging rings look for the floor below, not for the head of whoever stands there or the top of a crate: measured from
+    -- there, the cargo arrived as deep in the ground as it is high (players were left out already)
+    for _ = 1, 8 do
+        local e = traceRes.Entity
+        if (dir ~= -1 or not IsValid(e) or not Cargo(e)) then break end
+        trace.filter[#trace.filter + 1] = e
+        traceRes = util.TraceLine(trace)
+    end
+
     -- move the rings and set the teleport position
-    if (traceRes.HitWorld or traceRes.HitPos:Distance(self.Entity:GetPos()) < 999 and traceRes.HitPos:Distance(self.Entity:GetPos()) > 100) and dir == -1 then
-        local times = {3.6, 3.5, 3.0, 2.5, 2.0}
+    if (traceRes.HitWorld or traceRes.HitPos:Distance(self.Entity:GetPos()) < 999 and traceRes.HitPos:Distance(self.Entity:GetPos()) > num * count) and dir == -1 then
+        local times = more or {3.6, 3.5, 3.0, 2.5, 2.0}
 
         for k, v in pairs(self.Rings) do
-            local pos = traceRes.HitPos - (self.Entity:GetUp() * 110) + (self.Entity:GetUp() * num) * (k - self.OriFix)
+            local pos = traceRes.HitPos - (self.Entity:GetUp() * (num * count + 10)) + (self.Entity:GetUp() * num) * (k - self.OriFix)
             -- (in the platform's space right away: a ship in flight is far off when the ring starts - rcrings)
             local lpos = self.Entity:WorldToLocal(pos)
 
@@ -571,7 +618,7 @@ function ENT:DoRings()
         local pos = traceRes.HitPos - (self.Entity:GetUp() * 50)
         self.EndPos = self.Entity:WorldToLocal(pos)
     else
-        local times = {3.7, 3.5, 3.0, 2.5, 2.0}
+        local times = more or {3.7, 3.5, 3.0, 2.5, 2.0}
 
         for k, v in pairs(self.Rings) do
             local pos = self.Entity:GetPos() + (self.Entity:GetUp() * num) * (k + self.OriFix)
@@ -612,8 +659,8 @@ function ENT:StartSequence(address, forced)
 
     if (StarGate.CFG:Get("cap_misc", "disable_rings", false)) then
         timer.Simple(6, function() 
-        self:ReturnRings()
-        self.Other:ReturnRings()
+        if (IsValid(self)) then self:ReturnRings() end
+        if (IsValid(nearest)) then nearest:ReturnRings() end
         end)
     else
 

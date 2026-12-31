@@ -140,6 +140,7 @@ end
 -- ############### Spawning function @aVoN
 function StarGate.GateSpawner.Spawn(v, protect, k, k2)
     if (StarGate.GateSpawner.Block) then return nil end
+    if (v.agp_name) then v.name = v.agp_name:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end) end -- (see NameLine)
 
     if (v.position and v.classname) then
 
@@ -164,6 +165,7 @@ function StarGate.GateSpawner.Spawn(v, protect, k, k2)
         local IsRingAncient = v.classname:find("ring_base_ancient")
         local IsRingOri = v.classname:find("ring_base_ori")
         local IsRingGoauld = v.classname:find("ring_base_goauld")
+        local IsRingFilm = v.classname:find("ring_base_film")
         local IsGravityController = string.lower(v.classname):find("gravitycontroller")
         local IsAtlantisLight = string.lower(v.classname):find("atlantis_light")
         local IsAtlantisTransporter = string.lower(v.classname):find("atlantis_transporter")
@@ -233,9 +235,7 @@ function StarGate.GateSpawner.Spawn(v, protect, k, k2)
             e.OriFix = 0
         end
 
-        if (IsGateBearing) then
-            e:SetModel("models/Iziraider/gatebearing/bearing.mdl")
-        end
+        if (IsRingFilm) then e:SetModel(e.BaseModel) end
 
         if (IsDoors) then
             if (v.doormodel) then
@@ -290,6 +290,10 @@ function StarGate.GateSpawner.Spawn(v, protect, k, k2)
 
             -- Set the address of a gate
             if (IsGate) then
+                if (v.agp_orlin == "earth" and e.AGPSetEarth) then
+                    e:AGPSetEarth() -- (first: the Orlin gate takes no address)
+                end
+
                 if (v.address and v.address ~= "") then
                     e:SetGateAddress(v.address:upper())
                 end
@@ -354,6 +358,41 @@ function StarGate.GateSpawner.Spawn(v, protect, k, k2)
                     e:SetNWBool("AtlType", true)
                 end
 
+                -- AGP (a player's report): these three came back on their defaults
+                if (util.tobool(v.agp_slowdial)) then
+                    e.FasterDial = true
+                    e:TriggerInput("Alternative Slow Dial", 1)
+                end
+
+                if (util.tobool(v.agp_filmglyphs)) then
+                    e.FilmGlyphs = true
+                    e:TriggerInput("Film Symbols", 1)
+                end
+
+                if (tonumber(v.agp_poo)) then -- (after the film symbols: the film ring has only Earth and Abydos)
+                    e:TriggerInput("Set Point of Origin", tonumber(v.agp_poo))
+                end
+
+                if (tonumber(v.agp_ringsym) and e.AGPSetRingSymbols) then
+                    e:AGPSetRingSymbols(tonumber(v.agp_ringsym))
+                end
+
+                if (tonumber(v.agp_vortex) and e.AGPSetRearVortex) then
+                    e:AGPSetRearVortex(tonumber(v.agp_vortex))
+                end
+
+                if (util.tobool(v.agp_drawn) and e.AGPSetConcept) then -- the Universe, Movie or Tollan gate as first drawn
+                    e:AGPSetConcept()
+                    if (util.tobool(v.agp_noface) and e.AGPSetFace) then e:AGPSetFace(false) end
+                    if (util.tobool(v.agp_dark)) then e:TriggerInput("Chevron Light", 0) end -- (the Movie one lights up from the start)
+                end
+
+                if (v.agp_orlin == "full" and e.AGPSetFull) then
+                    e:AGPSetFull()
+                elseif (v.agp_orlin == "concept" and e.AGPSetConcept) then
+                    e:AGPSetConcept()
+                end
+
                 if (v.chev9spec ~= nil and v.chev9spec ~= "" and util.tobool(v.chev9spec) == true) then
                     e.Chev9Special = true
                     e:SetNWBool("Chev9Special", true)
@@ -406,7 +445,7 @@ function StarGate.GateSpawner.Spawn(v, protect, k, k2)
                     e.DisRingRotate = true
                     e:SetNWBool("DisRingRotate", true)
                 end
-            elseif (IsRingAncient or IsRingOri or IsRingGoauld) then
+            elseif (IsRingAncient or IsRingOri or IsRingGoauld or IsRingFilm) then
                 e:CheckRamp()
 
                 -- And rings Rings
@@ -506,11 +545,7 @@ function StarGate.GateSpawner.Spawn(v, protect, k, k2)
             end
 
             if (IsDoors and IsValid(e.Door)) then
-                if (v.model and v.model == "models/madman07/doors/dest_frame.mdl") then
-                    e:SoundType(1)
-                else
-                    e:SoundType(2)
-                end
+                e:SoundType(e:SoundTypeOf(v.doormodel or v.model))
 
                 if (v.angles) then
                     local p, y, r = unpack(v.angles:TrimExplode(" "))
@@ -593,7 +628,7 @@ end
 function StarGate.GateSpawner.InitialSpawn(reload)
     if (not StarGate.GateSpawner.Block) then
         -- First, remove all previous gate_spawner gates.
-        local remove = {ents.FindByClass("stargate_*"), ents.FindByClass("goauld_iris"), ents.FindByClass("dhd_*"), ents.FindByClass("mobile_dhd"), ents.FindByClass("ring_*"), ents.FindByClass("bearing"), ents.FindByClass("brazier"), ents.FindByClass("floorchevron"), ents.FindByClass("destiny_timer"), ents.FindByClass("destiny_console"), ents.FindByClass("kino_dispenser"), ents.FindByClass("ramp"), ents.FindByClass("ramp_2"), ents.FindByClass("future_ramp"), ents.FindByClass("sgc_ramp"), ents.FindByClass("icarus_ramp"), ents.FindByClass("sgu_ramp"), ents.FindByClass("goauld_ramp"), ents.FindByClass("gravitycontroller"), ents.FindByClass("atlantis_light"), ents.FindByClass("atlantis_transporter"), ents.FindByClass("prop_physics"), ents.FindByClass("cap_doors*"), ents.FindByClass("cap_console")}
+        local remove = {ents.FindByClass("stargate_*"), ents.FindByClass("goauld_iris"), ents.FindByClass("dhd_*"), ents.FindByClass("mobile_dhd"), ents.FindByClass("ring_*"), ents.FindByClass("bearing"), ents.FindByClass("brazier"), ents.FindByClass("floorchevron"), ents.FindByClass("destiny_timer"), ents.FindByClass("destiny_console"), ents.FindByClass("kino_dispenser"), ents.FindByClass("ramp"), ents.FindByClass("ramp_2"), ents.FindByClass("future_ramp"), ents.FindByClass("sgc_ramp"), ents.FindByClass("icarus_ramp"), ents.FindByClass("sgu_ramp"), ents.FindByClass("goauld_ramp"), ents.FindByClass("agp_lit_ramp"), ents.FindByClass("gravitycontroller"), ents.FindByClass("atlantis_light"), ents.FindByClass("atlantis_transporter"), ents.FindByClass("prop_physics"), ents.FindByClass("cap_doors*"), ents.FindByClass("cap_console")}
 
         for _, v in pairs(remove) do
             for _, e in pairs(v) do
@@ -697,6 +732,33 @@ end)
 -- AGP: admin setting gatespawner "sv_save_props" (config): save props welded to gates and rings, or not (it was read by no code)
 local function SaveProps() return not (StarGate.CFG and StarGate.CFG.Get) or StarGate.CFG:Get("gatespawner", "sv_save_props", true) end
 
+-- AGP: the file's reader takes # and ; for the start of a comment and strips quotes and spaces at the ends, so "Base #2" came back as
+-- "Base". Such a name is also written in a form it cannot misread; every other name looks as before.
+local function NameLine(name)
+    name = tostring(name or "")
+    local line = "name=" .. name:gsub("[\r\n]", " ")
+    if (name:find("[;#\"'%%]") or name ~= name:Trim()) then line = line .. "\nagp_name=" .. name:gsub("[^%w_%-%.]", function(c) return string.format("%%%02X", c:byte()) end) end
+    return line
+end
+
+--
+--
+local function Carried(e)
+    if (IsValid(e.AGPShip)) then return true end
+    local p, n = e:GetParent(), 0
+    while (IsValid(p) and n < 8) do
+        if (p.IsSGVehicle or IsValid(p.AGPShip) or p:GetClass() == "stargate_asuran") then return true end
+        p, n = p:GetParent(), n + 1
+    end
+    return false
+end
+
+local function OnMap(class)
+    local l = {}
+    for _, e in ipairs(ents.FindByClass(class)) do if (not Carried(e)) then l[#l + 1] = e end end
+    return l
+end
+
 function StarGate.GateSpawner.CreateFile(p)
     if (not IsValid(p) or p:IsAdmin()) then
         local f = "[gatespawner]\nversion = 3\n\n\n"
@@ -732,7 +794,7 @@ function StarGate.GateSpawner.CreateFile(p)
         end
 
         -- Gates
-        for _, v in pairs(ents.FindByClass("stargate_*")) do
+        for _, v in pairs(OnMap("stargate_*")) do
             if (v.IsStargate) then
                 local blocked = ""
 
@@ -741,7 +803,7 @@ function StarGate.GateSpawner.CreateFile(p)
                 end
 
                 if (v.IsGroupStargate and groupsystem) then
-                    f = f .. "[stargate]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\naddress=" .. v:GetGateAddress() .. "\ngroup=" .. string.Replace(v:GetGateGroup(), "#", "!") .. "\nname=" .. v:GetGateName() .. "\nprivate=" .. tostring(v:GetPrivate()) .. "\nlocale=" .. tostring(v:GetLocale()) .. "\n" .. blocked
+                    f = f .. "[stargate]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\naddress=" .. v:GetGateAddress() .. "\ngroup=" .. string.Replace(v:GetGateGroup(), "#", "!") .. "\n" .. NameLine(v:GetGateName()) .. "\nprivate=" .. tostring(v:GetPrivate()) .. "\nlocale=" .. tostring(v:GetLocale()) .. "\n" .. blocked
 
                     if (v.ChevDestroyed) then
                         f = f .. "chevdestroyed=" .. tostring(v.ChevDestroyed) .. "\n"
@@ -753,7 +815,7 @@ function StarGate.GateSpawner.CreateFile(p)
                         end
                     end
                 elseif (v.IsGroupStargate) then
-                    f = f .. "[stargate]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\naddress=" .. v:GetGateAddress() .. "\nname=" .. v:GetGateName() .. "\nprivate=" .. tostring(v:GetPrivate()) .. "\ngalaxy=" .. tostring(v:GetGalaxy()) .. "\n" .. blocked
+                    f = f .. "[stargate]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\naddress=" .. v:GetGateAddress() .. "\n" .. NameLine(v:GetGateName()) .. "\nprivate=" .. tostring(v:GetPrivate()) .. "\ngalaxy=" .. tostring(v:GetGalaxy()) .. "\n" .. blocked
 
                     if (v.ChevDestroyed) then
                         f = f .. "chevdestroyed=" .. tostring(v.ChevDestroyed) .. "\n"
@@ -765,7 +827,7 @@ function StarGate.GateSpawner.CreateFile(p)
                         end
                     end
                 else
-                    f = f .. "[stargate]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\naddress=" .. v:GetGateAddress() .. "\nname=" .. v:GetGateName() .. "\nprivate=" .. tostring(v:GetPrivate()) .. "\n"
+                    f = f .. "[stargate]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\naddress=" .. v:GetGateAddress() .. "\n" .. NameLine(v:GetGateName()) .. "\nprivate=" .. tostring(v:GetPrivate()) .. "\n"
                 end
 
                 if (v.IsStargate) then
@@ -802,6 +864,34 @@ function StarGate.GateSpawner.CreateFile(p)
                     f = f .. "atltype=true\n"
                 end
 
+                if (v.FasterDial) then
+                    f = f .. "agp_slowdial=true\n"
+                end
+
+                if (v.FilmGlyphs) then
+                    f = f .. "agp_filmglyphs=true\n"
+                end
+
+                local poo = v:GetNWInt("AGP_PoO", v:GetNWInt("Point_of_Origin", 0)) -- AGP: the point of origin chosen for this gate
+
+                if (poo > 0) then
+                    f = f .. "agp_poo=" .. poo .. "\n"
+                end
+
+                if (v.AGPRingSymbols) then -- AGP: the Pegasus gate's ring symbols
+                    f = f .. "agp_ringsym=" .. v.AGPRingSymbols .. "\n"
+                end
+
+                if (v.AGPRearVortex) then -- AGP: the funnel behind the gate: always or never
+                    f = f .. "agp_vortex=" .. v.AGPRearVortex .. "\n"
+                end
+
+                if (v.AGPConcept and (v:GetClass() == "stargate_universe" or v:GetClass() == "stargate_movie" or v:GetClass() == "stargate_tollan")) then
+                    f = f .. "agp_drawn=true\n" .. (v.AGPNoFace and "agp_noface=true\n" or "") .. (v.AGPRim and not v.ChevLight and "agp_dark=true\n" or "")
+                elseif (v.AGPFull or v.AGPEarth or v.AGPConcept) then -- AGP: the full size Orlin gate, the one built on Earth, the drawn one
+                    f = f .. "agp_orlin=" .. (v.AGPFull and "full" or v.AGPConcept and "concept" or "earth") .. "\n"
+                end
+
                 if (v.Chev9Special) then
                     f = f .. "chev9spec=true\n"
                 end
@@ -822,14 +912,14 @@ function StarGate.GateSpawner.CreateFile(p)
             end
         end
 
-        for _, v in pairs(ents.FindByClass("*_iris")) do
+        for _, v in pairs(OnMap("*_iris")) do
             if (v.IsIris) then
                 f = f .. "[iris]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
                 f = GlobalProps(v, f)
             end
         end
 
-        for _, v in pairs(ents.FindByClass("dhd_*")) do
+        for _, v in pairs(OnMap("dhd_*")) do
             if (v:GetClass() ~= "dhd_city" and v:GetClass() ~= "dhd_concept") then
                 f = f .. "[dhd]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\ndestroyed=" .. tostring(v.Destroyed) .. "\n"
             else
@@ -856,39 +946,39 @@ function StarGate.GateSpawner.CreateFile(p)
         end
 
         -- Mobile DHDs
-        for _, v in pairs(ents.FindByClass("mobile_dhd")) do
+        for _, v in pairs(OnMap("mobile_dhd")) do
             f = f .. "[mobile_dhd]\nclassname=mobile_dhd\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
             f = GlobalProps(v, f)
         end
 
         -- Carter Stuff
-        for _, v in pairs(ents.FindByClass("bearing")) do
+        for _, v in pairs(OnMap("bearing")) do
             f = f .. "[sgu_stuff]\nclassname=bearing\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("floorchevron")) do
+        for _, v in pairs(OnMap("floorchevron")) do
             f = f .. "[sgu_stuff]\nclassname=floorchevron\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("destiny_timer")) do
+        for _, v in pairs(OnMap("destiny_timer")) do
             f = f .. "[destiny_timer]\nclassname=destiny_timer\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("destiny_console")) do
+        for _, v in pairs(OnMap("destiny_console")) do
             f = f .. "[destiny_console]\nclassname=destiny_console\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("kino_dispenser")) do
+        for _, v in pairs(OnMap("kino_dispenser")) do
             f = f .. "[kino_dispenser]\nclassname=kino_dispenser\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n"
             f = GlobalProps(v, f)
         end
 
         -- Rings
-        for _, v in pairs(ents.FindByClass("ring_panel_*")) do
+        for _, v in pairs(OnMap("ring_panel_*")) do
             f = f .. "[ring_panel]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n"
             f = GlobalProps(v, f)
             local ringp = v
@@ -908,7 +998,7 @@ function StarGate.GateSpawner.CreateFile(p)
             end
         end
 
-        for _, v in pairs(ents.FindByClass("ring_base_*")) do
+        for _, v in pairs(OnMap("ring_base_*")) do
             f = f .. "[ring_base]\nclassname=" .. v:GetClass() .. "\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\naddress=" .. (v.Address or "") .. "\n"
             local ring = v
             local first = true
@@ -927,48 +1017,54 @@ function StarGate.GateSpawner.CreateFile(p)
             end
         end
 
-        for _, v in pairs(ents.FindByClass("brazier")) do
+        for _, v in pairs(OnMap("brazier")) do
             f = f .. "[brazier]\nclassname=brazier\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
             f = GlobalProps(v, f)
         end
 
         -- Ramps
-        for _, v in pairs(ents.FindByClass("ramp")) do
+        for _, v in pairs(OnMap("ramp")) do
             f = f .. "[ramp]\nclassname=ramp\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("ramp_2")) do
+        for _, v in pairs(OnMap("ramp_2")) do
             f = f .. "[ramp]\nclassname=ramp_2\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("sgu_ramp")) do
+        for _, v in pairs(OnMap("sgu_ramp")) do
             f = f .. "[ramp]\nclassname=sgu_ramp\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("sgc_ramp")) do
-            f = f .. "[ramp]\nclassname=sgc_ramp\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n"
+        for _, v in pairs(OnMap("sgc_ramp")) do
+            f = f .. "[ramp]\nclassname=sgc_ramp\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("icarus_ramp")) do
+        for _, v in pairs(OnMap("icarus_ramp")) do
             f = f .. "[ramp]\nclassname=icarus_ramp\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("future_ramp")) do
+        for _, v in pairs(OnMap("future_ramp")) do
             f = f .. "[ramp]\nclassname=future_ramp\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("goauld_ramp")) do
+        -- AGP: the ramps with lights or arms (Alpha Site, gate cradle, future SGC ramp, Goa'uld clamps) were not saved
+        for _, v in pairs(OnMap("agp_lit_ramp")) do
+            f = f .. "[ramp]\nclassname=agp_lit_ramp\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
+            f = GlobalProps(v, f)
+        end
+
+        for _, v in pairs(OnMap("goauld_ramp")) do
             f = f .. "[ramp]\nclassname=goauld_ramp\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("gravitycontroller")) do
+        for _, v in pairs(OnMap("gravitycontroller")) do
             --only nodes with SGAPowerNode Type
             if v.ConTable["bSGAPowerNode"][2] == 1 then
                 f = f .. "[gravitycontroller]\nclassname=gravitycontroller\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\nsound=" .. tostring(v.ConTable["sSound"][2]) .. "\n"
@@ -976,13 +1072,13 @@ function StarGate.GateSpawner.CreateFile(p)
             end
         end
 
-        for _, v in pairs(ents.FindByClass("atlantis_light")) do
+        for _, v in pairs(OnMap("atlantis_light")) do
             f = f .. "[atlantis_light]\nclassname=atlantis_light\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\nbrightness=" .. v.Brightness .. "\n" .. "size=" .. v.LightSize .. "\n" .. "color=" .. v.LightColour.r .. " " .. v.LightColour.g .. " " .. v.LightColour.b .. "\n"
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("atlantis_transporter")) do
-            f = f .. "[atlantis_transporter]\nclassname=atlantis_transporter\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nname=" .. v.TName .. "\n" .. "group=" .. v.TGroup .. "\n" .. "private=" .. tostring(v.TPrivate) .. "\n" .. "locale=" .. tostring(v.TLocal) .. "\n"
+        for _, v in pairs(OnMap("atlantis_transporter")) do
+            f = f .. "[atlantis_transporter]\nclassname=atlantis_transporter\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\n" .. NameLine(v.TName) .. "\n" .. "group=" .. v.TGroup .. "\n" .. "private=" .. tostring(v.TPrivate) .. "\n" .. "locale=" .. tostring(v.TLocal) .. "\n"
 
             if (v.OnlyClosed) then
                 f = f .. "onlyclosed=true\n"
@@ -999,7 +1095,7 @@ function StarGate.GateSpawner.CreateFile(p)
             f = GlobalProps(v, f)
         end
 
-        for _, v in pairs(ents.FindByClass("cap_doors_*")) do
+        for _, v in pairs(OnMap("cap_doors_*")) do
             local class = v:GetClass()
 
             if (class == "cap_doors_frame") then
@@ -1017,7 +1113,7 @@ function StarGate.GateSpawner.CreateFile(p)
             end
         end
 
-        for _, v in pairs(ents.FindByClass("cap_console")) do
+        for _, v in pairs(OnMap("cap_console")) do
             f = f .. "[cap_console]\nclassname=cap_console\nposition=" .. tostring(v:GetPos()) .. "\nangles=" .. tostring(v:GetAngles()) .. "\nmodel=" .. tostring(v:GetModel()) .. "\n"
             f = GlobalProps(v, f)
         end
@@ -1078,7 +1174,7 @@ function StarGate.GateSpawner.Restored()
     StarGate.GateSpawner.Spawned = false
 
     timer.Simple(dly, function()
-        local check = {ents.FindByClass("stargate_*"), ents.FindByClass("goauld_iris"), ents.FindByClass("dhd_*"), ents.FindByClass("mobile_dhd"), ents.FindByClass("ring_*"), ents.FindByClass("bearing"), ents.FindByClass("brazier"), ents.FindByClass("floorchevron"), ents.FindByClass("destiny_timer"), ents.FindByClass("destiny_console"), ents.FindByClass("kino_dispenser"), ents.FindByClass("ramp"), ents.FindByClass("ramp_2"), ents.FindByClass("future_ramp"), ents.FindByClass("sgc_ramp"), ents.FindByClass("icarus_ramp"), ents.FindByClass("sgu_ramp"), ents.FindByClass("goauld_ramp"), ents.FindByClass("gravitycontroller"), ents.FindByClass("atlantis_light"), ents.FindByClass("atlantis_transporter"), ents.FindByClass("prop_physics"), ents.FindByClass("cap_doors*"), ents.FindByClass("cap_console")}
+        local check = {ents.FindByClass("stargate_*"), ents.FindByClass("goauld_iris"), ents.FindByClass("dhd_*"), ents.FindByClass("mobile_dhd"), ents.FindByClass("ring_*"), ents.FindByClass("bearing"), ents.FindByClass("brazier"), ents.FindByClass("floorchevron"), ents.FindByClass("destiny_timer"), ents.FindByClass("destiny_console"), ents.FindByClass("kino_dispenser"), ents.FindByClass("ramp"), ents.FindByClass("ramp_2"), ents.FindByClass("future_ramp"), ents.FindByClass("sgc_ramp"), ents.FindByClass("icarus_ramp"), ents.FindByClass("sgu_ramp"), ents.FindByClass("goauld_ramp"), ents.FindByClass("agp_lit_ramp"), ents.FindByClass("gravitycontroller"), ents.FindByClass("atlantis_light"), ents.FindByClass("atlantis_transporter"), ents.FindByClass("prop_physics"), ents.FindByClass("cap_doors*"), ents.FindByClass("cap_console")}
         local protect = GetConVar("stargate_gatespawner_protect"):GetBool()
 
         for _, v in pairs(check) do

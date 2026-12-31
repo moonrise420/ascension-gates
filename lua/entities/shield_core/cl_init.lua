@@ -75,9 +75,11 @@ function VGUI:Init()
     -- SHIELD CORE MENU
     local DermaPanel = vgui.Create("DFrame")
     if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+    if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, function() return e end) end
     DermaPanel:SetPos(ScrW() / 10, ScrH() / 10)
     DermaPanel:SetSize(370, 350)
     DermaPanel:SetTitle(AGP.L("agp_ui_shieldcore_title", "Shield core"))
+    DermaPanel.lblTitle:SetTextInset(18, 0)   -- (room for the logo)
     DermaPanel:SetVisible(true)
     DermaPanel:SetDraggable(false)
     DermaPanel:ShowCloseButton(false)
@@ -88,8 +90,8 @@ function VGUI:Init()
     end
 
     local image = vgui.Create("DImage", DermaPanel)
-    image:SetSize(10, 10)
-    image:SetPos(10, 10)
+    image:SetSize(16, 16)
+    image:SetPos(5, 4)
     image:SetImage("gui/agp_logo_128.png")
 
     --///// TABS
@@ -111,9 +113,9 @@ function VGUI:Init()
     local Sheet_Pos = page()
     local Sheet_Key = page()
 
-    Sheet:AddSheet("Size", Sheet_Size, "icon16/user.png", false, false, "Size of the buble.")
-    Sheet:AddSheet("Angle", Sheet_Ang, "icon16/user.png", false, false, "Angles of the buble.")
-    Sheet:AddSheet("Position", Sheet_Pos, "icon16/user.png", false, false, "Position of the buble.")
+    Sheet:AddSheet(L("agp_ui_size", "Size"), Sheet_Size, "icon16/user.png")
+    Sheet:AddSheet(L("agp_sc_ed_ang", "Angle"), Sheet_Ang, "icon16/user.png")
+    Sheet:AddSheet(L("agp_sc_ed_pos", "Position"), Sheet_Pos, "icon16/user.png")
     Sheet:AddSheet(L("agp_sc_ed_key", "Key"), Sheet_Key, "icon16/keyboard.png", false, false, L("agp_sc_ed_key_tip", "Numpad key that switches the shield on and off."))
     --////// Const
     local Slider_pos_x = 25
@@ -156,16 +158,17 @@ function VGUI:Init()
     local sz = e:GetNWVector("Size", Vector(512, 512, 512))
     local an = e:GetNWAngle("Ang", Angle(0, 0, 0))
     local ps = e:GetNWVector("Pos", Vector(0, 0, 0))
-    local Size = trio(Sheet_Size, { "Size x:", "Size y:", "Size z:" }, 100, 4096, { sz.x, sz.y, sz.z }, "SC_Size", 512)
-    local Ang = trio(Sheet_Ang, { "Pitch:", "Yaw:", "Roll:" }, -180, 180, { an.p, an.y, an.r }, "SC_Angle", 0)
-    local Pos = trio(Sheet_Pos, { "Position x:", "Position y:", "Position z:" }, -512, 512, { ps.x, ps.y, ps.z }, "SC_Pos", 0)
+    local sN, pN = L("agp_ui_size", "Size"), L("agp_sc_ed_pos", "Position")
+    local Size = trio(Sheet_Size, { sN .. " X:", sN .. " Y:", sN .. " Z:" }, 100, 4096, { sz.x, sz.y, sz.z }, "SC_Size", 512)
+    local Ang = trio(Sheet_Ang, { L("agp_sc_ed_pitch", "Pitch") .. ":", L("agp_sc_ed_yaw", "Yaw") .. ":", L("agp_sc_ed_roll", "Roll") .. ":" }, -180, 180, { an.p, an.y, an.r }, "SC_Angle", 0)
+    local Pos = trio(Sheet_Pos, { pN .. " X:", pN .. " Y:", pN .. " Z:" }, -512, 512, { ps.x, ps.y, ps.z }, "SC_Pos", 0)
 
     --///// NUMPAD KEY
     local menudata = string.Explode(" ", e:GetNWString("MenuData", "0 0 0 0 5"))
     local NumPad = vgui.Create("CtrlNumPad", Sheet_Key)
     NumPad:SetPos(25, 30)
     NumPad.NumPad1:SetValue(tonumber(menudata[5]) or 5)
-    NumPad:SetLabel1("Activate shield")
+    NumPad:SetLabel1(L("agp_sc_ed_key", "Key"))
     NumPad:SetSize(150, 60)
 
     --//////// BUTTONS
@@ -228,6 +231,7 @@ net.Receive("AGP_ShieldCoreMenu", function()
     local C = (AGP and AGP.Colors) or { text = Color(225, 235, 245), textDim = Color(150, 165, 185), panel = Color(24, 32, 46) }
     local fr = vgui.Create("DFrame")
     AGPMenu = fr
+    if (AGP and AGP.CloseWith) then AGP.CloseWith(fr, e) end
     fr:SetTitle(L("agp_sc_title", AGP.L("agp_ui_shield_core", "Shield Core")))
     fr:SetSize(390, math.min(ScrH() - 40, 660))
     fr:Center()
@@ -361,7 +365,7 @@ net.Receive("AGP_ShieldCoreMenu", function()
             b:SetWide(bw)
             surface.SetFont(b:GetFont() or "DermaDefault")
             local tw = surface.GetTextSize(b:GetText() or "")
-            if (tw > bw - 10) then b:SetWrap(true); b:SetContentAlignment(5); lines = math.max(lines, math.ceil(tw / (bw - 14)) + 0) end
+            if (tw > bw - 10) then if (AGP and AGP.WrapButton) then AGP.WrapButton(b, true) end lines = math.max(lines, math.ceil(tw / (bw - 14)) + 0) end
         end
         local want = 14 + 16 * lines
         if (self2:GetTall() ~= want) then self2:SetTall(want) end -- a wrapped button text gets the room it needs

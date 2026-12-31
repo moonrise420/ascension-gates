@@ -8,8 +8,8 @@ SWEP.PrintName = "Dagger";
 end
 SWEP.Author			= "Rafael De Jongh, Madman07";
 SWEP.Contact		= "";
-SWEP.Instructions	= "Left click to stab!";
-SWEP.Purpose		= "Kill Jaffa's symbionts.";
+SWEP.Instructions = (AGP and AGP.L) and AGP.L("agp_wp_dagger_i", "Left click: stab") or "Left click: stab"
+SWEP.Purpose = (AGP and AGP.L) and AGP.L("agp_wp_dagger_p", "The knife of the Jaffa") or "The knife of the Jaffa"
 
 SWEP.Slot = 3;
 SWEP.SlotPos = 3;

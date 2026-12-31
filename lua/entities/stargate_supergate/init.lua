@@ -192,8 +192,8 @@ function ENT:LightUp(Tick)
 	local ent = self.Entity;
 
 	timer.Create( "Effects"..ent:EntIndex(), Tick, 72, function()
-		-- AGP: a Supergate removed while its ring still lights up has no segments any more (errors in a test run:
-		-- "attempt to index local 'segment'", Timer Failed)
+		--
+		--
 		if (IsValid(ent) and IsValid(self.EffectSegments[i]) and IsValid(self.Segments[i])) then
 			self:Fade(self.EffectSegments[i], true);
 			self:SetWire("Active Segment",i);

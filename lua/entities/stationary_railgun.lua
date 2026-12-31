@@ -492,7 +492,7 @@ if SERVER then
         effectdata:SetScale(2)
         util.Effect("MuzzleEffect", effectdata)
         local damage = StarGate.CFG:Get("stationary_railgun", "damage", 10)
-        bullet = {}
+        local bullet = {}
         bullet.Src = self.ShootPos
         bullet.Attacker = self.Entity
         bullet.Dir = -1 * self.Cann:GetForward()
@@ -621,7 +621,8 @@ if CLIENT then
         if IsValid(self.Turn) then
             local data = self.Turn:GetAttachment(self.Turn:LookupAttachment("ScreenCenter"))
             if not (data and data.Pos and data.Ang) then return end
-            cam.Start3D2D(data.Pos, data.Ang + Angle(0, 90, 90), 0.05)
+            local _, scr = LocalToWorld(vector_origin, Angle(0, 90, 90), data.Pos, data.Ang)   -- (flat on its screen also on a tilted stand)
+            cam.Start3D2D(data.Pos, scr, 0.05)
             surface.SetDrawColor(0, 0, 0, 255)
             draw.SimpleText(tostring(self.Ammo), "Digital", 0, 0, col, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
             cam.End3D2D()
@@ -644,7 +645,7 @@ if CLIENT then
         self.Ammo = self.Entity:GetNWInt("ammo", 1000)
     end
 
-    function HUDPaint()
+    local function crosshair()
         if LocalPlayer():GetNWBool("InRailgun") then
             local x = ScrW() / 2
             local y = ScrH() / 2
@@ -658,7 +659,7 @@ if CLIENT then
         end
     end
 
-    hook.Add("HUDPaint", "HUDPaint", HUDPaint)
+    hook.Add("HUDPaint", "AGP.StatRailCrosshair", crosshair)
 
     function StatRailGCalcView(Player, Origin, Angles, FieldOfView)
         local view = {}
@@ -673,11 +674,11 @@ if CLIENT then
             local data = self.Turn:GetAttachment(self.Turn:LookupAttachment("head"))
 
             if (not (data and data.Pos)) then
-                data.Pos = self.Stand:GetPos() + self.Stand:GetUp() * 500
+                data = { Pos = self.Stand:GetPos() + self.Stand:GetUp() * 500 }
             end
 
             view.origin = data.Pos + Vector(0, 0, 10)
-            view.angles = Angle(-1 * ang.Pitch, ang.Yaw + 180, ang.Roll)
+            view.angles = (-ang:Forward()):AngleEx(ang:Up())   -- (the barrel points along its back; leaning with a tilted ship, not against it)
 
             return view
         end

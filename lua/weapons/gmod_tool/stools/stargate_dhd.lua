@@ -42,6 +42,7 @@ list.Set(TOOL.List,"models/props_lab/keypad.mdl",{Angle=Angle(-90,0,0),Position=
 list.Set(TOOL.List,"models/props_combine/breenconsole.mdl",{Angle=Angle(0,90,0)});
 list.Set(TOOL.List,"models/zsdaniel/atlantis-dhd/dhd.mdl",{});
 list.Set(TOOL.List,"models/iziraider/kinoremote/w_kinoremote.mdl",{});
+list.Set(TOOL.List,"models/agp/earth/dial_laptop.mdl",{});
 
 -- Information about the SENT to spawn
 TOOL.Entity.Class = "mobile_dhd";

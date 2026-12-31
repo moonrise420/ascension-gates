@@ -162,7 +162,7 @@ function ENT:Initialize()
 
 	self.Relative = 0
 	self.StartPos = self:GetEntPos()
-	self.Emitter = ParticleEmitter(self.StartPos)
+	self.Emitter = AGP.KeepEmitter(self, ParticleEmitter(self.StartPos))
 
 end
 

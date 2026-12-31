@@ -518,7 +518,7 @@ local function plan(from, goal)
 	-- (on the felt map first, sv_feltnav.lua: it sees beams and both sides of thin plates. Not near the players' frozen
 	-- props - the felt map has only the map; the cell way knows them, eats through metal, goes round wood)
 	-- (not from under water: from gm_construct's pool floor the felt way took longer than the 20 s a bug waits, it never
-	-- came and the bug went back and forth at the pool wall; the cell way had it out round the pool in 13 s on 11-19 -
+	-- came and the bug went back and forth at the pool wall; the cell way had it out round the pool in 13 s -
 	-- repwater)
 	local wet = bit.band(util.PointContents(from + Vector(0, 0, 8)), CONTENTS_WATER) ~= 0
 	if R.FeltNav and R.FieldOn and R.FieldOn() and not (R.TestOff and R.TestOff.feltNav) and not wet then

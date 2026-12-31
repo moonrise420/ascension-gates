@@ -457,7 +457,7 @@ if CLIENT then
                 mode = AGP.L("agp_mode_ring_dial", "Ring dial control");
             end
 
-            draw.WordBox(8,ScrW()-228,ScrH()-120,AGP.L("agp_ui_primary", "Primary:") .. " "..mode,"Default",Color(0,0,0,80),Color(255,220,0,220));
+            AGP.HintBox(228, ScrH()-120,AGP.L("agp_ui_primary", "Primary:") .. " "..mode,"Default",Color(0,0,0,80),Color(255,220,0,220));
 
         else
 

@@ -61,9 +61,9 @@ function SWEP:SpawnLucian()
 	
 	self:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
 	
-	timer.Simple(0.8, function() if not IsValid(self) then return end
+	timer.Simple(0.8, function() if not IsValid(self) or not IsValid(p) then return end
 	
-		tr = util.TraceLine(util.GetPlayerTrace(p));
+		local tr = util.TraceLine(util.GetPlayerTrace(p));
 		local pos = tr.HitPos;
 		local ang = p:GetAimVector():Angle();
 		ang.p = 0; ang.r = 0; ang.y = (ang.y+90) % 360;
@@ -73,7 +73,7 @@ function SWEP:SpawnLucian()
 			ang.p = ang.p+90;
 		end
 
-		if(IsValid(tr.Entity) and not tr.Entity:GetClass() == "cap_doors" or tr.StartPos:Distance(pos)>75 or not IsValid(tr.Entity))then
+		if(IsValid(tr.Entity) and tr.Entity:GetClass() ~= "cap_doors" and tr.Entity:GetClass() ~= "cap_doors_frame" or tr.StartPos:Distance(pos)>75 or not IsValid(tr.Entity))then
 			self:SendWeaponAnim(ACT_VM_IDLE)
 			return;
 		end

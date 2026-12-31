@@ -199,7 +199,8 @@ if SERVER then
     duplicator.RegisterEntityModifier("AshenDupeInfo", function() end)
 
     function ENT:PostEntityPaste(ply, Ent, CreatedEntities)
-        local dupeInfo = Ent.EntityMods.AshenDupeInfo
+        if (StarGate.NotSpawnable(Ent:GetClass(), ply)) then self.Entity:Remove() return end
+        local dupeInfo = Ent.EntityMods and Ent.EntityMods.AshenDupeInfo or {}
 
         if dupeInfo.EntityID then
             self.Entity = CreatedEntities[dupeInfo.EntityID]

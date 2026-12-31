@@ -175,6 +175,7 @@ end
 
 --######### @ RononDex
 function ENT:OnRemove()
+    AGP.HideEnd("jumper" .. self:GetCreationID())
     if ((self.Inflight) and (IsValid(self.Pilot))) then
         if (not (self.Done)) then
             self:ExitJumper(self.Pilot)
@@ -208,19 +209,9 @@ function ENT:Think()
     end
 
     if (not self.Inflight) then
-        for k, v in pairs(ents.GetAll()) do
-            if (v:IsPlayer()) then
-                if (self.Cloaked) then
-                    if (self:InJumper(v)) then
-                        v:SetNoTarget(true)
-                    else
-                        v:SetNoTarget(false)
-                    end
-                else
-                    v:SetNoTarget(false)
-                end
-            end
-        end
+        -- AGP: only whom this jumper hides itself (it switched every player's own cloak off, on the whole map)
+        local why = "jumper" .. self:GetCreationID()
+        for _, v in ipairs(player.GetAll()) do AGP.Hide(v, why, self.Cloaked and self:InJumper(v) or false) end
     end
 
     --####### This sends necessary information to the client

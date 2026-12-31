@@ -52,12 +52,15 @@ if CLIENT then
 
     local VGUI = {}
 
+    local e   -- (whose window this is)
     function VGUI:Init()
         local DermaPanel = vgui.Create("DFrame")
         if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+        if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, function() return e end) end
         DermaPanel:SetPos(ScrW() / 2 - 115, ScrH() / 2 - 60)
         DermaPanel:SetSize(230, 120)
         DermaPanel:SetTitle(AGP.L("agp_ui_comstones", "Communication Device"))
+        DermaPanel.lblTitle:SetTextInset(18, 0)   -- (room for the logo)
         DermaPanel:SetVisible(true)
         DermaPanel:SetDraggable(false)
         DermaPanel:ShowCloseButton(false)
@@ -68,8 +71,8 @@ if CLIENT then
         end
 
         local image = vgui.Create("DImage", DermaPanel)
-        image:SetSize(10, 10)
-        image:SetPos(10, 10)
+        image:SetSize(16, 16)
+        image:SetPos(5, 4)
         image:SetImage("gui/agp_logo_128.png")
         local timlab = vgui.Create('DLabel')
         timlab:SetParent(DermaPanel)
@@ -178,7 +181,9 @@ if SERVER then
     -----------------------------------THINK----------------------------------
     function ENT:Think(ply)
         concommand.Add("Chan" .. self:EntIndex(), function(ply, cmd, args)
-            self.Channel = tonumber(args[1])
+            local chan = tonumber(args[1])
+            if (not chan or not IsValid(self) or not IsValid(ply) or ply:GetPos():Distance(self:GetPos()) > 400) then return end   -- (only who stands at it)
+            self.Channel = chan
             self.Entity:SetNWInt("Chann", self.Channel)
         end)
     end

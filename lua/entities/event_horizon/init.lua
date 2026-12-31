@@ -27,11 +27,13 @@ AddCSLuaFile("shared.lua");
 AddCSLuaFile("modules/bullets.lua");
 AddCSLuaFile("modules/collision.lua");
 AddCSLuaFile("modules/agp_ride.lua");
+AddCSLuaFile("modules/agp_traveller.lua");
 include("shared.lua");
 include("modules/teleport.lua");
 include("modules/bullets.lua");
 include("modules/collision.lua");
 include("modules/agp_ride.lua"); -- AGP: the wormhole ride
+include("modules/agp_traveller.lua"); -- AGP: a person is seen going in and coming out
 
 local BUFFER = {InBuffer = {}};
 
@@ -103,6 +105,9 @@ ENT.AGPShots = {
 -- again, so a group (players, Replicators) can follow. CAP: 3-4 s after going in; CAP Enhanced: 6 s after the 3.2 s
 -- wormhole ride (over 9 s in all).
 ENT.AGPAutoCloseDelay = 4
+-- Seconds a thing may lie still in or at the ring before the gate no longer waits for it (ENT:AGPLiesStill). Only for the
+-- shutting after a trip; a gate nothing went through shuts after the 38 minutes of the series ("autoclose_time").
+ENT.AGPStillTime = 10
 
 BUFFER.ClipIgnore = {
 	"event_horizon",
@@ -138,6 +143,7 @@ local AGP_DEFAULT_SOUNDS = {
 	stargate_sg1 = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_infinity = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_tollan = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
+	stargate_ori = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_virgo = { Open = "stargate/sg1/open.mp3", Close = "stargate/stargate/eh/eh_usual_close.wav" },
 	stargate_movie = { Open = "AlexALX/stargate/movie/open.mp3", Close = "AlexALX/stargate/movie/close.mp3" },
 	stargate_universe = { Open = "stargate/universe/gate_open.mp3", Close = "stargate/universe/gate_close.mp3" },
@@ -322,6 +328,7 @@ function ENT:SetEHColor(col)
 end
 
 function ENT:Flicker(reset)
+	self:SetNWBool("AGPUnstable",not reset); -- (a funnel in the ring drops out meanwhile: the flicker is deadly and must be seen)
 	if (reset) then
 		if (self.UnstableMaterial!="") then
 			self:SetMaterial(self.Material);
@@ -358,6 +365,13 @@ function ENT:OnRemove()
 	-- AGP: whoever still rides the wormhole from here is let out now (this horizon goes: its gate was removed or
 	-- destroyed, or it closed while routing was paused); the ride's own timer then finds the ride ended
 	self:AGPAbortRides(); -- modules/agp_ride.lua
+	-- what still stands in the horizon as it goes gets its weight back
+	for idx,grav in pairs(self.GravBuffer or {}) do
+		local e = Entity(idx);
+		local phys = IsValid(e) and not IsValid(e.AGPRideWith) and e:GetPhysicsObject();
+		if (IsValid(phys)) then phys:EnableGravity(grav) end
+	end
+	self.GravBuffer = {};
 	-- Remove no-collide from our gate
 	local parent = self.Entity:GetParent();
 	if(IsValid(parent)) then
@@ -436,6 +450,7 @@ function ENT:Open()
 		else
 			if(self:GetParent():GetClass() == "stargate_supergate") then
 				timer.Simple(0.1,function()
+					if (not IsValid(self)) then return end
 					net.Start("supergate_sounds"..self:EntIndex())
 					net.WriteString(self.Sounds.Open)
 					net.Broadcast()
@@ -466,6 +481,18 @@ function ENT:Open()
                                 end
                                 --##### Start opening
                                 e:SetNWEntity("Target",self.Target); -- Tell clientside what our target is (Necessary for the ENT:GetTeleportedVector function, if used clientside)
+                                -- AGP: open before the gate it called: take the far horizon as soon as it is there (it stayed without a way out and killed everyone)
+                                if(not IsValid(self.Target) and IsValid(self.TargetGate)) then
+                                        local id = "AGP_EHTarget"..e:EntIndex();
+                                        timer.Create(id,0.1,0,function()
+                                                local far = IsValid(e) and e.TargetGate;
+                                                if(not IsValid(far) or IsValid(e.Target) or e.ShuttingDown or far.Target ~= parent) then timer.Remove(id) return end
+                                                if(not IsValid(far.EventHorizon) or far.EventHorizon.ShuttingDown) then return end
+                                                e.Target = far.EventHorizon;
+                                                e:SetNWEntity("Target",e.Target);
+                                                timer.Remove(id);
+                                        end);
+                                end
                                 local pos = e:GetPos();
                                 e:SetColor(e.Color); -- Draw model now
                                 -- May fixes this bug where the EH is invisible
@@ -536,13 +563,12 @@ function ENT:Open()
 					local radius = self.Entity:BoundingRadius()*Data.KawooshDmg[1];
 					if (Data.BackKawooshTime) then
 						timer.Simple(Data.BackKawooshTime,function()	
-							if (IsValid(self)) then
+							-- AGP: the film's water vortex (it was a second burst of smoke); it stays while the gate is open
+							if (IsValid(self) and IsValid(Gate) and Gate:AGPRearVortexMode() == 1) then
 								self:EHDissolve(pos-radius*normal,radius);
-								local fx = EffectData()
-								fx:SetEntity(e);
-								fx:SetRadius((Gate.EventHorizonType=="universe" or Gate.EventHorizonType=="universe_hd") and 1 or 0);
-								util.Effect("stargate_kawoosh_movie",fx,true,true);
-							end	
+								self.AGPFallsBack = true;
+								Gate:AGPFunnelCheck();
+							end
 						end);
 					end
 					local reach = Data.KawooshReach or {1,3,5}; -- AGP: per gate type (the Supergate's reached past its vortex)
@@ -568,10 +594,15 @@ function ENT:AGPReached(v,pos,radius,target)
 	if (IsValid(target)) then
 		if (v == target or v == target.SGHull) then return true end
 		for _,c in pairs(constraint.GetAllConstrainedEntities(target) or {}) do if (c == v) then return true end end
-		-- AGP (bug hunt, suite hunt1216g seat_big): a shutting horizon cuts a build held at the ring; a player or NPC sitting on
-		-- it in front of the plane died with it (his box met the small cut sphere). Only who really reaches into it.
+		--
+		--
 		if ((v:IsPlayer() or v:IsNPC()) and self.AGPInPlane) then return self:AGPInPlane(v) end
 	end
+	-- a small gate standing in the middle of a bigger one (the Orlin gate in its full-size version) is not destroyed when the
+	-- big one opens around it; in front of the ring it still is
+	local gate = self:GetParent();
+	local other = v.IsStargate and v or v:GetParent();
+	if (not IsValid(target) and IsValid(gate) and IsValid(other) and other.IsStargate and other ~= gate and other:GetPos():DistToSqr(gate:GetPos()) < 60*60) then return false end
 	return StarGate.ShapeNear(v,pos,radius);
 end
 function ENT:EHDissolve(pos,radius,target)
@@ -699,8 +730,8 @@ function ENT:Shutdown(override)
 	if(IsValid(self.Target)) then
 		self.Target:Shutdown(override);
 	end
-	-- AGP: a horizon shut down while its gate is being removed has no parent, and may be gone 0.1 s later (errors in
-	-- a test run: "Tried to use a NULL entity", net.Start with an unpooled name)
+	--
+	--
 	local par = self:GetParent();
 	if(IsValid(par) and par:GetClass() == "stargate_supergate") then
 		timer.Simple(0.1,function()
@@ -818,11 +849,12 @@ end
 -- copied four times below). Every traveller pushes the close back. Not on an incoming horizon (no Target: what walks in
 -- there dies; CAP's close from there did nothing).
 function ENT:AGPAutoClose(e)
-	if (not self.AutoClose or not IsValid(e) or not IsValid(self.Target)) then return end
+	if (not IsValid(e) or not IsValid(self.Target)) then return end
 	local class = e:GetClass();
 	local parent = self.Entity:GetParent();
 	if (e.NoAutoClose or table.HasValue(self.AutocloseImmunity,class) or class:find("grenade") or class:find("rpg") or e:IsWeapon()
 		or (IsValid(parent) and parent.DisAutoClose)) then return end
+	if (not self.AutoClose) then self.AGPWent = true; return end -- (a M.A.L.P. holds the gate open for its signal: closed when it lets go)
 	self.DoAutoClose = true;
 	self.AGPCloseAt = CurTime() + self.AGPAutoCloseDelay;
 	self.Entity:NextThink(self.AGPCloseAt);
@@ -854,8 +886,8 @@ end
 
 -- AGP: the game's touch, and the kawoosh's search, go by the box round a thing. A hollow thing that stands round the gate
 -- (a SpaceGrid hall or station, a hangar, a house of one model) has the gate in its box though no wall of it is near: the
--- horizon took hold of it and it drifted off, or cut it while it formed (test rckawoosh). For things bigger than the
--- horizon their real shape counts. (A SpaceGrid keel's blocks fill the ship's rooms: the hull's shape counts for it.)
+-- horizon took hold of it and it drifted off, or cut it while it formed. For things bigger than the horizon their
+-- real shape counts. (A SpaceGrid keel's blocks fill the ship's rooms: the hull's shape counts for it.)
 local function shapeOf(e) return IsValid(e.SGHull) and e.SGHull or e end
 local function boxHits(s, pos, b)
 	local tr = util.TraceHull({start=pos,endpos=pos+Vector(0,0,0.1),mins=Vector(-b,-b,-b),maxs=Vector(b,b,b),mask=MASK_ALL,ignoreworld=true,filter=function(x) return x == s end});
@@ -901,9 +933,12 @@ end
 
 --################# The most important part - Recognizes entering props and teleports them @RononDex
 function ENT:StartTouch(e)
+	if (e and e.AGPSheet) then return end -- (the steel sheet of a Tollan gate belongs to the gate: never cut, never sent)
 	self.AGPNear = self.AGPNear or {};
 	if (not self:AGPReallyTouches(e)) then self.AGPNear[e] = true; return end -- (only its box: see ENT:Touch)
 	self.AGPNear[e] = nil;
+	self.AGPTouched = self.AGPTouched or {};
+	self.AGPTouched[e] = CurTime();
 	local class = e:GetClass();
 	if (self.Instancing) then
 		if e:GetInstance() != self:GetInstance() then return end
@@ -1065,10 +1100,12 @@ hook.Add("AllowPlayerPickup", "AGP.EHLetGoNoRegrab", letGoBusy);
 
 --################# Keeps clipping plane up to date @RononDex
 function ENT:Touch(e)
+	if (e and e.AGPSheet) then return end
 	if (self.AGPNear and self.AGPNear[e]) then
 		if (not self:AGPReallyTouches(e)) then return end
 		self:StartTouch(e);
 	end
+	if (self.AGPTouched) then self.AGPTouched[e] = CurTime() end
 	if (self.Instancing) then
 		if e:GetInstance() != self:GetInstance() then return end
 	end
@@ -1185,6 +1222,7 @@ function ENT:StartTouchPlayersNPCs(e,ignore)
 				-- AGP: shots and thrown things (grenades, bolts, rockets, combine balls, energy blasts) go through at once, as
 				-- in CAP; players, NPCs and the rest take the wormhole ride (when it is on)
 				local wormhole = StarGate.CFG:Get("stargate", "doWormholeSequence", false) and not self:AGPNoRide(e);
+				if (not ignore) then self:AGPTravellerIn(e) end -- AGP: seen going into the horizon
 
 				if (not wormhole) then
 					-- --################# Teleport us
@@ -1259,8 +1297,50 @@ function ENT:EndTouchPlayersNPCs(e)
 end
 
 --################# Stops being in the eventhorizon @aVoN,RononDex
+-- The horizon takes the gravity of what is in it (BUFFER:StartTouch). BUFFER:EndTouch gives it back by the side a part came
+-- from; a contraption put down with its middle just behind the horizon and its wheels before it never got it back (a M.A.L.P.
+-- drove on without weight). So: as soon as no part of it touches the horizon any more, every part has what it had before.
+function ENT:AGPWeightBack()
+	if (table.IsEmpty(self.GravBuffer or {})) then return end
+	timer.Create("AGP.HorizonWeight"..self:EntIndex(),0.25,1,function()
+		if (not IsValid(self)) then return end
+		local seen,wait = {},false;
+		for _,idx in ipairs(table.GetKeys(self.GravBuffer)) do
+			local e = Entity(idx);
+			if (not IsValid(e)) then
+				self.GravBuffer[idx] = nil;
+			elseif (IsValid(e.AGPRideWith)) then -- (on its way through: the ride gives it back)
+				wait = true;
+			elseif (seen[e] == nil) then
+				local group = StarGate.GetConstrainedEnts(e) or {};
+				-- (measured, and touched just now: not every part that left is reported, a ride makes parts not solid and moves
+				-- them; and one that only just touches is no longer let through the ground with its weight)
+				local function within(v) return CurTime()-((self.AGPTouched or {})[v] or -9) < 0.3 or self:AGPInPlane(v) end
+				local inside = within(e);
+				for _,v in pairs(group) do if (not inside and IsValid(v)) then inside = within(v) end end
+				wait = wait or inside;
+				seen[e] = inside;
+				for _,v in pairs(group) do seen[v] = inside end
+			end
+		end
+		for v,inside in pairs(seen) do
+			if (not inside and IsValid(v)) then
+				local grav,phys = self.GravBuffer[v:EntIndex()],v:GetPhysicsObject();
+				self.GravBuffer[v:EntIndex()] = nil;
+				if (grav ~= nil and IsValid(phys)) then
+					phys:EnableGravity(grav);
+					if (grav) then phys:Wake() end
+				end
+			end
+		end
+		if (wait) then self:AGPWeightBack() end
+	end);
+end
+
 function ENT:EndTouch(e)
+	if (e and e.AGPSheet) then return end
 	if (self.AGPNear and self.AGPNear[e]) then self.AGPNear[e] = nil; return end -- (it never was in the horizon)
+	self:AGPWeightBack();
 
 	if(self.ShuttingDown) then return end; -- We are shutting down
 	if(not IsValid(e)) then return end; -- Not valid or ignore
@@ -1387,7 +1467,7 @@ function ENT:EndTouch(e)
 
 		-- AGP: a Replicator walking into this gate on purpose (IntoGate, sv_pursuit.lua) whose step only grazes the
 		-- horizon is not coming in from behind: as it went in, its legs pushed it along the horizon (-0.01) and the gate
-		-- killed it instead of sending it through (repgatein "gone", 4 of 9 runs 11-28, teleport.lua DestroyEntity)
+		-- killed it instead of sending it through (repgatein "gone", 4 of 9 runs, teleport.lua DestroyEntity)
 		local side = self.Entity:GetForward():DotProduct(dir)
 		if(side < 0 and side > -0.3 and e.AGPReplicator and IsValid(parent) and e.IntoGateAt == parent and CurTime() - (e.IntoGateT or 0) < 3) then side = 0 end
 		if(side < 0) then
@@ -1505,6 +1585,43 @@ function ENT:EndTouch(e)
 	if (not held) then self.Holding[e] = nil; end
 end
 
+-- Has v been lying in the same place for AGPStillTime? Then the gate does not wait for it any more: one splinter of a crate
+-- held it open. What reaches through the horizon goes with it (ENT:Shutdown), what lies beside the ring stays whole.
+-- Players are always waited for, and so is what they sit in or stand on.
+local function hasPlayer(v)
+	local on = {[v] = true};
+	for _,x in pairs(StarGate.GetConstrainedEnts(v) or {}) do if (IsValid(x)) then on[x] = true end end
+	if (IsValid(v.SGHull)) then on[v.SGHull] = true end
+	for _,p in ipairs(player.GetAll()) do
+		if (p:Alive()) then
+			for _,x in ipairs({p:GetVehicle(),p:GetNWEntity("ScriptedVehicle",NULL),p:GetParent(),p:GetGroundEntity()}) do
+				while (IsValid(x)) do
+					if (on[x]) then return true end
+					x = x:GetParent();
+				end
+			end
+		end
+	end
+	return false;
+end
+-- (all of them are noted at every look, so that the time runs for all at once and not for one after the other)
+function ENT:AGPNoteStill()
+	local old,now,t = self.AGPStill or {},{},self.Target;
+	local function note(v)
+		if (not IsValid(v) or now[v] or v:IsPlayer()) then return end
+		local s,pos = old[v],v:WorldSpaceCenter();
+		now[v] = (s and s.pos:DistToSqr(pos) <= 36) and s or {pos = pos,since = CurTime()};
+	end
+	for _,v in pairs(self.Buffer or {}) do note(v) end
+	for _,v in pairs(IsValid(t) and t.Buffer or {}) do note(v) end
+	for _,v in ipairs(ents.FindInSphere(self:GetPos(),self:BoundingRadius())) do note(v) end
+	self.AGPStill = now;
+end
+function ENT:AGPLiesStill(v)
+	local s = self.AGPStill and self.AGPStill[v];
+	return s ~= nil and CurTime() - s.since >= self.AGPStillTime and not hasPlayer(v);
+end
+
 -- AGP: is something still going through, so the gate must stay open?
 -- - riding the wormhole from here (the 3.2 s ride: closing now would kill it); a ride that never ended counts 10 s at most
 --   (unless routing is paused)
@@ -1522,7 +1639,7 @@ function ENT:AGPPassing()
 	for k,v in pairs(self.Buffer) do
 		if (not IsValid(v)) then
 			self.Buffer[k] = nil;
-		elseif (self:AGPAtHorizon(v)) then
+		elseif (self:AGPAtHorizon(v) and not self:AGPLiesStill(v)) then
 			return true;
 		end
 	end
@@ -1535,7 +1652,7 @@ function ENT:AGPPassing()
 	for k,v in pairs(t.Buffer) do
 		if (not IsValid(v)) then
 			t.Buffer[k] = nil;
-		elseif (t:AGPAtHorizon(v)) then
+		elseif (t:AGPAtHorizon(v) and not self:AGPLiesStill(v)) then
 			return true;
 		end
 	end
@@ -1563,6 +1680,7 @@ function ENT:Think()
 				end
 				-- fix: "close" was a global, the HD check was always false and an unconditional "close = true"
 				-- overwrote both buffer checks, so entities half-way through the EH never kept it open.
+				self:AGPNoteStill();
 				local close = not self:AGPPassing(); -- AGP: the buffer checks moved to ENT:AGPPassing (+ the ride)
 
 				for _,e in pairs({self.Entity}) do
@@ -1581,7 +1699,7 @@ function ENT:Think()
 										(not IsValid(vp) or (vp ~= parent and not vp.IsDHD and not vp.IsStargate and not vp.GateSpawnerSpawned))
 									) then
 										-- Keep the EH open!
-										if((not v:IsPlayer() or v:Alive()) and StarGate.ShapeNear(v,e:GetPos(),e:BoundingRadius())) then -- Only if it's a player who is alive
+										if((not v:IsPlayer() or v:Alive()) and StarGate.ShapeNear(v,e:GetPos(),e:BoundingRadius()) and not self:AGPLiesStill(v)) then -- Only if it's a player who is alive
 											close = false;
 											break;
 										end
@@ -1769,9 +1887,9 @@ function BUFFER:Touch(EventHorizon,e)
 		end
 	end
 
-	-- AGP (bug hunt, suite hunt1216g lag: 300 welded plates at a horizon sent ~20000 of these a second and the game fell
-	-- to 2 fps): the clip plane is sent again only when it changed (side, horizon, the gate moved or turned), else at
-	-- most once a second
+	--
+	--
+	--
 	local last, gp, gf = e.AGPClipSent, EventHorizon:GetPos(), EventHorizon:GetForward()
 	if (last and last.dir == e.dir and last.eh == EventHorizon and last.pos:DistToSqr(gp) < 0.01 and last.fwd:Dot(gf) > 0.99999 and CurTime() - last.t < 1) then return end
 	e.AGPClipSent = { dir = e.dir, eh = EventHorizon, pos = gp, fwd = gf, t = CurTime() }
@@ -1786,6 +1904,9 @@ function ENT:CleanBufferVars(e)
 	self.Buffer[e:EntIndex()] = nil
 	self.AllBuffer[e:EntIndex()] = nil
 	self.ClipBuffer[e:EntIndex()] = nil
+	-- (its gravity back first: the horizon took it while it was inside; put down clear of the far horizon nothing else gave it back)
+	local grav, phys = self.GravBuffer[e:EntIndex()], e:GetPhysicsObject()
+	if (grav ~= nil and IsValid(phys)) then phys:EnableGravity(grav) end
 	self.GravBuffer[e:EntIndex()] = nil
 	e:SetNWBool("PhysBuffered",false);
 	e:SetNWInt("PhysBufferedDir",0);

@@ -18,7 +18,8 @@ if SERVER then
             self.Inputs = WireLib.CreateInputs(self.Entity, {"Activation Alarm", "Smoke"})
         end
 
-        self.Entity:SetModel("models/Zup/ramps/sgc_ramp.mdl")
+        -- (the ramp tool, the menu and saved maps may ask for the one without the hanging clamps)
+        if ((self:GetModel() or ""):lower() ~= "models/agp/earth/sgc_ramp_free.mdl") then self.Entity:SetModel("models/Zup/ramps/sgc_ramp.mdl") end
         self.Entity:PhysicsInit(SOLID_VPHYSICS)
         self.Entity:SetMoveType(MOVETYPE_VPHYSICS)
         self.Entity:SetSolid(SOLID_VPHYSICS)
@@ -42,7 +43,7 @@ if SERVER then
 
     function ENT:SpawnFunction(p, t)
         if (not t.HitWorld) then return end
-        e = ents.Create("sgc_ramp")
+        local e = ents.Create("sgc_ramp")
         e:SetPos(t.HitPos + Vector(0, 0, 148))
         ang = p:GetAimVector():Angle()
         ang.p = 0
@@ -66,6 +67,7 @@ if SERVER then
     end
 
     function ENT:OnRemove()
+        if (self.SND) then self.SND:Stop() end   -- (the alarm is a looping sound: it ends with the ramp)
         if (self.Entity and self.Entity:IsValid()) then
             -- AGP: removed self.Entity:Remove() (already being removed) and the stop of timer "sgcs" (never created anywhere)
             self.Entity:SetNWBool("sgc_smoke", false)
@@ -99,7 +101,7 @@ if SERVER then
 
     function ENT:GateFinder()
         for _, v in pairs(StarGate.GetConstrainedEnts(self.Entity, 2) or {}) do
-            if (IsValid(v) and v:GetClass():find("stargate_*")) then
+            if (IsValid(v) and v.IsStargate) then
                 self.Gate = v
             end
         end
@@ -119,6 +121,9 @@ if SERVER then
                 self:AlarmSound(false)
                 self.nalarm = false
             end
+        elseif (self.nalarm) then   -- (its gate is gone: the alarm could not be switched off any more)
+            self:AlarmSound(false)
+            self.nalarm = false
         end
     end
 
@@ -167,7 +172,7 @@ if CLIENT then
     ENT.RenderGroup = RENDERGROUP_BOTH
 
     function ENT:Initialize()
-        self.Emitter = ParticleEmitter(self.Entity:GetPos())
+        self.Emitter = AGP.KeepEmitter(self, ParticleEmitter(self.Entity:GetPos()))
     end
 
     function ENT:Think()
@@ -181,9 +186,11 @@ if CLIENT then
         if (self.Entity:GetNetworkedBool("sgc_smoke", true) and IsValid(self.Entity)) then
             timer.Simple(rantime, function()
                 if (IsValid(self.Entity)) then
-                    self:SmokeTopRight()
+                    -- the upper smoke comes out of the hanging clamps
+                    local clamps = (self:GetModel() or ""):lower() ~= "models/agp/earth/sgc_ramp_free.mdl"
+                    if (clamps) then self:SmokeTopRight() end
                     self:SmokeBottomRight()
-                    self:SmokeTopLeft()
+                    if (clamps) then self:SmokeTopLeft() end
                     self:SmokeBottomLeft()
                 end
             end)

@@ -99,6 +99,8 @@ end
 function SWEP:Effects()
     if (not IsValid(self.Owner) or (self.Owner:IsPlayer() and self.Owner:GetAmmoCount(self.Primary.Ammo) <= 0)) then return end
     self.Weapon:SendWeaponAnim(ACT_VM_PRIMARYATTACK)
+    -- AGP: the glow at the staff's head (the only energy weapon without one: from outside nothing was seen when it fired)
+    if (self.Owner:IsPlayer() and AGP and AGP.MuzzleFx) then AGP.MuzzleFx(self, "flash", nil, "asuran") end
     -- Shot
     self.Weapon:SetNextPrimaryFire(CurTime() + 0.5)
 end

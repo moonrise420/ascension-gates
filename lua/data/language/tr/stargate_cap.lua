@@ -2,6 +2,7 @@
 ring_ancient = Halkalar (Kadim)
 ring_goauld = Halkalar (Goa'uld)
 ring_ori = Halkalar (Ori)
+ring_film = Halkalar (Film)
 ring_panel_ancient = Halka Paneli (Kadim)
 ring_panel_goauld = Halka Paneli (Goa'uld)
 ring_panel_ori = Halka Paneli (Ori)
@@ -100,7 +101,7 @@ weapon_wraith = Wraith Elleri
 weapon_wraith_blaster = Wraith Blaster
 
 // Player Misc Weapons
-weapon_misc_cat = Çeşitli Silahlar
+weapon_misc_cat = Çeşitli
 weapon_misc_atanik = Atanik Bileziği
 weapon_misc_virus = AGV
 weapon_misc_gdhd = Goa'uld Taşınabilir DHD

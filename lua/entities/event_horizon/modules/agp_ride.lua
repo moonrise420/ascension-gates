@@ -55,11 +55,63 @@ if (SERVER) then
 	-- off, under the map; the pilot in the seat saw no tunnel, only a frozen picture): a contraption rides as one. The
 	-- part that is through first starts the ride; every other part of it (and what is parented to them) is held where
 	-- it is - frozen, unseen, not solid - and comes along; the players in its seats are unhurt and see the tunnel.
-	-- The far gate gets the whole contraption once, as without the ride.
-	local function heldState(v)
+	-- The far gate gets the whole contraption once, as without the ride. did it
+	-- have gravity before the horizon took it (init.lua, GravBuffer)
+	local function hadGravity(eh, v, phys)
+		local g = eh.GravBuffer and eh.GravBuffer[v:EntIndex()]
+		if (g ~= nil) then return g end
+		return phys:IsGravityEnabled()
+	end
+
+	-- what is parented to what. GetChildren alone missed parts (the arm and the camera of a M.A.L.P. stayed hanging in the air at
+	-- the first gate, the hull of a SpaceGrid ship listed no seats): every entity is asked for its parent, once per ride.
+	local function parentMap()
+		local map = {}
+		for _, x in ipairs(ents.GetAll()) do
+			local p = x:GetParent()
+			if (IsValid(p)) then map[p] = map[p] or {}; table.insert(map[p], x) end
+		end
+		return map
+	end
+
+	-- AGP: a car or a ragdoll is made of several bodies. Only the first one was held during the ride: a car's wheels fell on
+	-- for those seconds, right through the ground, and pulled its body over: it came out wrecked, tumbling out of the far
+	-- gate. All of them are held where they are on the thing, and put back so when it comes out.
+	function ENT:AGPHoldBodies(v)
+		local n = v:GetPhysicsObjectCount()
+		if (n < 2) then return end
+		local list = {}
+		for i = 0, n - 1 do
+			local b = v:GetPhysicsObjectNum(i)
+			if (IsValid(b)) then
+				list[#list + 1] = { Body = b, Pos = v:WorldToLocal(b:GetPos()), Ang = v:WorldToLocalAngles(b:GetAngles()), Vel = b:GetVelocity(), Spin = b:GetAngleVelocity(), Motion = b:IsMotionEnabled() }
+			end
+		end
+		for _, t in ipairs(list) do t.Body:EnableMotion(false) end
+		return list
+	end
+
+	local function freeBodies(v, list, still)
+		for _, t in ipairs(list or {}) do
+			local b = t.Body
+			if (IsValid(b)) then
+				b:SetPos(v:LocalToWorld(t.Pos), true)
+				b:SetAngles(v:LocalToWorldAngles(t.Ang))
+				if (t.Motion) then
+					b:EnableMotion(true)
+					b:Wake()
+					b:SetVelocity(still and vector_origin or t.Vel)
+					if (not still and b.SetAngleVelocity) then b:SetAngleVelocity(t.Spin) end
+				end
+			end
+		end
+	end
+
+	local function heldState(v, eh)
 		local p = v:GetPhysicsObject()
-		local st = { Ent = v, Flags = v:GetSolidFlags(), Color = v:GetColor(), RenderMode = v:GetRenderMode(), Vel = v:GetVelocity() }
-		if (IsValid(p)) then st.Motion = p:IsMotionEnabled(); p:EnableMotion(false) end
+		local moves = IsValid(p) and p:IsMotionEnabled()
+		local st = { Ent = v, Flags = v:GetSolidFlags(), Color = v:GetColor(), RenderMode = v:GetRenderMode(), Vel = v:GetVelocity(), Bodies = eh:AGPHoldBodies(v) }
+		if (IsValid(p)) then st.Gravity = hadGravity(eh, v, p); st.Motion = moves; p:EnableMotion(false) end
 		return st
 	end
 
@@ -72,12 +124,12 @@ if (SERVER) then
 	-- pilot's seat sits on the ship one sees, parented to it: only e and the welded parts were asked for a seated
 	-- player, so nobody saw the tunnel.)
 	local function withChildren(list)
-		local out, seen = {}, {}
+		local out, seen, map = {}, {}, parentMap()
 		local function add(v)
 			if (not IsValid(v) or seen[v]) then return end
 			seen[v] = true
 			out[#out + 1] = v
-			for _, c in ipairs(v:GetChildren()) do add(c) end
+			for _, c in ipairs(map[v] or {}) do add(c) end
 		end
 		for _, v in ipairs(list) do add(v) end
 		-- (the seats themselves too: on a SpaceGrid ship the game listed no children for the hull its seats are parented
@@ -90,20 +142,25 @@ if (SERVER) then
 	end
 
 	-- every part of the contraption but e, its children, the players in its seats
-	local function groupHold(e, r, list)
-		local held, seen = {}, { [e] = true }
+	local function groupHold(e, r, list, eh)
+		local held, seen, map = {}, { [e] = true }, parentMap()
 		local function hide(v)
 			if (not IsValid(v) or seen[v] or v:IsPlayer()) then return end
 			seen[v] = true
-			held[#held + 1] = heldState(v)
+			held[#held + 1] = heldState(v, eh)
+			for _, c in ipairs(map[v] or {}) do hide(c) end
+		end
+		for _, v in ipairs(list or {}) do hide(v) end
+		for _, c in ipairs(map[e] or {}) do hide(c) end
+		-- AGP: hidden only now that all of them are noted. A gate gives its colour to its ring and chevrons (SetDerive): hidden one
+		-- by one they were noted as already unseen, and a gate on board came out without its ring and chevrons.
+		for _, st in ipairs(held) do
+			local v = st.Ent
 			v.AGPRideWith = e
 			v:AddSolidFlags(FSOLID_NOT_SOLID)
 			v:SetRenderMode(RENDERMODE_TRANSALPHA)
 			v:SetColor(Color(0, 0, 0, 0))
-			for _, c in ipairs(v:GetChildren()) do hide(c) end
 		end
-		for _, v in ipairs(list or {}) do hide(v) end
-		for _, c in ipairs(e:GetChildren()) do hide(c) end
 		local riders = {}
 		for _, v in ipairs(withChildren({ e, unpack(list or {}) })) do
 			local d = IsValid(v) and seated(v)
@@ -127,11 +184,13 @@ if (SERVER) then
 				v:SetColor(st.Color)
 				v:SetRenderMode(st.RenderMode)
 				local p = v:GetPhysicsObject()
+				if (IsValid(p) and st.Gravity) then p:EnableGravity(true) end
 				if (IsValid(p) and st.Motion) then
 					p:EnableMotion(true)
 					p:Wake()
 					p:SetVelocity(st.Vel)
 				end
+				freeBodies(v, st.Bodies)
 			end
 		end
 		for d, st in pairs(r.Seated or {}) do
@@ -166,18 +225,6 @@ if (SERVER) then
 		r.AGPRoute = nil
 	end
 
-	local function setMalpWheels(k, out)
-		if (k:GetClass() ~= "malp" or not k.MalpWheels) then return end
-		for i = 1, 6 do
-			local w = k.MalpWheels[i]
-			if (IsValid(w)) then
-				w:SetNotSolid(not out)
-				w:SetRenderMode(out and RENDERMODE_NORMAL or RENDERMODE_NONE)
-				if (out) then w:SetPos(k:GetPos()) end
-			end
-		end
-	end
-
 	-- back into the world as it went in: seen, solid, moving; a player free again
 	local function restore(k, r)
 		if (k:IsPlayer()) then
@@ -197,15 +244,20 @@ if (SERVER) then
 		k:SetRenderMode(r.RenderMode)
 		k:SetParent(nil)
 		k.AGPRideWith = nil
-		setMalpWheels(k, true)
+		freeBodies(k, r.Bodies)
 		groupFree(r)
 	end
 
 	local function gravityBack(k, r)
 		local phys = k:GetPhysicsObject()
 		if (not IsValid(phys)) then return end
-		if (r.AGPGravity ~= nil) then phys:EnableGravity(r.AGPGravity)
-		elseif (r.Gravity) then phys:EnableGravity(true) end
+		local on = r.AGPGravity
+		if (on == nil) then on = r.Gravity and true or nil end
+		if (on == nil) then return end
+		phys:EnableGravity(on)
+		-- a horizon it touches already noted the ride's "none" and would give that back as it leaves
+		local eh = k.gate
+		if (IsValid(eh) and eh.GravBuffer and eh.GravBuffer[k:EntIndex()] ~= nil) then eh.GravBuffer[k:EntIndex()] = on end
 	end
 
 	-- a ride that cannot be finished (a gate was removed or destroyed meanwhile): out of the source gate again, in front
@@ -246,8 +298,10 @@ if (SERVER) then
 				st.Ent:SetPos(st.Ent:GetPos() + moved)
 				local p = st.Ent:GetPhysicsObject()
 				if (IsValid(p)) then p:SetVelocity(vector_origin) end
+				freeBodies(st.Ent, st.Bodies, true)
 			end
 		end
+		freeBodies(k, r.Bodies, true)
 		gravityBack(k, r)
 		local phys = k:GetPhysicsObject()
 		if (IsValid(phys) and r.MoveType == MOVETYPE_VPHYSICS) then
@@ -285,8 +339,8 @@ if (SERVER) then
 		if (not IsValid(self.Target)) then
 			-- the Virgo gate's way back; else what goes into an incoming gate dies
 			local gate, caller = self:GetParent(), self:GetParent().GateCaller
-			if (gate:GetClass() == "stargate_virgo" and IsValid(caller) and caller:GetClass() == "stargate_virgo" and IsValid(caller:GetChildren()[1])) then
-				self.Target = caller:GetChildren()[1]
+			if (gate:GetClass() == "stargate_virgo" and IsValid(caller) and caller:GetClass() == "stargate_virgo" and IsValid(caller.EventHorizon)) then
+				self.Target = caller.EventHorizon   -- (GetChildren does not always start at 1: single player, 64-bit)
 			else
 				lost(e)
 				return
@@ -328,14 +382,14 @@ if (SERVER) then
 		elseif (isShip(e) or e:GetClass() == "prop_physics") then
 			e:SetHealth(2147483647)   -- unhurt on the way
 		end
-		setMalpWheels(e, false)
-		e:SetRenderMode(RENDERMODE_TRANSALPHA)
-		e:SetColor(Color(0, 0, 0, 0))
+		if (not e:IsPlayer()) then r.Bodies = self:AGPHoldBodies(e) end
 		e:SetSolid(SOLID_NONE)
 		e:SetMoveType(MOVETYPE_NONE)
 		self.Ents[e] = r
 		e.AGPRideWith = e
-		groupHold(e, r, list)
+		groupHold(e, r, list, self)
+		e:SetRenderMode(RENDERMODE_TRANSALPHA)   -- (after its parts are noted, see there)
+		e:SetColor(Color(0, 0, 0, 0))
 
 		-- through at once: from behind (destroyed), a player without the picture, one who died this very moment
 		local now = totalkill or (#viewers > 0 and #wants == 0) or (e:IsPlayer() and not e:Alive())
@@ -354,7 +408,7 @@ if (SERVER) then
 
 		if (not e:IsPlayer()) then
 			local phys = e:GetPhysicsObject()
-			if (IsValid(phys)) then r.AGPGravity = phys:IsGravityEnabled(); phys:EnableGravity(false) end
+			if (IsValid(phys)) then r.AGPGravity = hadGravity(self, e, phys); phys:EnableGravity(false) end
 		end
 		viewAll(r, true)
 		local name = "AGP.WormholeRide." .. gate:EntIndex() .. "." .. e:EntIndex()
@@ -437,6 +491,7 @@ if (SERVER) then
 			end
 		end
 		self.Ents[k] = nil
+		if (not k:IsPlayer()) then gravityBack(k, r) end -- (before it stands at the far gate, which notes whether it had gravity)
 		self:Teleport(k, block, attached)
 
 		if (block) then

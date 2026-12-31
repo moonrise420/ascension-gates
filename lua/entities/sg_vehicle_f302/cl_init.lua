@@ -70,6 +70,8 @@ function ENT:Initialize()
     self.NextPress = CurTime()
     self.KBD = self.KBD or KBD:CreateInstance(self)
     self.Vehicle = "F302"
+    local mn, mx = self:GetRenderBounds()
+    self:SetRenderBounds(mn - Vector(450, 0, 0), mx)   -- (the flame behind it still shows when the hull is out of the picture)
 end
 
 function SGF302CalcView(Player, Origin, Angles, FieldOfView)
@@ -110,156 +112,53 @@ end
 
 hook.Add("CalcView", "SGF302CalcView", SGF302CalcView)
 
-local ATTACHMENTS = {"EngineR", "EngineL"}
+-- AGP: the engines' exhaust. It was round puffs standing in the nozzles, bigger than the nozzles: the whole engine seemed to
+-- burn. Now it leaves the nozzle's mouth and streams away behind the ship, seen by everyone. { place
+-- on the model, radius of the mouth }, measured on models/Madman07/F302/body.mdl
+local SIDE_R, SIDE_L = { Vector(-223, 121.4, -5), 13 }, { Vector(-223, -121.4, -5), 13 }
+local ROCKET, ROCKET_R, ROCKET_LEN = Vector(-252, 0, 15), 25, 430
 
---######## Thruster effect @ RononDex
-function ENT:Effects(b)
+function ENT:DrawTranslucent()
     local p = LocalPlayer()
-    if (not b) then return end
-    local f302 = p:GetNetworkedEntity("ScriptedVehicle", NULL)
-    local roll = math.Rand(-90, 90)
-    local normal = (self.Entity:GetForward() * -1):GetNormalized()
-    local Boost = self:GetNetworkedBool("Boost")
-    local drawfx
-    if Boost then return end
-
-    for k, v in pairs(ATTACHMENTS) do
-        local attach = self:GetAttachment(self:LookupAttachment(v))
-        local pos = attach.Pos
-
-        if ((f302) and (f302:IsValid() and (f302 == self))) then
-            if (v == "EngineR" and p.MissilesDisabled) then
-                drawfx = false
-            else
-                drawfx = true
-            end
-
-            if ((p:KeyDown("F302", "FWD")) and drawfx) then
-                if (StarGate.VisualsShips("cl_F302_sprites")) then
-                    local aftbrn = self.FXEmitter:Add("effects/fire_cloud1", pos)
-                    aftbrn:SetVelocity(normal * 2)
-                    aftbrn:SetDieTime(0.1)
-                    aftbrn:SetStartAlpha(255)
-                    aftbrn:SetEndAlpha(100)
-                    aftbrn:SetStartSize(30)
-                    aftbrn:SetEndSize(9)
-                    aftbrn:SetColor(math.Rand(220, 255), math.Rand(220, 255), 185)
-                    aftbrn:SetRoll(roll)
-                    local aftbrn2 = self.FXEmitter:Add("sprites/orangecore1", pos)
-                    aftbrn2:SetVelocity(normal * 2)
-                    aftbrn2:SetDieTime(0.1)
-                    aftbrn2:SetStartAlpha(255)
-                    aftbrn2:SetEndAlpha(100)
-                    aftbrn2:SetStartSize(30)
-                    aftbrn2:SetEndSize(9)
-                    aftbrn2:SetColor(math.Rand(220, 255), math.Rand(220, 255), 185)
-                    aftbrn2:SetRoll(roll)
-                end
-
-                if (StarGate.VisualsShips("cl_F302_heatwave")) then
-                    local heatwv = self.FXEmitter:Add("sprites/heatwave", pos)
-                    heatwv:SetVelocity(normal * 2)
-                    heatwv:SetDieTime(0.2)
-                    heatwv:SetStartAlpha(255)
-                    heatwv:SetEndAlpha(255)
-                    heatwv:SetStartSize(50)
-                    heatwv:SetEndSize(18)
-                    heatwv:SetColor(255, 255, 255)
-                    heatwv:SetRoll(roll)
-                end
-            end
+    local mine = p:GetNetworkedEntity("ScriptedVehicle", NULL) == self
+    local on = self:WaterLevel() < 1 and not (p.EngineDamaged and mine)
+    local boost = self:GetNWBool("Boost")
+    self.AGPBoostK = math.Approach(self.AGPBoostK or 0, (on and boost) and 1 or 0, FrameTime() * 5)
+    if (not on) then return end
+    if (StarGate.VisualsShips("cl_F302_sprites")) then
+        local k = self:AGPEngineLevel()
+        if (k > 0.02) then
+            if (not (p.MissilesDisabled and mine)) then self:AGPExhaust(SIDE_R[1], SIDE_R[2], 150, k) end
+            self:AGPExhaust(SIDE_L[1], SIDE_L[2], 150, k)
         end
+        if (self.AGPBoostK > 0.02) then self:AGPExhaust(ROCKET, ROCKET_R, ROCKET_LEN, self.AGPBoostK) end
+    end
+    if (boost and (self.AGPHazeAt or 0) < CurTime() and StarGate.VisualsShips("cl_F302_heatwave")) then
+        self.AGPHazeAt = CurTime() + 0.03
+        self:AGPExhaustHaze(ROCKET, ROCKET_R, ROCKET_LEN)
     end
 end
 
---########### The "Afterburner" effect @RononDex
-function ENT:BoostFX()
-    local pos = self:GetPos() + self:GetForward() * -230 + self:GetUp() * 10
-    local normal = (self.Entity:GetForward() * -1):GetNormalized()
-    local roll = math.Rand(-90, 90)
-    local p = LocalPlayer()
-    local f302 = p:GetNetworkedEntity("ScriptedVehicle", NULL)
-    local Boost = self:GetNWBool("Boost")
-
-    if Boost then
-        local vel = f302:GetVelocity()
-
-        if (StarGate.VisualsShips("cl_F302_heatwave")) then
-            local fx = self.FXEmitter:Add("sprites/heatwave", pos)
-            fx:SetVelocity(normal * 2)
-            fx:SetDieTime(0.2)
-            fx:SetStartAlpha(255)
-            fx:SetEndAlpha(255)
-            fx:SetStartSize(60)
-            fx:SetEndSize(40)
-            fx:SetColor(255, 255, 255)
-            fx:SetRoll(roll)
-        end
-
-        if (StarGate.VisualsShips("cl_F302_sprites")) then
-            local fx2 = self.FXEmitter:Add("effects/fire_cloud1", pos)
-            fx2:SetVelocity(normal * 2)
-            fx2:SetDieTime(0.3)
-            fx2:SetStartAlpha(255)
-            fx2:SetEndAlpha(255)
-            fx2:SetStartSize(40)
-            fx2:SetEndSize(25)
-            fx2:SetColor(math.Rand(235, 255), math.Rand(235, 255), 195)
-            fx2:SetRoll(roll)
-        end
-    end
-end
-
-local UP = Vector(0, 0, 50)
-
+-- a badly hit ship: black smoke out of one side engine (AGP: it leaves the nozzle and trails behind the ship)
 function ENT:Smoke(b)
-    local FWD = self.Entity:GetForward()
-    local data = self.Entity:GetAttachment(self.Entity:LookupAttachment("EngineR"))
-    if (not (data and data.Pos)) then return end -- Old or no valid model - Don't draw!
-    local pos = data.Pos
-    local p = LocalPlayer()
-    local f302 = p:GetNetworkedEntity("ScriptedVehicle", NULL)
-
-    if (b) then
-        if IsValid(f302) and f302 == self then
-            local particle = self.FXEmitter:Add("particles/smokey", pos)
-            particle:SetVelocity(-100 * FWD + UP)
-            particle:SetDieTime(1)
-            particle:SetStartAlpha(150)
-            particle:SetEndAlpha(0)
-            particle:SetStartSize(40)
-            particle:SetEndSize(20)
-            particle:SetColor(40, 40, 40)
-            particle:SetRoll(math.Rand(-90, 90))
-        end
-    end
+    if (not b or LocalPlayer():GetNetworkedEntity("ScriptedVehicle", NULL) ~= self) then return end
+    if ((self.AGPSmokeAt or 0) > CurTime() or not IsValid(self.FXEmitter)) then return end
+    self.AGPSmokeAt = CurTime() + 0.04
+    local particle = self.FXEmitter:Add("particles/smokey", self:LocalToWorld(SIDE_R[1]))
+    if (not particle) then return end
+    particle:SetVelocity(self:GetVelocity() * 0.4 - self:GetForward() * 100 + self:GetUp() * 25)
+    particle:SetDieTime(1)
+    particle:SetStartAlpha(150)
+    particle:SetEndAlpha(0)
+    particle:SetStartSize(14)
+    particle:SetEndSize(45)
+    particle:SetColor(40, 40, 40)
+    particle:SetRoll(math.Rand(-90, 90))
 end
 
 function ENT:Draw()
     local p = LocalPlayer()
-    local f302 = p:GetNetworkedEntity("ScriptedVehicle", NULL)
-    local Boost = self:GetNWBool("Boost")
     self.BaseClass.Draw(self)
-
-    if (self:WaterLevel() < 1) then
-        if (not (p.EngineDamaged)) then
-            if (IsValid(f302) and (f302 == self)) then
-                self:Effects(true)
-            else
-                self:Effects(false)
-            end
-
-            if ((f302) and (f302:IsValid())) then
-                if Boost then
-                    self:BoostFX(true)
-                else
-                    self:BoostFX(false)
-                end
-            end
-        end
-    else
-        self:Effects(false)
-    end
 
     if (p.MissilesDisabled) then
         self:Smoke(true)
@@ -324,9 +223,7 @@ local function F302Hud()
         TURRET_COLOUR = RED
     end
 
-    if (p.EngineDamaged) then
-        ENGINE_COLOUR = RED
-    end
+    ENGINE_COLOUR = p.EngineDamaged and RED or BLUE -- (blue again after a repair)
 
     if (self.FPV) then
         num = math.Approach(num, h / 4 * -2.8, 10)

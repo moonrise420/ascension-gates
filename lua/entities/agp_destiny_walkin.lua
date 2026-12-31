@@ -12,10 +12,10 @@ if (SGLanguage ~= nil and SGLanguage.GetMessage ~= nil) then ENT.PrintName = SGL
 ENT.Author = "Ascension Gates"
 ENT.Category = "Ships"
 if (SGLanguage ~= nil and SGLanguage.GetMessage ~= nil) then ENT.Category = SGLanguage.GetMessage("cat_capital_ship") end
--- (the author's wish): shown as plain "Destiny" in Bigger Motherships (menu.lua AGP_CLASS_GROUP). The list is keyed by
--- name, and the flyable Destiny (sg_vehicle_destiny, Fleet) is "Destiny" too: under the same key one would overwrite
--- the other. Every reader of the list (spawn menu, cap_spawnsent, admin/disabled settings) goes by ent.ClassName, so this
--- entry is keyed by its class name.
+--
+--
+--
+--
 list.Set("CAP.Entity", "agp_destiny_walkin", ENT)
 
 if SERVER then

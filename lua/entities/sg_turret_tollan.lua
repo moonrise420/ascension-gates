@@ -208,6 +208,7 @@ if SERVER then
             end
 
             timer.Simple(0.3, function()
+                if (not IsValid(self) or not IsValid(self.Cann)) then return end   -- (removed or shot down right after the trigger)
                 for i = 1, 4 do
                     local data = self.Cann:GetAttachment(self.Cann:LookupAttachment(attach[i]))
                     if (not (data and data.Pos)) then return end

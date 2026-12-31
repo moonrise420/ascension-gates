@@ -25,6 +25,21 @@ EFFECT.Material = Material("refract_ring");
 function EFFECT:Init(data)
 	self.Owner = data:GetEntity()
 
+	-- AGP: the first ring comes out of the gun as the player sees it (flag 1, entity = the gun): the rings on the flying wave were seen
+	-- for the first time far in front of it (asks for
+	-- a weapon too: EffectData() keeps the flags and the direction of the effect before, the flying wave came with the gun's)
+	if(data:GetFlags() == 1 and IsValid(self.Owner) and self.Owner:IsWeapon()) then
+		local at = AGP and AGP.MuzzlePos and AGP.MuzzlePos(self.Owner)
+		self.Gun = true
+		self.Normal = data:GetNormal()
+		self.Position = at or data:GetOrigin()
+		self.Created = CurTime()
+		self.LifeTime = 0.35
+		self.Entity:SetPos(self.Position)
+		self.Entity:SetRenderBounds(Vector(-500,-500,-500),Vector(500,500,500))
+		return
+	end
+
 	if(self.Owner ~= nil and self.Owner:IsValid()) then
 		self.Normal = self.Owner:GetForward()
 		self.Position = self.Owner:GetPos()
@@ -51,8 +66,9 @@ function EFFECT:Render()
 		if(multiply > 0) then
 			local pos = self.Position+150*multiply*self.Normal -- Make it move forward
 			local size = math.Clamp(multiply*300,10,200)
+			if(self.Gun) then size = 14+multiply*90 end
 			local refractamount = self.Material:GetFloat("$refractamount") -- We always need to reset changed Material properties
-			self.Material:SetFloat("$refractamount",math.sin(multiply*math.pi)*0.2)
+			self.Material:SetFloat("$refractamount",(self.Gun and (1-multiply) or math.sin(multiply*math.pi))*0.2)
 			self.Material:SetFloat("$nocull",1) -- Drawing from both sides (maybe helps, I dont know) @aVoN
 			render.SetMaterial(self.Material)
 			render.UpdateRefractTexture()

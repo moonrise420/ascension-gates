@@ -102,11 +102,11 @@ AGP.DestinyLayout = {
         { name = "observation", pos = Vector(3330, 992, 96), yaw = 0, w = 688, h = 240, hull = "high" },
         { name = "quarters", pos = Vector(148, 2448, 105), yaw = 90, w = 44, h = 90, hull = "left" },
     },
-    -- props at room points (stand on the point; turn = added to the point's yaw; lift = the origin that high over the
+    -- props at room points (stand on the point; turn = added to the point's yaw; back = that far behind the point; lift = the origin that high over the
     -- point instead: the shield emitter's collision box reaches 61.5 below the model's visible bottom)
     -- (the interface chair room's wall station is part of its model: no console prop there)
     props = {
-        { at = "gate.kino", class = "kino_dispenser" },
+        { at = "gate.kino", class = "kino_dispenser", back = 48 },   -- (against the wall: on its point it faced the stairs, too close to stand before it)
         { at = "kino.kino", class = "kino_dispenser" },
         { at = "shield.emitter", class = "shield_core", lift = 2 },
         { at = "shield.node", class = "destiny_node" },
@@ -414,17 +414,18 @@ if SERVER then
             local pt = P[pr.at]
             if pt then
                 local yaw = pt[2] + (pr.turn or 0)
+                local at = pt[1] - Angle(0, yaw, 0):Forward() * (pr.back or 0)
                 if pr.model then
                     if file.Exists(pr.model, "GAME") then
-                        local e = addPiece(ship, pr.model, pt[1], yaw, pr.at)
-                        if IsValid(e) then standOn(it, e, pt[1], yaw); e.AGPWalkProp = pr.at end
+                        local e = addPiece(ship, pr.model, at, yaw, pr.at)
+                        if IsValid(e) then standOn(it, e, at, yaw); e.AGPWalkProp = pr.at end
                     end
                 elseif scripted_ents.GetStored(pr.class) then
                     local e = ents.Create(pr.class)
                     if IsValid(e) then
-                        place(it, e, pt[1] + Vector(0, 0, pr.lift or 0), yaw)
+                        place(it, e, at + Vector(0, 0, pr.lift or 0), yaw)
                         e:Spawn(); e:Activate()
-                        if not pr.lift then standOn(it, e, pt[1], yaw) end
+                        if not pr.lift then standOn(it, e, at, yaw) end
                         e.Owner = ship.Owner
                         e.AGPWalkProp = pr.at
                         addPart(ship, e)
@@ -1035,8 +1036,8 @@ if CLIENT then
         busy = true
         render.PushRenderTarget(r)
         render.Clear(0, 0, 0, 255, true, true)
-        render.RenderView({ origin = k:GetPos() + k:GetForward() * 12, angles = k:GetAngles(), x = 0, y = 0, w = 512, h = 288,
-            fov = 75, aspect = 512 / 288, drawviewmodel = false, drawhud = false, dopostprocess = false, drawmonitors = false })
+        AGP.RenderView(AGP.KinoView(k, { x = 0, y = 0, w = 512, h = 288,
+            fov = 75, aspect = 512 / 288, drawviewmodel = false, drawhud = false, dopostprocess = false, drawmonitors = false }))
         render.PopRenderTarget()
         busy = false
         W.KinoPics = (W.KinoPics or 0) + 1   -- (tests read it)

@@ -35,6 +35,7 @@ function EFFECT:Init(data)
 		self.Smoke = ("particle/Smoke01_G")
 	end
 
+	if (AGPKawooshHD) then self.Smoke = AGPKawooshHD.Name(self.Smoke) end -- AGP: the same smoke, 4x sharper (cl_stargate_eh_hd)
 	self.Data = KawooshData
 
 	local emitter = ParticleEmitter(pos);

@@ -452,8 +452,8 @@ How to use:
 
 stool_sgcscreen_controls =[[Controls:
 
-- Press numpad 0 (by default) to switch between programs, and press Enter to select a program after highlighting it using the arrow keys.
-- To self-destruct, go to the Gate Active screen and hold numpad 1; type in your code; press Enter; press numpad 1 to activate the bomb.
+- Press Ctrl (by default) to switch between programs, and press Enter to select a program after highlighting it using the arrow keys.
+- To self-destruct, go to the Gate Active screen and press F1 (by default); type in your code; press Enter; press F1 again to activate the bomb.
 - To abort, go to the Gate Active screen and type your abort code only. Then press Enter.
 - To dial, go to your address book screen, select one of the addresses with the arrow keys and press Enter twice.
 - To manually dial, enter your desired address into the dialling computer screen.

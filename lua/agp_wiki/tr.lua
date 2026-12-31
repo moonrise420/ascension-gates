@@ -20,7 +20,7 @@ pages = {
 - **Bu yardım:** konsol komutu **agp_wiki** veya [Q] > Ascension Gates > Config > **Yardım (Wiki)**.
 # İlk adımlar
 1. [Q] tuşuna bas ve **Ascension Gates** sekmesini aç.
-2. İki Stargate ve bir DHD oluştur (kategori **Stargate ve Halkalar**).
+2. İki Stargate ve bir DHD oluştur (kategoriler **Geçitler** ve **DHD'ler**).
 3. DHD'ye bak ve [E] tuşuna bas. Diğer kapıyı çevir.
 4. Kapıdan geç.
 > Fareyi bir ayarın üstüne getir: kısa bir satır ne yaptığını söyler.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargate, DHD ve halkalar", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Bir kapı ve bir DHD oluştur, DHD'de E tuşuna bas, adresi çevir. Halkalar seni yakındaki halka platformları arasında taşır.
 # Nereden alınır
-- [Q] > Ascension Gates > **Stargate ve Halkalar**: kapılar, DHD'ler, halkalar ve halka panelleri.
+- [Q] > Ascension Gates > **Geçitler**: kapılar. **Rampalar**: geçit rampaları. **DHD'ler**: bütün DHD'ler. **Halkalar ve rampalar**: halkalar, halka panelleri ve rampaları.
 - Araçlar ([Q] > sağ taraf > Ascension Gates > Tech): Mobile DHD, Supergate DHD, Iris, Goa'uld Iris.
 # DHD ile çevir
 1. DHD'yi kapının yanına koy (1000 birimden yakın).
@@ -58,10 +58,23 @@ pages = {
 1. Kapıya bak, [C] tuşunu basılı tut ve kapıya sağ tıkla.
 2. Bir seçenek seç. Her kapı türünün kendi seçenekleri var, ör. **Olay ufku türü**, **Olay Ufku Rengi**, otomatik kapanma.
 - **Çıkış noktası sembolü** (SG-1 halkalı kapılar): kapının ev sembolü, ör. **Dünya (Antarktika geçidi)**, Abydos, P7J-989, **Anka gezegeni**.
+- **Halka sembolleri** (Atlantis geçidi): Pegasus, Samanyolu veya Universe. Yalnızca görünüm değişir, adresler aynı kalır.
+- Orlin geçitleri (küçük ve tam boy) yaklaşık bir dakika sonra ya da biri geçtikten 3 sn sonra yanar, sonra bir dakika dinlenir. **Stargate (Dünya yapımı, küçük)** hiç yanmaz. Kendi adresi vardır ve çevrilebilir.
+- **Stargate (Orlin, konsept)** ve **Stargate (Destiny, konsept)** dizi için çizildi ama hiç gösterilmedi. Normal geçitler gibi çalışırlar.
+- **DHD (dizüstü):** sahada kullanmak için taşınabilir DHD. [E] arama menüsünü açar; ekranı geçidi, yanan chevronları ve geçidin hazır, çeviriyor, açık ya da gelen solucan delikli olduğunu gösterir.
+- **Furling Geçidi:** en az iki tane yerleştir. Her geçidin, yuvarlak kilitlerinin altına kazınmış dört işaretli bir kodu vardır. Kristallerde [E] ile ibreyi başka bir geçidin dört işaretine çevir: ikisi de 15 saniye ışıkla dolar, birinden giren ötekinden çıkar. Kilidin ortası geçidi kapatır ya da işaretleri siler.
+- **Thor'un Çekici:** mavi ışığı yaklaşan herkesin üzerinden geçer. İnsanlar yoluna gider, bir Goa'uld ise labirente götürülür. Tek çıkış çekicin altından geçer: kırmızı ışığı simbiyotu öldürür, konak yaşar. Labirent ayarlarda kapalıysa haritadaki bir **Thor'un Çekici (Çıkış)** yanına götürülür. O, içinden itilen herkesi de özgür kılar.
+- **Asgard Çeviricisi:** bir Stargate'i elden çevirir. Geçit hemen, patlama olmadan açılır.
+- **Kristal Kafatası:** gözlerine dört saniye bak, faz dışına çıkarsın. Kimse seni göremez ve yaralayamaz, insanların ve kapıların içinden geçersin, ama hiçbir şeyi tutamaz ve kullanamazsın. Geri dönmek için yeniden bak.
+- **Uzaylı Küre:** [E] onu uyandırır. Çubukları gördüğü herkesi duvara çiviler. Serbest olan biri üzerinde [E] tuşunu basılı tutunca ya da yakınında bir Stargate açılınca bırakır.
+- Geçit rampaları (ayrı grup, **Rampalar**): SGC rampasının duvardan sarkan kelepçesiz hâli, Moebius rampasının da yürüyüş yollu hâli var. Kapı aracında **SGC kapısı** bulunur.
+- **SGC Rampası, Gelecek:** zeminin çevresindeki mavi ışık çizgisi geçit açıkken daha parlak yanar. **Goa'uld Geçit Kelepçeleri** bir geçidin çevresinde kendiliğinden kapanır; [E] onları açar ve kapatır.
+- **Creek Mountain Rampası:** 1994 filmindeki geçidin taşıyıcısı: dört kelepçe, halkanın içinden geçen bir yürüyüş yolu, yol boyunca ışık tüpleri ve basamaklar.
+- İki tane daha: geçidi çevirirken veya açıkken uyarı lambaları yanan **Alfa Üssü** platformu ve silindirleri halkayla birlikte dönen Universe geçidi beşiği. Wire: Lights 1 = açık, -1 = kapalı, 0 = geçidi izler.
 > Antarktika geçidi bir çıkış noktası sembolüdür, grup değildir. Adres, grup ve ad: kapıya [E].
 # Iris
 - **Iris** aracı: kapıya sol tık. Tuşlar: sayısal tuş takımındaki [2] açıp kapatır.
-- **Iris Bilgisayarı** (Stargate ve Halkalar): irisli bir kapıya dokundur, [E] = menü (kodlar, otomatik kapanma).
+- **Iris Bilgisayarı** (Geçitler): irisli bir kapıya dokundur, [E] = menü (kodlar, otomatik kapanma).
 - **GDO** (silah): sağ tık = kodunu yaz, sol tık = açık bir kapıya gönder.
 # Halkalar
 - Halka platformu + halka paneli, birbirine yakın (panel 500 birim içindeki halkalar için çalışır).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: iniş modu (düz tutar).
 - [E] in. [Backspace] kendini imha.
 # Büyük gemiler
-- Aurora, Destiny, Gate Seeder, O'Neill, Ori ana gemisi, Prometheus, Replicator ana gemisi, Gezgin gemisi, Wraith kruvazörü.
+- Aurora, Destiny, Gate Seeder, O'Neill, Ori ana gemisi, Prometheus, Replicator ana gemisi, Gezgin gemisi, Wraith kruvazörü, Ra'nın Gemisi, Apophis'in Ana Gemisi, Anubis'in Ana Gemisi, Gadmeer Gemisi, Daedalus (konsept).
 - Al'kesh ile aynı tuşlar. Ayrıca [Mouse2] hedefi izle, [G] kalkan.
+- Goa'uld ana gemileri: [Mouse2] yaylım ateşi. Anubis'in ana gemisi: [Mouse2] kubbeyi açar, ağır ışını nişangâhta yakar (20 saniyede bir). Ra'nın gemisi: [Enter] ile in, piramidin tepesine de.
+- Gadmeer Gemisi: [Mouse1] tek ağır atış. [Mouse2] basılı tut: gemiden bir ateş duvarı düşer ve altındakileri yakar.
+- Daedalus (konsept): Daedalus'un ilk tasarımı. [Mouse1] nişangâha uçan füzeler. [Mouse2] basılı tut: raylı toplar.
+- Ra'nın Piramidi: taş kapıda [E] onu açar. İçeride, sütunlu salonun arkasında bir Stargate ve bir DHD için yer vardır. **Ra'nın Piramidi + geçit**: Abydos geçidi, rampası ve bir DHD ile gelir.
+- İki piramit ve hangar **Binalar** grubundadır.
 # Küçük gemiler
 - **Puddle Jumper:** [Mouse1] dronlar (bölmeleri kendisi açar), [Mouse2] basılı tut = dronlar nişanını izler, [Alt] gizlenme, [2] kapı, [T] havada kalma, [G] kalkan, [R] en yakın geçidi çevir.
 - **Tel'tak:** [Mouse2] asa topları, [G] kalkan, [Alt] gizlenme, [R] basılı tut: hiperuzay, [2] kapı. Halka ışını: [Enter] (iniş modu), sonra [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Spacebuild kurulu mu? O zaman Spacebuild'in ağı kullanılır. PowerGrid'in güç düğümleri o zaman Spacebuild düğümü olarak çalışır: PowerGrid Bağlantısı aracı ile bağla. Yöneticiler **Her zaman PowerGrid** seçeneğini açabilir.
 # Enerji kaynakları
 - **ZPM:** **ZPM MK III** aracı. Onu bir ZPM hub'ına veya bir {page:goauldpower|Goa'uld güç merkezine} tak.
-- **Naquadah jeneratörü:** Energy içindeki araç.
+- **Naquadah jeneratörü:** Energy içindeki araç. **Orban Naquadah Reaktörü** PowerGrid grubundadır: [E] onu açar, Mk1'den güçlü, Mk2'den zayıftır.
 - **Goa'uld güç kristalleri:** {page:goauldpower|Goa'uld güç merkezinde}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Planör hangarı: kayıp planörler geri gelir:** evet veya hayır, ve kaç saniye sonra (varsayılan 60).
 - **Kalkan balonu (tüm gemiler):** yalnızca isabet alınca ve açılıp kapanırken (varsayılan) ya da her zaman görünür.
 - **Kendini imha: geri sayım (tüm gemiler):** 1 ile 600 saniye arası (varsayılan 5).
+- **Goa'uld ana gemileri:** gövde ve kalkan gücü, silahların gücü, Anubis'in kubbe silahı açık veya kapalı.
+# Cihazlar: [Q] > Ascension Gates > Config > AGP Cihazları
+- Thor'un Çekici: labirent açık veya kapalı. Kristal Kafatası: oyuncunun kendiliğinden ne zaman döneceği (varsayılan 300 sn). Uzaylı Küre: ne zaman bırakacağı (varsayılan 120 sn), oyuncuları çivileyip çivilemeyeceği, kurtulup kurtulamayacakları, öldürüp öldüremeyeceği.
 # Enerji ayarları: [Q] > PowerGrid > Ayarlar > PowerGrid
 - **Parçalar nasıl bağlanır:** Elle / Otomatik / Karma / Kapalı. Bak {page:spacegrid|PowerGrid}.
 - **Her zaman PowerGrid:** Spacebuild ile bile PowerGrid kullan (harita değişimi gerekir).

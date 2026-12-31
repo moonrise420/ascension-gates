@@ -199,6 +199,7 @@ function ENT:Initialize()
 	self.Destroyed = false;
 	self:SetNWBool("SG_GROUP_SYSTEM",GetConVar("stargate_group_system"):GetBool());
 	self:SpawnChevron();
+	self:AGPShareLight();
 	self:InitButtons();
 	util.PrecacheModel(self.ModelBroken); -- fix for delay on first broke
 	self.DisRingRotate = false;
@@ -264,6 +265,31 @@ function ENT:SpawnChevron()
 	return e;
 end
 
+-- Every key is an object of its own and took its light from its own spot: at the edge of a shadow single keys shone
+-- between dark ones. One unseen point, the middle of the body (where the body takes its light), now lights all keys alike.
+function ENT:AGPLightPos()
+	local lo, hi = self:GetModelBounds();
+	return self:LocalToWorld((lo + hi) / 2);
+end
+function ENT:AGPShareLight()
+	if (not self.SetLightingOriginEntity) then return end
+	local e = ents.Create("prop_dynamic");
+	if (not IsValid(e)) then return end
+	e:SetModel("models/hunter/blocks/cube025x025x025.mdl");
+	e:SetPos(self:AGPLightPos());
+	e:SetAngles(self:GetAngles());
+	e:SetParent(self.Entity);
+	e:SetSolid(SOLID_NONE);
+	e:DrawShadow(false);
+	e:SetRenderMode(RENDERMODE_NONE);
+	e:Spawn();
+	e:SetSolid(SOLID_NONE);
+	e.CAP_EH_NoTouch = true;
+	self.AGPLight = e;
+	self:SetLightingOriginEntity(e);
+	for _,v in pairs(self.Chevron or {}) do if (IsValid(v)) then v:SetLightingOriginEntity(e); end end
+end
+
 --################# Stop lights @aVoN
 function ENT:Shutdown(delay)
 	local e = self.Entity;
@@ -292,7 +318,7 @@ function ENT:OnRemove()
 	if timer.Exists("RandomClose"..self:EntIndex()) then timer.Destroy("RandomClose"..self:EntIndex()); end
 	if timer.Exists("LightThink"..self:EntIndex()) then timer.Remove("LightThink"..self:EntIndex()) end
 	if timer.Exists("EnergyThink"..self:EntIndex()) then timer.Remove("EnergyThink"..self:EntIndex()) end
-	if not self.Destroyed and self.Chevron then for _,v in pairs(self.Chevron) do v:Remove() end end
+	if not self.Destroyed and self.Chevron then for _,v in pairs(self.Chevron) do if (IsValid(v)) then v:Remove() end end end
 	if (IsValid(self.LockedGate)) then
 		self.LockedGate.LockedDHD = nil;
 		self.LockedGate:SetNWEntity("LockedDHD",NULL);
@@ -876,7 +902,7 @@ function ENT:PressButton(btn, nolightup, no_menu)
 		-- Prepare gate
 		local gates = {}
 		for _,v in pairs(ents.FindByClass("stargate_*")) do
-			if(v.IsStargate and e != v and not v.GatePrivat and v:GetClass() != "stargate_supergate" and v:GetClass() != "stargate_orlin") then -- fix: was "stargate_supegate", so the supergate was not excluded from random dialling
+			if(v.IsStargate and e != v and not v.GatePrivat and v:GetClass() != "stargate_supergate" and (v:GetClass() != "stargate_orlin" or v.AGPEarth and v:GetGateAddress() != "")) then -- fix: was "stargate_supegate", so the supergate was not excluded from random dialling
 				if (v:GetGateGroup() == e:GetGateGroup() or v:GetLocale() == false and e:GetLocale() == false) then
 					table.insert(gates,v);
 				end
@@ -911,7 +937,7 @@ function ENT:PressButton(btn, nolightup, no_menu)
 	elseif (btn and btn == "*") then return end
 	-- #################  DIAL button features
 	if (btn and btn == "DIAL") then
-		if(e:GetClass()=="stargate_orlin" and e.IsOpen or IsValid(e.Target) and e.Target:GetClass()=="stargate_orlin" and e.Target.IsOpen) then return end
+		if(e:GetClass()=="stargate_orlin" and e.IsOpen and not e.AGPEarth or IsValid(e.Target) and e.Target:GetClass()=="stargate_orlin" and e.Target.IsOpen and not e.Target.AGPEarth) then return end
 		-- Old gate still opened. Close it
 		if(IsValid(self.Target) and self.Target.IsOpen) then
 			self.Target:AbortDialling();
@@ -929,13 +955,14 @@ function ENT:PressButton(btn, nolightup, no_menu)
 		end
 		if (num == 0) then
 			-- Open the dialling menu!
-			if (not no_menu and not self.DisMenu and GetConVar("stargate_dhd_menu"):GetInt()>=1) then
+			if (not no_menu and not self.DisMenu and IsValid(self.LastPlayer) and GetConVar("stargate_dhd_menu"):GetInt()>=1) then
 				local candialg = GetConVar("stargate_candial_groups_dhd"):GetBool();
 				if (self.Entity:GetClass()=="dhd_city") then candialg = true; end
 				net.Start("StarGate.VGUI.Menu");
 				net.WriteEntity(e);
 				net.WriteInt(2,8);
 				net.WriteBit(candialg);
+				net.WriteEntity(self.Entity); -- (the window closes with this device too)
 				net.Send(self.LastPlayer);
 				self:SetBusy(0.2);
 			end
@@ -1099,6 +1126,7 @@ function ENT:PressButton(btn, nolightup, no_menu)
 							end);
 							timer.Create(self.Entity:EntIndex().."DelayDial", dly+0.4, 1, function()
 								if not IsValid(self) then return end
+								if not IsValid(e) then self:Shutdown(0.1) return end -- (its gate was removed in this moment)
 								table.insert(self.DialledAddress,"DIAL");
 								self.Entity:SetNWString("ADDRESS",string.Implode(",",self.DialledAddress));
 								self:SetWire("Pressed Buttons",self:GetNWString("ADDRESS"));
@@ -1149,8 +1177,8 @@ end
 concommand.Remove("_StarGate.DHD.AddSymbol_Group"); -- In case of a lua_reloadents
 concommand.Add("_StarGate.DHD.AddSymbol_Group",
 	function(ply,_,arg)
-		local e = ents.GetByIndex(tonumber(arg[1])); -- Entity
-		if(IsValid(e) and arg[2] and arg[2] ~= "") then
+		local e = ents.GetByIndex(tonumber(arg[1]) or -1); -- Entity
+		if(IsValid(ply) and IsValid(e) and e.IsDHD and arg[2] and arg[2] ~= "") then
 			local num = tonumber(arg[2]);
 			if(num) then arg[2] = num end; -- If it is a number, we make this string to a number again
 			if not e.busy then

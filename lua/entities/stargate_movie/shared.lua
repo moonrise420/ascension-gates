@@ -39,7 +39,7 @@ end
 
 properties.Add( "Stargate.MChevL.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_16"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_16"), AGPLabel = "stargate_c_tool_16",
 	Order		=	-145,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -70,7 +70,7 @@ properties.Add( "Stargate.MChevL.On",
 
 properties.Add( "Stargate.MChevL.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_16d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_16d"), AGPLabel = "stargate_c_tool_16d",
 	Order		=	-145,
 	MenuIcon	=	"icon16/plugin.png",
 
@@ -102,7 +102,7 @@ properties.Add( "Stargate.MChevL.Off",
 -- AGP: the film's symbols on the ring (Giza; Abydos when the point of origin is Abydos), a player's wish
 properties.Add( "Stargate.AGPFilm.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_agp_film"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_agp_film"), AGPLabel = "stargate_c_tool_agp_film",
 	Order		=	-143,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -127,12 +127,12 @@ properties.Add( "Stargate.AGPFilm.On",
 
 properties.Add( "Stargate.AGPFilm.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_agp_filmd"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_agp_filmd"), AGPLabel = "stargate_c_tool_agp_filmd",
 	Order		=	-143,
 	MenuIcon	=	"icon16/plugin.png",
 
 	Filter		=	function( self, ent, ply )
-						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || ent.IsStargateMovieType ~= true || ent:GetNWBool("GateSpawnerProtected",false) || !ent:GetNWBool("AGP_FilmGlyphs",false)) then return false end
+						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || ent.IsStargateMovieType ~= true || ent:GetNWBool("GateSpawnerProtected",false) || !ent:GetNWBool("AGP_FilmGlyphs",false) || ent:GetNWBool("AGPConceptGate",false)) then return false end
 						if ( !gamemode.Call( "CanProperty", ply, "stargatemodify", ent ) ) then return false end
 						return true
 					end,
@@ -152,7 +152,7 @@ properties.Add( "Stargate.AGPFilm.Off",
 
 properties.Add( "Stargate.MCl.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_15"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_15"), AGPLabel = "stargate_c_tool_15",
 	Order		=	-144,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -183,7 +183,7 @@ properties.Add( "Stargate.MCl.On",
 
 properties.Add( "Stargate.MCl.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_15d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_15d"), AGPLabel = "stargate_c_tool_15d",
 	Order		=	-144,
 	MenuIcon	=	"icon16/plugin.png",
 

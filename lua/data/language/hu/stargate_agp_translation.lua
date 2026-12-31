@@ -297,8 +297,8 @@ Használat:
 
 stool_sgcscreen_controls =[[Irányítás:
 
-- Nyomja meg a numpad 0-t (alapértelmezett) a programok közötti váltáshoz, majd a nyilakkal kijelölt programot válassza ki Enterrel.
-- Önmegsemmisítés: menjen a "Kapu aktív" képernyőre, tartsa lenyomva a numpad 1-et, írja be a kódját, nyomjon Entert, majd a numpad 1-gyel aktiválja a bombát.
+- Nyomja meg a Ctrl billentyűt (alapértelmezett) a programok közötti váltáshoz, majd a nyilakkal kijelölt programot válassza ki Enterrel.
+- Önmegsemmisítés: menjen a "Kapu aktív" képernyőre, nyomja meg az F1-et (alapértelmezett), írja be a kódját, nyomjon Entert, majd újra az F1-gyel aktiválja a bombát.
 - Megszakítás: menjen a "Kapu aktív" képernyőre, és csak a megszakító kódját írja be. Ezután nyomjon Entert.
 - Tárcsázás: menjen a címjegyzék képernyőre, válasszon ki egy címet a nyilakkal, és nyomja meg kétszer az Entert.
 - Kézi tárcsázás: írja be a kívánt címet a tárcsázó számítógép képernyőjén.

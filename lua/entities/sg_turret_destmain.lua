@@ -616,6 +616,7 @@ if SERVER then
             self.CanFire = false
 
             timer.Create(self.Entity:EntIndex() .. "Shoot", 0.5, 1, function()
+                if not (IsValid(self) and IsValid(light) and IsValid(cann)) then return end
                 light:DoAnim(0.5, "fire")
                 cann:DoAnim(0.5, "fire")
                 local data = cann:GetAttachment(cann:LookupAttachment("Fire"))

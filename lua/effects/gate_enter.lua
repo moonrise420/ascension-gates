@@ -44,8 +44,20 @@ end
 --################# Render @aVoN
 function EFFECT:Render()
 	if(self.Draw and self.Refract < 1 and IsValid(self.Parent)) then
+		-- AGP: a funnel in the ring's opening draws the ripple in its turn; drawn before it, the ripple cut a hole into it
+		local gate = self.Parent:GetParent();
+		local funnel = IsValid(gate) and gate.AGPFunnel;
+		if (IsValid(funnel) and funnel:AGPHides()) then return end -- (from behind the water of the funnel lies before the ring)
+		if (not self.AGPTurn and IsValid(funnel) and funnel:AGPCover() >= 1) then
+			funnel.AGPRipples = funnel.AGPRipples or {};
+			funnel.AGPRipples[self] = true;
+			return;
+		end
 		local pos = self.Parent:LocalToWorld(self.Offset);
-		self.Material:SetFloat("$refractamount",math.sin(self.Refract*math.pi)*0.1);
+		-- AGP: weaker from afar. It bends the picture by a part of the screen: far away that reached past the ring, and the
+		-- grass beside the gate stood in the ripple
+		local near = (IsValid(funnel) and 200 or 400)/math.max(EyePos():Distance(pos),1);
+		self.Material:SetFloat("$refractamount",math.sin(self.Refract*math.pi)*0.1*math.min(near,1));
 		render.SetMaterial(self.Material);
 		render.UpdateRefractTexture();
 		render.DrawQuadEasy(pos+self.Normal*3,self.Normal,self.Size,self.Size); -- Draw from the front

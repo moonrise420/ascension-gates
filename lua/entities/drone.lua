@@ -504,7 +504,7 @@ if CLIENT then
 
     --################# Think (From StaffWeapon flyby code) @aVoN
     function ENT:Think()
-        if (self.Entity:GetNWBool("turn_off")) then return end
+        if (self.Entity:GetNWInt("turn_off", 0) > 0) then return end   -- (it is sent as a number: read as yes/no it never counted)
 
         -- ######################## Flyby-noise
         if ((self.Last or 0) + 0.6 <= CurTime() and (CurTime() - self.Created) >= 0.05) then

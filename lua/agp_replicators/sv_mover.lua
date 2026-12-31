@@ -159,8 +159,8 @@ function M.Step(b, ph, pos, up, fwd, dt)
 	-- RECOVER
 	-- (close to it - 45 - and no nearer for 1 s: taken as reached. The next waypoint, or at its goal it is there and looks
 	-- for the next thing to do. Round a waypoint or a goal on a wall it could not quite settle on it went to and fro for 3 s
-	-- and more - 89 WOBBLEs in the stall log of the test runs) (and in plain sight of it, nothing
-	-- between: under a plate's lip its goal on top lay 20 off, through the plate)
+	--
+	--
 	if stuck > 1 and dwp < 45 and not util.TraceLine({ start = pos + up * 8, endpos = wp + up * 4, mask = MASKW, filter = function(e) return e ~= b and not e.AGPReplicator end }).Hit then
 		if rt and i and rt[i + 1] then
 			nextWaypoint(b) R.Stat("mover: close to its waypoint, no nearer 1 s - the next")
@@ -309,10 +309,10 @@ function M.Step(b, ph, pos, up, fwd, dt)
 	-- FOLLOW: along the felt map
 	local ft, fu, ff = R.FieldWalk(b, pos, up, fwd, wp, speed, dt)
 	if not ft then b.MoverOn = nil return no(b, "felt walk found no step") end
-	-- EDGE: its steps go back and forth (14 up, 14 down, ... - on a wall just under a roof's lip, its goal on the roof:
-	-- the felt walk lands on one side of the edge, then the other; the author saw it "hanging on the lip, glitched
-	-- with its back over it"). 4 turn-rounds within 0.6 s: round the edge in one corner move onto the face beyond it,
-	-- towards its waypoint
+	--
+	--
+	--
+	--
 	local stp = ft - pos
 	local O = b.MoverOsc
 	if not O then O = { n = 0, t = now } b.MoverOsc = O end
@@ -327,10 +327,10 @@ function M.Step(b, ph, pos, up, fwd, dt)
 		f = f - up * f:Dot(up)
 		if f:LengthSqr() > 1 then
 			f:Normalize()
-			-- the face beyond the edge: its normal about f, lying behind the face it is on (over a roof, from the wall)
-			-- (48 and 64 too: hanging 40 under the top of a wall with a cornice - gm_flatgrass's platform, 16 high, 32 out - the
-			-- spots 12-36 up all lay inside the cornice, nothing was found, and it rocked there for seconds, upside down under
-			-- it, "back and forth, no face beyond the edge found" 447 times in one play test)
+			--
+			--
+			--
+			--
 			local probe = R.TestOn and R.TestOn.edgeProbe and {}
 			for _, d in ipairs((R.TestOff and R.TestOff.edgeFar) and { 24, 36, 12 } or { 24, 36, 12, 48, 64 }) do
 				local st = pos + f * d - up * 14

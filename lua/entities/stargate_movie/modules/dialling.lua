@@ -351,13 +351,13 @@ function ENT.Sequence:Dial(inbound,fast,fail,busy)
 				end
 				if (classicmode) then
 					if (not sgctype) then
-						action:Add({f=self.ChevronSound,v={self,s,false,false,false,true},d=1.7}); -- Chevron Locked
-						action:Add({f=self.ActivateChevronLight,v={self,s,true},d=0.8}); -- Chevron lights up
+						action:Add({f=self.ChevronSound,v={self,s,false,false,false,true},d=(self.AGPRim and 0.3 or 1.7)}); -- Chevron Locked
+						action:Add({f=self.ActivateChevronLight,v={self,s,true},d=(self.AGPRim and 2.2 or 0.8)}); -- Chevron lights up (AGP: the drawn gate: as soon as clamp and points have gripped)
 					end
 				else
 					if (chevlight) then
-						action:Add({f=self.ChevronSound,v={self,s},d=1.7}); -- Chevron Locked
-						action:Add({f=self.ActivateChevronLight,v={self,s,true},d=0.8});
+						action:Add({f=self.ChevronSound,v={self,s},d=(self.AGPRim and 0.3 or 1.7)}); -- Chevron Locked
+						action:Add({f=self.ActivateChevronLight,v={self,s,true},d=(self.AGPRim and 2.2 or 0.8)});
 					else
 						action:Add({f=self.ChevronSound,v={self,s},d=2.5}); -- Chevron Locked
 					end

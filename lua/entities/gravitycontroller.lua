@@ -63,29 +63,10 @@ function ENT:TriggerInput(iname, value)
 			self:ActivateIt(false)
 		end
 	end
-	if(iname == "AirbrakeX") then
-		if value > 100 then
-			value = 100
-		end
-		self.AirbrakeX = value
-	end
-	if(iname == "AirbrakeY") then
-		if value > 100 then
-			value = 100
-		end
-		self.AirbrakeY = value
-	end
-	if(iname == "AirbrakeZ") then
-		if value > 100 then
-			value = 100
-		end
-		self.AirbrakeZ = value
-	end
-	if(iname == "GlobalBrake") then
-		if value > 100 then
-			value = 100
-		end
-		self.brakepercent = value
+	-- AGP: the brakes read the settings table; these four inputs wrote to values nothing read (they did nothing).
+	local brake = ({AirbrakeX="fAirbrakeX",AirbrakeY="fAirbrakeY",AirbrakeZ="fAirbrakeZ",GlobalBrake="fBrakePercent"})[iname]
+	if(brake and self.ConTable and self.ConTable[brake]) then
+		self.ConTable[brake][2] = math.Clamp(tonumber(value) or 0, 0, 100)
 	end
 	if(iname == "ZPos") then
 		self.ZPos = value
@@ -269,7 +250,7 @@ end
 function ENT:Think()
 	if !self.ConTable or table.Count(self.ConTable)==0 then self:Remove() return end
 	local crt = CurTime()
-	if crt>self.NextCheckConstrained and self.ConTable["bLiveGravity"]==1 and self.ConTable["bBrakeOnly"][2] == 0 or self.ConTable["bSGAPowerNode"][2]==1 then
+	if crt>self.NextCheckConstrained and (self.ConTable["bLiveGravity"]==1 and self.ConTable["bBrakeOnly"][2] == 0 or self.ConTable["bSGAPowerNode"][2]==1) then   -- (AGP: once a second; a power node looked through its whole build every tick)
 		local t=constraint.GetAllConstrainedEntities(self.Entity)
 			for _,e in pairs(t) do
 				if e.phys and IsValid(e.Phys) and e.phys:IsGravityEnabled() == self.Active then

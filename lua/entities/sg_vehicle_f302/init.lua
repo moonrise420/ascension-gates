@@ -197,6 +197,10 @@ end
 function ENT:HealthRepair(health)
     self.EntHealth = health
     self:SetWire("Health", health)
+    -- AGP: a repaired hull brings the systems back (they stayed off for good)
+    if (health > 250) then self.MissileDisable = false end
+    if (health > 200) then self.TurretDisabled = false end
+    if (health > 125) then self.EngineDamaged = false end   -- (its speed comes back in Think)
 end
 
 function ENT:OnRemove()
@@ -267,8 +271,10 @@ function ENT:ToggleCockpit()
                     end
                 end)
 
-                self.Cockpit.CollisionGroup = self.Cockpit:GetCollisionGroup()
-                self.Cockpit:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
+                if (IsValid(self.Cockpit)) then
+                    self.Cockpit.CollisionGroup = self.Cockpit:GetCollisionGroup()
+                    self.Cockpit:SetCollisionGroup(COLLISION_GROUP_IN_VEHICLE)
+                end
             else
                 self.CockpitAnim:Fire("setanimation", "close", "0")
 
@@ -278,7 +284,7 @@ function ENT:ToggleCockpit()
                     end
                 end)
 
-                if (self.Cockpit.CollisionGroup) then
+                if (IsValid(self.Cockpit) and self.Cockpit.CollisionGroup) then
                     self.Cockpit:SetCollisionGroup(self.Cockpit.CollisionGroup)
                 end
             end
@@ -570,6 +576,7 @@ function ENT:Flares()
 end
 
 function ENT:ToggleWheels()
+    if (not (IsValid(self.Wheels) and IsValid(self.WheelsAnim) and IsValid(self.WheelPhys))) then return end   -- (the gear was removed)
     if (self.WheelsOpen) then
         self.WheelsAnim:Fire("setanimation", "close", "0")
         self.WheelsOpen = false
@@ -594,7 +601,7 @@ function ENT:EjectorSeat()
         if (self.Inflight) then
             local e = ents.Create("prop_vehicle_prisoner_pod")
             e:SetModel("models/nova/airboat_seat.mdl")
-            e:SetPos(self.PilotSeat:GetPos() + self:GetUp() * 75)
+            e:SetPos((IsValid(self.PilotSeat) and self.PilotSeat or self):GetPos() + self:GetUp() * 75)
             e:SetAngles(self:GetAngles())
             e:Spawn()
             e:Activate()
@@ -609,9 +616,12 @@ function ENT:EjectorSeat()
             p:Spawn()
             p:Activate()
             p:SetParent(e)
-            self.PilotSeat:Remove()
-            self.Cockpit:SetParent()
-            self.Cockpit:GetPhysicsObject():ApplyForceCenter(VectorRand() * 40000 + self:GetUp() * self:GetVelocity():Length() * 5000)
+            if (IsValid(self.PilotSeat)) then self.PilotSeat:Remove() end
+            if (IsValid(self.Cockpit)) then
+                self.Cockpit:SetParent()
+                local phys = self.Cockpit:GetPhysicsObject()
+                if (IsValid(phys)) then phys:ApplyForceCenter(VectorRand() * 40000 + self:GetUp() * self:GetVelocity():Length() * 5000) end
+            end
             local pilot = self.Pilot
             self:Exit()
             pilot:EnterVehicle(e)
@@ -629,7 +639,7 @@ end
 
 --################## Removes the ejector seat when you get out. @RononDex
 hook.Add("PlayerLeaveVehicle", "F302EjecterSeatExit", function(p, v)
-    if (IsValid(p and v)) then
+    if (IsValid(p) and IsValid(v)) then
         -- AGP: only the ejector seat; the passenger seat (also IsF302Seat) was removed when its passenger got out
         if (v.AGPEjectorSeat) then
             v:Remove()

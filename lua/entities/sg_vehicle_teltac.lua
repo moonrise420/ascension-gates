@@ -209,6 +209,10 @@ if SERVER then
         self.EntHealth = health
         self:SetWire("Health", health)
         self:SetNWInt("health", self.EntHealth)
+        -- AGP: a repaired hull brings the systems back (they stayed off for good)
+        if (health > 1500) then self.CanFire = true end
+        if (health > 1000) then self.CanCloak = true end
+        if (health > 500) then self.CanJump = true end
     end
 
     function ENT:OnRemove()
@@ -252,7 +256,7 @@ if SERVER then
         end
         if (AGP and AGP.ShipShieldThink) then AGP.ShipShieldThink(self) end -- AGP: shield state for the HUD
 
-        if (IsValid(self.InRing and self.OutRing)) then
+        if (IsValid(self.InRing) and IsValid(self.OutRing)) then
             if (self.Inflight and not self.LandingMode) then
                 self.InRing.Busy = true
                 self.OutRing.Busy = true
@@ -943,7 +947,7 @@ if CLIENT then
                 view.angles = angle
             elseif (self.FPV == 2) then
                 local pos = self:LocalToWorld(Vector(0, 0, 10))
-                local angle = self.Entity:GetAngles() + Angle(90, 0, 0)
+                local angle = self.Entity:LocalToWorldAngles(Angle(90, 0, 0))   -- (straight down through the hull also in a turn)
                 view.origin = pos
                 view.angles = angle
             end

@@ -1,11 +1,4 @@
 
-hook.Add("SetupPlayerVisibility","ScreenPVSChecks",function(ply)
-  for _,ent in pairs(ents.FindByClass("gmod_sg_monitor")) do
-    if ent.On and ent.Screen == 6 and IsValid(ent.Server) and IsValid(ent.Server.LockedGate) and ply:TestPVS(ent) then
-      AddOriginToPVS(ent.Server.LockedGate:GetPos())
-    end
-  end
-end)
 ---------------------
 -- Screen: IDC s1 --
 -- Author: glebqip --
@@ -42,7 +35,7 @@ else
   function SCR:Draw(MainColor, SecondColor, ChevBoxesColor)
   local gate = self:GetServerEntity("Gate")
   if self:GetServerBool("Connected",false) and IsValid(gate) then
-    render.RenderView( {
+    AGP.RenderView( {
       origin = gate:LocalToWorld(Vector( 26, 0, 120 )), -- change to your liking
       angles = gate:LocalToWorldAngles(Angle( 0, 180, 20 )), -- change to your liking
       x = 1,

@@ -31,9 +31,17 @@ function ENT.Sequence:Dial(inbound,fast,fail)
 		address = {};
 	end
 	--################# INBOUND AND DHD (fast) DIAL
-	if(fast or not fast) then
-		local t = self.Entity.Target;
-		action:Add({f=self.SetStatus,v={self,false,true,true},d=0}); -- The first true tells, "we are in use", but the last tells wire NOT to indicate us as "Active". Otherwise, on a slow dial-in, a gate becomes "Wire-Active" even if it's not currently dialling
+	local t = self.Entity.Target;
+	if (inbound and not fast and IsValid(t) and t.IsNewSlowDial) then
+		-- AGP: called slowly, as the normal gates do it: wait for the caller's last chevron, then open with it. Without
+		-- this the caller was open seconds before this gate, had no way out and killed who walked in
+		action:Add({f=self.SetStatus,v={self,false,true,true},d=0.6});
+		action:Add({f=self.SetStatus,v={self,false,true},d=0.1});
+		action = self.Sequence:InstantOpen(action,self:CalcDelaySlow(t,true),false,true);
+	else
+		local wait = 0;
+		if (inbound and not fast and IsValid(t)) then wait = math.max(0,t:DialSlowTime(math.Clamp(count-1,7,9),self)) end -- AGP: the caller's slow dialling
+		action:Add({f=self.SetStatus,v={self,false,true,true},d=wait}); -- The first true tells, "we are in use", but the last tells wire NOT to indicate us as "Active". Otherwise, on a slow dial-in, a gate becomes "Wire-Active" even if it's not currently dialling
 		action:Add({f=self.SetStatus,v={self,false,true},d=0.1}); -- The 0.1 seconds prevents a bug where an incoming call overrides an outgoing (slow dial) and the first chevrons stays disabled (so we need definitely a shot delay!) - This additional 0.1 we take here has been removed on the chevron7-lock delay in the for loop below
 		local add = 0
 		if (IsValid(t)) then
@@ -88,6 +96,7 @@ function ENT.Sequence:InstantOpen(action,delay,instant,inbound,slow,nox,fail)
 	for i=1,7 do
 		action:Add({f=self.ActivateChevron,v={self,i,true},d=0});
 	end
+	if (inbound and not nox) then action:Add({f=self.EmitSound,v={self.Entity,self.Sounds.Lock,90,math.random(98,103)},d=0}) end -- AGP: heard, as at the normal gates
 	local dialaddress = "";
 	for i=1,chevs do
 		if (self.DialledAddress[i] != nil) then

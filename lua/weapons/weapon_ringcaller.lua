@@ -83,7 +83,7 @@ function SWEP:FindRing()
 				ring = v;
 			end
 		end
-		if(v:GetClass() == "ring_base_goauld" and not v.Busy) then
+		if((v:GetClass() == "ring_base_goauld" or v:GetClass() == "ring_base_film") and not v.Busy) then
 			local len = (trace.HitPos-v:GetPos()):Length();
 			if(len < dist) then
 				dist = len;
@@ -147,7 +147,7 @@ end
 
 --################### Tell a player how to use this @aVoN
 function SWEP:DrawHUD()
-	draw.WordBox(8,ScrW()-315,ScrH()-50,AGP.L("agp_ui_primary_call_nearest_rings_secondary_open", "Primary: call the nearest rings    Secondary: open the dial menu"),"Default",Color(0,0,0,80),Color(255,220,0,220));
+	AGP.HintBox(315, ScrH()-50,AGP.L("agp_ui_primary_call_nearest_rings_secondary_open", "Primary: call the nearest rings    Secondary: open the dial menu"),"Default",Color(0,0,0,80),Color(255,220,0,220));
 end
 
 -- AGP: CAP's own first-person model again - the remote, the grip and the button presses exactly as they were - with the

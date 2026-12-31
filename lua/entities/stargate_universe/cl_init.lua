@@ -55,7 +55,7 @@ ENT.SpritePositions = {
 }
 
 function ENT:Initialize()
-	self.Emitter = ParticleEmitter(self.Entity:GetPos());
+	self.Emitter = AGP.KeepEmitter(self, ParticleEmitter(self.Entity:GetPos()));
 	self.DestinyConsoleRange = StarGate.CFG:Get("destiny_console","range",1000);
 	self.Entity:SetNWBool( "Smoke", false );
 	local snd = "stargate/universe/steam.wav";
@@ -158,9 +158,11 @@ function ENT:Draw()
 	local col = Color(self.ChevronColor.r,self.ChevronColor.g,self.ChevronColor.b,50); -- Decent please -> Less alpha
 	local col2 = Color(self.ChevronColor.r,self.ChevronColor.g,self.ChevronColor.b,40); -- Decent please -> Less alpha
 	if (IsValid(self.Gate)) then
+		local lights = self.Entity:GetNetworkedEntity("GateLights",self.Gate);
+		if (not IsValid(lights)) then lights = self.Gate end   -- (not known to this game yet)
 		for i=1,18 do
 			if(self.Entity:GetNWBool("chevron"..i,false)) then
-				local endpos = self.Entity:GetNetworkedEntity("GateLights",self.Gate):LocalToWorld(self.SpritePositions[i]);
+				local endpos = lights:LocalToWorld(self.SpritePositions[i]);
 				if StarGate.LOSVector(EyePos(), endpos, LocalPlayer(), 10) then
 					render.DrawSprite(endpos,24,24,col);
 				end

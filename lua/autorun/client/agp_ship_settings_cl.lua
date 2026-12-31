@@ -16,18 +16,21 @@ local TIPS = {
     agp_hatak_weapon_charge = { "agp_ship_tip_wcharge", "Yes: each volley uses part of the cannons' charge; it refills with the weapons' power (about 30 s from empty). No: they fire as fast as they cool down." },
     agp_hatak_glider_respawn = { "agp_ship_tip_gliderrespawn", "Yes: a lost or destroyed glider comes back on its pad." },
     agp_hatak_glider_respawn_time = { "agp_ship_tip_gliderrespawntime", "Seconds until a lost glider comes back." },
+    agp_mothership_health = { "agp_ship_tip_mshealth", "100 % = as made. Hull and shield of new ships." },
+    agp_mothership_damage = { "agp_ship_tip_msdamage", "100 % = as made. Cannons, volley and dome weapon." },
+    agp_mothership_dome = { "agp_ship_tip_msdome", "Allow the heavy beam of Anubis' mothership (right mouse button, every 20 s)." },
     agp_ship_shield_visible = { "agp_ship_tip_shieldvis", "Always: every ship's shield bubble glows faintly while the shield is up. Otherwise it only shows when it is hit or switched on or off." },
     agp_ship_destruct_time = { "agp_ship_tip_destructtime", "Seconds from pressing the self-destruct key to the explosion. A second press blows the ship up at once." },
     agp_ship_power = { "agp_ship_tip_spower", "Yes: a weapon or shield on a StarCore ship takes the ship's power - its ZPMs, generators and batteries first, else the ship's own power." },
     agp_weapon_balance = { "agp_ship_tip_wbalance", "Series power: weapons hit ships as hard as in the series, hand weapons barely scratch a hull. AGP sandbox: every weapon's own damage." },
 }
-local page
+local pages = {}
 
 local function set(name, value)
     net.Start("agp_ship_set"); net.WriteString(name); net.WriteInt(value, 32); net.SendToServer()
 end
 
-local function refresh()
+local function refreshPage(page)
     if (not IsValid(page)) then return end
     for _, c in ipairs(page.AGPControls or {}) do
         if (IsValid(c)) then
@@ -39,6 +42,7 @@ local function refresh()
         page.AGPWho:SetText(state.admin and L("agp_ship_admin", "You can change the server settings.") or L("agp_ship_notadmin", "Server settings: only admins can change them."))
     end
 end
+local function refresh() for _, page in pairs(pages) do refreshPage(page) end end
 
 net.Receive("agp_ship_state", function()
     state.admin = net.ReadBool()
@@ -46,12 +50,12 @@ net.Receive("agp_ship_state", function()
     refresh()
 end)
 
-local function build(panel)
+-- a page's controls: a choice and a slider that show and change a server setting
+local function controls(panel, name, title)
     panel:ClearControls()
-    page = panel
+    if (panel.SetLabel) then panel:SetLabel(title) end
+    pages[name] = panel
     panel.AGPControls = {}
-    panel:Help(L("agp_ship_title_hatak", "Ha'tak"))
-    panel.AGPWho = panel:Help("")
     local function tip(ctrl, name)   -- one short line on what the setting does, shown when the mouse is over it
         local t = TIPS[name]
         if (t) then ctrl:SetTooltip(L(t[1], t[2])) end
@@ -60,20 +64,13 @@ local function build(panel)
         local cb, lbl = panel:ComboBox(label)
         tip(cb, name); if (IsValid(lbl)) then tip(lbl, name) end
         if (AGP.StyleCombo) then AGP.StyleCombo(cb) end
-        for v, t in SortedPairs(opts) do cb:AddChoice(t, v) end   -- in order: option id = value + 1
+        cb.AGPIds = {}   -- (value -> option: not every list starts at 0; the blast size showed one step too much)
+        for v, t in SortedPairs(opts) do cb.AGPIds[v] = cb:AddChoice(t, v) end
         cb.AGPName = name
         cb.OnSelect = function(_, _, _, v) if (not cb.AGPFilling) then set(name, v) end end
-        cb.AGPUpdate = function(self2, v) self2.AGPFilling = true; self2:ChooseOptionID(v + 1); self2.AGPFilling = nil end
+        cb.AGPUpdate = function(self2, v) if (not self2.AGPIds[v]) then return end self2.AGPFilling = true; self2:ChooseOptionID(self2.AGPIds[v]); self2.AGPFilling = nil end
         table.insert(panel.AGPControls, cb)
     end
-    choice("agp_hatak_hijack", L("agp_ship_hijack", "Hijacking"), {
-        [0] = L("agp_ship_hijack0", "Crew only (owner + friends)"),
-        [1] = L("agp_ship_hijack1", "Control crystal"),
-        [2] = L("agp_ship_hijack2", "Anyone may use the consoles"),
-    })
-    choice("agp_hatak_friendly_fire", L("agp_ship_ff", "Weapons fire at owner and friends"), {
-        [0] = L("agp_ship_no", "No"), [1] = L("agp_ship_yes", "Yes"),
-    })
     local function slider(name, label, mn, mx)
         local s = panel:NumSlider(label, nil, mn, mx, 0)
         s.AGPName = name
@@ -85,6 +82,21 @@ local function build(panel)
         s.AGPUpdate = function(self2, v) self2.AGPFilling = true; self2:SetValue(v); self2.AGPFilling = nil end
         table.insert(panel.AGPControls, s)
     end
+    return choice, slider
+end
+
+local function build(panel)
+    local choice, slider = controls(panel, "ships", L("agp_ship_title", "AGP Ships"))
+    panel:Help(L("agp_ship_title_hatak", "Ha'tak"))
+    panel.AGPWho = panel:Help("")
+    choice("agp_hatak_hijack", L("agp_ship_hijack", "Hijacking"), {
+        [0] = L("agp_ship_hijack0", "Crew only (owner + friends)"),
+        [1] = L("agp_ship_hijack1", "Control crystal"),
+        [2] = L("agp_ship_hijack2", "Anyone may use the consoles"),
+    })
+    choice("agp_hatak_friendly_fire", L("agp_ship_ff", "Weapons fire at owner and friends"), {
+        [0] = L("agp_ship_no", "No"), [1] = L("agp_ship_yes", "Yes"),
+    })
     slider("agp_hatak_weapon_range", L("agp_ship_range", "Weapon + radar range (units)"), 2000, 50000)
     slider("agp_hatak_radar_max", L("agp_ship_radarmax", "Radar: most targets shown"), 10, 200)
     slider("agp_hatak_crystal_pull", L("agp_ship_crystalpull", "Power crystals strangers may pull (crew: no limit)"), 0, 15)
@@ -109,6 +121,13 @@ local function build(panel)
         [0] = L("agp_ship_no", "No"), [1] = L("agp_ship_yes", "Yes"),
     })
     slider("agp_hatak_glider_respawn_time", L("agp_ship_gliderrespawntime", "Glider bay: seconds until a glider comes back"), 10, 600)
+    -- Ra's ship, Apophis' and Anubis' motherships
+    panel:Help(L("agp_ship_title_ms", "Goa'uld motherships (Ra, Apophis, Anubis)"))
+    slider("agp_mothership_health", L("agp_ship_mshealth", "Hull and shield (%)"), 25, 400)
+    slider("agp_mothership_damage", L("agp_ship_msdamage", "Weapon strength (%)"), 0, 400)
+    choice("agp_mothership_dome", L("agp_ship_msdome", "Dome weapon allowed"), {
+        [0] = L("agp_ship_no", "No"), [1] = L("agp_ship_yes", "Yes"),
+    })
     -- every ship with a shield / a self-destruct key
     panel:Help(L("agp_ship_title_all", "All ships"))
     choice("agp_ship_shield_visible", L("agp_ship_shieldvis", "Shield bubble"), {
@@ -141,6 +160,25 @@ local function build(panel)
     refresh()
 end
 
+-- the devices from the series
+local function buildDevices(panel)
+    local choice, slider = controls(panel, "devices", L("agp_dev_title", "AGP Devices"))
+    local yesno = { [0] = L("agp_ship_no", "No"), [1] = L("agp_ship_yes", "Yes") }
+    panel.AGPWho = panel:Help("")
+    panel:Help(L("ent_thors_hammer", "Thor's Hammer"))
+    choice("agp_hammer_labyrinth", L("agp_dev_labyrinth", "Goa'uld land in the labyrinth"), yesno)
+    panel:Help(L("ent_crystal_skull", "Crystal Skull"))
+    slider("agp_skull_time", L("agp_dev_skulltime", "Back after (seconds, 0 = never)"), 0, 3600)
+    panel:Help(L("ent_pin_orb", "Alien Orb"))
+    slider("agp_orb_time", L("agp_dev_orbtime", "Lets go after (seconds, 0 = never)"), 0, 3600)
+    choice("agp_orb_players", L("agp_dev_orbplayers", "Pins players"), yesno)
+    choice("agp_orb_free", L("agp_dev_orbfree", "Pinned players can break free"), yesno)
+    choice("agp_orb_kill", L("agp_dev_orbkill", "Can kill whom it pins"), yesno)
+    RunConsoleCommand("agp_ship_state_request")
+    refresh()
+end
+
 hook.Add("PopulateToolMenu", "AGP.ShipSettings", function()
+    spawnmenu.AddToolMenuOption("Stargate", "Config", "agp_device_settings", L("agp_dev_title", "AGP Devices"), "", "", buildDevices)
     spawnmenu.AddToolMenuOption("Stargate", "Config", "agp_ship_settings", L("agp_ship_title", "AGP Ships"), "", "", build)
 end)

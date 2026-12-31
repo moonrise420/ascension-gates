@@ -45,6 +45,7 @@ function EFFECT:Init( data )
 		end
 		
 	
+	if (emitter) then emitter:Finish() end   -- (closed, or every shot left one open)
 end
 
 //Not used

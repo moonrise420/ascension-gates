@@ -17,6 +17,7 @@
 */
 EFFECT.Material = Material("zup/stargate/eventhorizon_establish"); -- Normal "white" overlay
 EFFECT.Collapse = Material("zup/stargate/eh_closing"); -- Thanks to flyboi who sent me this good material!
+local CLOSE_COL = Vector(185/255,185/255,205/255);
 --################# Init @aVoN
 function EFFECT:Init(data)
 	if (not StarGate.VisualsMisc("cl_stargate_effects",true)) then return end
@@ -75,6 +76,8 @@ function EFFECT:Render()
 		self.Material = Material("zup/stargate/eventhorizon_establish");
 	end
 
+	local agpC = (AGPKawooshHD and AGPKawooshHD.Mat("zup/stargate/eh_closing")) or self.Collapse; -- AGP: the same patches, 4x sharper (cl_stargate_eh_hd)
+	local agpE = (AGPKawooshHD and AGPKawooshHD.Mat("zup/stargate/eventhorizon_establish")) or self.Material; -- AGP: the same white layer, sharper
 	self.Parent.AllowBacksideDrawing = nil; -- Disable backside drawing!
 	local mul = math.sin(math.pi*(CurTime()-self.Spawned)/self.LifeTime);
 	if(mul > 0) then
@@ -93,10 +96,12 @@ function EFFECT:Render()
 				local pos = self.Entity:GetPos();
 				local normal = self.Entity:GetForward();
 				-- Took me 3 hours to figure out how to manually animate a texture. Well, that's the solution
-				self.Collapse:SetInt("$frame",frame);
-				render.SetMaterial(self.Collapse);
-				render.DrawQuadEasy(pos,normal,self.Size,self.Size,Color(255,255,255,255),self.Angle); -- Draw from the front
-				render.DrawQuadEasy(pos,-1*normal,self.Size,self.Size,Color(255,255,255,255),-1*self.Angle); -- Draw from the back
+				agpC:SetInt("$frame",frame);
+				render.SetMaterial(agpC);
+				if (not (self.Parent.AGPPatches and self.Parent:AGPPatches(agpC,self.Angle))) then -- (AGP: the Supergate's own, out to its ring)
+					render.DrawQuadEasy(pos,normal,self.Size,self.Size,Color(255,255,255,255),self.Angle); -- Draw from the front
+					render.DrawQuadEasy(pos,-1*normal,self.Size,self.Size,Color(255,255,255,255),-1*self.Angle); -- Draw from the back
+				end
 				render.MaterialOverride(0);
 			else
 				self.Parent:SetNoDraw(true);
@@ -110,9 +115,9 @@ function EFFECT:Render()
 			self.Entity:SetColor(Color(185,185,205,math.Clamp((mul^pow)*255,1,255)));
 			-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought
 			-- over the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
-			render.MaterialOverride(self.Material);
+			render.MaterialOverride(agpE);
 			render.DepthRange(0,0.99999);
-			self.Entity:DrawModel();
+			if (not (self.Parent.AGPLight and self.Parent:AGPLight(math.Clamp(mul^pow,1/255,1),CLOSE_COL))) then self.Entity:DrawModel() end -- (AGP: the Supergate's own disc, out to its ring)
 			render.DepthRange(0,1);
 			render.MaterialOverride();
 		end

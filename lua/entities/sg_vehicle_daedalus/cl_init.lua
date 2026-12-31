@@ -59,7 +59,7 @@ local Pressed = false
 function ENT:Initialize()
     self.Vehicle = "Daedalus"
     self.KBD = self.KBD or KBD:CreateInstance(self)
-    self.FXEmitter = ParticleEmitter(self:GetPos())
+    self.FXEmitter = AGP.KeepEmitter(self, ParticleEmitter(self:GetPos()))
     LocalPlayer().ViewMode = 0
     LocalPlayer().RailgunEnable = 0
     LocalPlayer().HUDEnable = true
@@ -162,8 +162,8 @@ function DaedalusHUD()
         -- Daedalus has no hangars (the texture keeps them for the walk-in Daedalus planned later)
         local cut = 0.595
         surface.DrawTexturedRectUV(0, ScrH() - 512 + 512 * cut, 256, 512 * (1 - cut), 0, cut, 1, 1)
-        -- AGP: the right plates without the top "Hyperdrive" plate; that plate moves to the left, where the hangar bays
-        -- were (texture pixels: hyperdrive plate x 260-507, y 178-315 of 512 x 1024; drawn at half size)
+        -- AGP: the right plates without the top "Hyperdrive" plate; that plate moves to the left, where the hangar
+        -- bays were (texture pixels: hyperdrive plate x 260-507, y 178-315 of 512 x 1024; drawn at half size)
         local rcut = 0.315
         surface.SetTexture(MainHud_right)
         surface.SetDrawColor(255, 255, 255, 255)

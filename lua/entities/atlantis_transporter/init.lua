@@ -228,13 +228,20 @@ function ENT:CreateDoors(ply,spawner,protect)
 	self.Button2=d
 end
 
+-- (names of any length: with a very long one the message that opens the edit window was too big, it never opened again)
+local function shortName(s)
+	s = s:Trim();
+	if (#s > 64) then s = s:sub(1,64):gsub("[\192-\255][\128-\191]*$",""); end
+	return s;
+end
+
 function ENT:SetAtlNameGrp(name,grp,ply,wire)
 	if not IsValid(self) then return end
 	name = name or "";
-	name = name:Trim();
+	name = shortName(name);
 
 	grp = grp or "";
-	grp = grp:Trim();
+	grp = shortName(grp);
 
 	if (name!="") then
 		-- No multiple rings please!
@@ -264,7 +271,7 @@ end
 function ENT:SetAtlName(name)
 	if not IsValid(self) then return end
 	name = name or "";
-	name = name:Trim();
+	name = shortName(name);
 	if (name!="") then
 		-- No multiple rings please!
 		for _,v in pairs(ents.FindByClass("atlantis_transporter")) do
@@ -284,7 +291,7 @@ end
 function ENT:SetAtlGrp(grp)
 	if(not IsValid(self)) then return end;
 	grp = grp or "";
-	grp = grp:Trim();
+	grp = shortName(grp);
 	if (grp!="") then
 		-- No multiple rings please!
 		for _,v in pairs(ents.FindByClass("atlantis_transporter")) do
@@ -623,6 +630,7 @@ function ENT:DoTeleport(target)
 						v:SetEyeAngles(ang + Angle(0,ang2,0));
 					else
 						v:SetAngles(ang + Angle(0,ang2,0));
+						StarGate.AGPJumped(v);
 					end
 					self.EntsTP[v] = true;
 					self.Target.Fail = false;
@@ -661,6 +669,7 @@ function ENT:DoTeleport(target)
 					end
 					ent:SetPos(pos)
 					ent:SetAngles(ang + Angle(0,ang2,0));
+					StarGate.AGPJumped(ent);
 					self.EntsTP[v] = true;
 					if (v:IsNPC()) then
 						self.Target.Fail = false;

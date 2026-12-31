@@ -452,6 +452,11 @@ if CLIENT then
         self.FlySound:Stop()
     end
 
+    -- its own eye looks out of the ball: the ball is not in its own picture
+    local function ownEye(self) return AGP.KinoEye == self or LocalPlayer():GetViewEntity() == self end
+    function ENT:Draw(flags) if (not ownEye(self)) then self:DrawModel(flags) end end
+    function ENT:DrawTranslucent(flags) if (not ownEye(self)) then self:DrawModel(flags) end end
+
     function ENT:StartClientsideSound()
         self.FlySound:SetSoundLevel(80)
         self.FlySound:PlayEx(1, 80)

@@ -169,6 +169,15 @@ function PANEL:PerformLayout()
         surface.SetFont(self.Label.AGPFont or "DermaDefault")
         local tw = surface.GetTextSize(self.Label:GetText() or "")
         self.Label:SetFont(tw > w * 0.6 - 6 and "AGPSmall" or self.Label.AGPFont)
+        -- (still too long: two lines, the key stays beside it)
+        surface.SetFont("AGPSmall")
+        local two = tw > w * 0.6 - 6 and surface.GetTextSize(self.Label:GetText() or "") > w * 0.6 - 6
+        if (two ~= (self.AGPTwo or false)) then
+            self.AGPTwo = two
+            self.Label:SetWrap(two)
+            self:SetTall(two and 30 or 20)
+            return
+        end
     end
     self.Key:SetPos(w * 0.6 + 2, 0)
     self.Key:SetSize(w * 0.4 - 4, h)

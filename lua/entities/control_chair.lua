@@ -66,8 +66,9 @@ if CLIENT then
 
             hook.Add("HUDPaint", tostring(self.Entity) .. "CChair", function()
             -------- Bottom Left--------------------------------------------------------------------------------
-                local w = -930
-                local h = -310
+                -- (from the screen's corners: the fixed numbers fitted 1920 x 1080 only, on a smaller screen half of it was off the edge)
+                local w = 30 - ScrW() / 2
+                local h = 230 - ScrH() / 2
 
                 surface.SetTexture(self.Controlchair_bottomleft)
                 surface.SetDrawColor(Color(255, 255, 255, 255))
@@ -95,8 +96,7 @@ if CLIENT then
 
 
             -------- Bottom Right--------------------------------------------------------------------------------
-                w = 655
-                h = -310
+                w = ScrW() / 2 - 305
                 surface.SetTexture(self.Controlchair_bottomright)
                 surface.SetDrawColor(color_white)
                 surface.DrawTexturedRect(ScrW() / 2 - 42 + w, ScrH() / 2 - 50 - h, 360, 360)
@@ -276,7 +276,9 @@ if CLIENT then
         local Chair_init = p:GetNWInt("chair_initialized")
 
         if (IsValid(self)) then
-            if (Chair_init > 0) then
+            -- (this chair only: every chair in sight lit up when one was sat in)
+            local mine = p:GetNWEntity("ScriptedVehicle", NULL)
+            if (Chair_init > 0 and (mine == self or not IsValid(mine) and p:GetPos():DistToSqr(self:GetPos()) < 22500)) then
                 if (StarGate.VisualsMisc("cl_chair_dynlights")) then
                     local dynlight = DynamicLight(self:EntIndex() + 4096)
                     dynlight.Pos = pos
@@ -610,18 +612,23 @@ if SERVER then
 
 
     function ENT:HandleMessageFromClient(ply, originEntity, receiverEntityID, subject, ...)
-        if originEntity:GetClass() ~= self:GetClass() then return end   -- only messages from our own chair
+        if (originEntity ~= self or not IsValid(ply)) then return end   -- only messages from our own chair
 
         local data1 = select(1, ...)
         local data2 = select(2, ...)
         local data3 = select(3, ...)
 
 
+        -- (the message comes from a player's game: the C menu's two only for who may change this chair, the rest only for its pilot)
+        if (subject == "ToggleChairMode" or subject == "ToggleChairMode_Atlantis") then
+            if (not gamemode.Call("CanProperty", ply, "agp_chairmodify", self)) then return end
+        elseif (self.Pilot ~= ply) then return end
+
         if subject == "ControlChair_Relay_from_client_target" then
             self:UpdateTarget(data1)
         elseif subject == "ToggleChairMode_Atlantis" then 
 
-            local entity = data1
+            local entity = self
             if (util.IsValidModel("models/soclesiege.mdl")) then       
                 ply:EmitSound( "buttons/button24.wav" )
                 AGP.SayAs(ply, "info", "agp_chair_version", "Chair version switched")
@@ -639,7 +646,7 @@ if SERVER then
             end
 
         elseif subject == "ToggleChairMode" then 
-                local entity = data1
+                local entity = self
                 ply:EmitSound( "buttons/button24.wav" )
                 AGP.SayAs(ply, "info", "agp_chair_type", "Chair type switched")
                 entity:SwitchType()
@@ -673,7 +680,7 @@ if SERVER then
 
     function ENT:OnRemove()
         self:AGPEndManual() -- AGP: drone camera back / off
-        if (self.Pilot) then
+        if (IsValid(self.Pilot)) then -- AGP: he may have left the server
             self.Pilot:SetNWBool("Control",false)
             self.Pilot:SetNWBool("Controlling",false)
         end
@@ -711,6 +718,7 @@ if SERVER then
         	e:SetSkin(0)
         end
         self.Chair = e
+        e:DeleteOnRemove(self)     -- (the seat taken away with the remover tool: the whole chair goes, not a base without its seat)
         e.AGPControlChair = self   -- AGP: E on the seat itself (a separate prop) works like E on the chair
         self:SetNetworkedEntity("Chair", self.Chair)
         p:SetNWInt("chair_initialized", 0)
@@ -805,7 +813,7 @@ if SERVER then
     function ENT:DeactivateChair(p)
         self:AGPEndManual() -- AGP: leaving the chair always ends the drone camera
         self.AGPFireHeld, self.AGPAltHeld = false, false
-        if (self.Pilot) then
+        if (IsValid(self.Pilot)) then
             self.Pilot:SetNWBool("Control",false)
             self.Pilot:SetNWBool("ControlChair_InChair", false)
 
@@ -814,7 +822,6 @@ if SERVER then
             else
                 self.Pilot:SetNWInt("chair_initialized", 1)
             end
-        end
 
         self.Pilot:UnSpectate()
         self.Pilot:DrawWorldModel(true)
@@ -825,6 +832,7 @@ if SERVER then
         if (AGP and AGP.ShipRespawnPilot) then AGP.ShipRespawnPilot(self.Pilot) else self.Pilot:Spawn() end -- AGP: keeps armour and ammo, no Ha'tak bunk move (agp_ship_shield.lua)
         self.Pilot:SetParent()
         self.Pilot:SetPos(self:GetPos() + self:GetRight() * 60 + self:GetUp() * 20)
+        end
 
         if (IsValid(self.Chair)) then
             if (self.Antarticatype) then
@@ -835,13 +843,15 @@ if SERVER then
         end
 
         self.PilotViewing = false
+        if (IsValid(self.Pilot)) then
         self.Pilot:SetNWBool("Chair_viewing",false)
         SendMessageToClient(self.Pilot, self, "controlchair_interact",false)
 
         self.Pilot:SetParent()
         self.Pilot:SetNWEntity("chair", NULL)
+        end
         self:SupplyResource("energy", 500)
-        self.Ragdoll:Remove()
+        if (IsValid(self.Ragdoll)) then self.Ragdoll:Remove() end
         self.Controlling = false
         self.NextUse = CurTime() + 3
         self.Nextthink = false
@@ -850,27 +860,21 @@ if SERVER then
     end
     function ENT:ChairClickwire(ChairclickT,clickposition,player)
 
-        local inputs = WireLib.GetPorts(ChairclickT)
+        if (not isentity(ChairclickT) or not isvector(clickposition)) then return end
+        local inputs = IsValid(ChairclickT) and WireLib.GetPorts(ChairclickT) or nil
         local alt = player:KeyDown(IN_SPEED)
 
-        local Controlchair = player:GetNWEntity("chair",NULL):GetParent()
+        local Controlchair = self
 
 
         local playernumber = player:GetNWInt("ChairWireNumber",0)
 
-        if ChairclickT:GetClass() == "cap_doors_frame" then
-             for i=1,#inputs do
-             end
+        if (inputs and inputs[1] and ChairclickT:GetClass() == "cap_doors_frame") then
             ChairclickT:TriggerInput(inputs[1][1],1)
         elseif (istable(inputs)) then
             
-            if (playernumber == 0) then
-
-
-                 for i=1,# inputs do
-
-                 end
-            else
+            -- (a device with fewer inputs than the number held gave an error; and nobody works a device that prop protection keeps from them)
+            if (playernumber > 0 and inputs[playernumber] and (not ChairclickT.CPPICanTool or ChairclickT:CPPICanTool(player, "wire_adv") ~= false)) then
                 if alt then ChairclickT:TriggerInput(inputs[playernumber][1],0) else ChairclickT:TriggerInput(inputs[playernumber][1],1) end
             end
         else
@@ -980,8 +984,38 @@ if SERVER then
     end)
 
 
+    -- the pilot's keys: 1 = target list, C held = the mouse on the screen. Every chair set these up for itself under the same
+    -- name, so with two chairs on the map only one of them still heard its keys
+    local function chairOf(ply)
+        for _, c in ipairs(ents.FindByClass("control_chair")) do
+            if (c.Controlling and IsValid(c.Pilot) and c.Pilot == ply) then return c end
+        end
+    end
+    hook.Add("PlayerButtonDown", "AGP.ChairKeys", function(ply, button)
+        if (button ~= KEY_1 and button ~= KEY_C) then return end
+        local chair = chairOf(ply)
+        if (not chair) then return end
+        if (button == KEY_C) then
+            ply:SetNWBool("Chair_viewing", true)
+            chair.PilotViewing = true
+            SendMessageToClient(ply, chair, "controlchair_interact", true)
+        elseif (not chair.PilotViewing) then
+            chair:SendTargetList(ply)
+        end
+    end)
+    hook.Add("PlayerButtonUp", "AGP.ChairKeys", function(ply, button)
+        if (button ~= KEY_C) then return end
+        local chair = chairOf(ply)
+        if (not chair) then return end
+        chair.PilotViewing = false
+        ply:SetNWBool("Chair_viewing", false)
+        SendMessageToClient(ply, chair, "controlchair_interact", false)
+    end)
+
     function ENT:Think()
         local curTime = CurTime()
+        -- AGP: who sat in it left the server: the chair is free again (it stayed taken for good)
+        if (self.Controlling and not IsValid(self.Pilot)) then self:DeactivateChair() end
         if curTime >= self.LastCheckTime + 1 then
             -- Run the player detection code every 1 second
             local radius = 128
@@ -1069,7 +1103,7 @@ if SERVER then
                         self.Pilot:SetNetworkedBool("Control",false)
                     	self:EmitSound(self.Sounds.Deactivate2, 100, 120)
                     self:EmitSound(self.Sounds.Deactivate2, 100, 120)
-                    	self.PlayerTouching:SetNWInt("chair_initialized", 0)
+                    	if (IsValid(self.PlayerTouching)) then self.PlayerTouching:SetNWInt("chair_initialized", 0) end
                         self:DeactivateChair(self.Pilot)
                         self:StopSound("tech/asgard_holo_loop.wav") self:StopSound("chair_sound_v2.wav")
                         self:EmitSound(self.Sounds.Deactivate, 100, 60)
@@ -1182,34 +1216,6 @@ if SERVER then
             end
         end
 
-        hook.Add( "PlayerButtonDown", "ControlChair_TargetMenu", function( ply, button )
-        	if (self.Controlling and IsValid(self.Pilot) and self.Pilot == ply) then
-				if (button == KEY_1 and not self.PilotViewing) then   -- AGP: key 1 = target list (was a debug-only class field)
-                    self:SendTargetList(ply)
-				end
-			end
-		end)
-
-        hook.Add( "PlayerButtonDown", "ControlChair_interact_on", function( ply, button )
-            if (self.Controlling and IsValid(self.Pilot) and self.Pilot == ply) then
-                if (button == 13) then
-                    ply:SetNWBool("Chair_viewing",true)
-                    self.PilotViewing = true
-                    SendMessageToClient(self.Pilot, self, "controlchair_interact",true)
-                end
-            end
-        end)
-        hook.Add( "PlayerButtonUp", "ControlChair_interact_off", function( ply, button )
-            if (self.Controlling and IsValid(self.Pilot) and self.Pilot == ply) then
-                if (button == 13) then
-                    self.PilotViewing = false
-                    ply:SetNWBool("Chair_viewing",false)
-                    SendMessageToClient(self.Pilot, self, "controlchair_interact",false)
-                end
-            end
-        end)
-
-
         -- Click functions wiremod
 
 
@@ -1277,7 +1283,7 @@ if SERVER then
 
         if (self.ActiveTime) >= 180 then
             if ((not (self.Touching)) and (not (self.Controlling))) then
-            	self.PlayerTouching:SetNWInt("chair_initialized", 0)
+            	if (IsValid(self.PlayerTouching)) then self.PlayerTouching:SetNWInt("chair_initialized", 0) end
             	if (self.Antarticatype) then
             		self:SetSkin(3)
             	else
@@ -1815,7 +1821,7 @@ end
 
 properties.Add( "Stargate.Controlchair.DoAntartica",
 {
-	MenuLabel	=	"Toggle Type",
+	MenuLabel	=	AGP.L("agp_cm_chair_type", "Toggle Type"), AGPLabel = "agp_cm_chair_type",
 	Order		=	-100,
 	MenuIcon	=	"icon16/plugin_go.png",
 
@@ -1823,9 +1829,7 @@ properties.Add( "Stargate.Controlchair.DoAntartica",
 						if ( !IsValid( ent ) || !IsValid( ply )) then return false end
 						if (ent:GetClass() ~= "control_chair") then return false end
 						
-						if (ent:GetClass()=="control_chair") then
-						return true
-					end
+						return gamemode.Call("CanProperty", ply, "agp_chairmodify", ent) and true or false
 
 					end,
 
@@ -1842,7 +1846,7 @@ properties.Add( "Stargate.Controlchair.DoAntartica",
 
 properties.Add( "Stargate.Controlchair.DoAtlantis",
 {
-	MenuLabel	=	"Toggle Version",
+	MenuLabel	=	AGP.L("agp_cm_chair_version", "Toggle Version"), AGPLabel = "agp_cm_chair_version",
 	Order		=	-100,
 	MenuIcon	=	"icon16/plugin_go.png",
 
@@ -1850,9 +1854,7 @@ properties.Add( "Stargate.Controlchair.DoAtlantis",
 						if ( !IsValid( ent ) || !IsValid( ply )) then return false end
 						if (ent:GetClass() ~= "control_chair") then return false end
 						
-						if (ent:GetClass()=="control_chair") then
-						return true
-					end
+						return gamemode.Call("CanProperty", ply, "agp_chairmodify", ent) and true or false
 
 					end,
 
@@ -1883,7 +1885,8 @@ if CLIENT then
         local faded_blue = (AGP and AGP.Colors and AGP.Colors.panel) or Color(0, 100, 180, 200) -- AGP: our look (was a bright blue)
         local Frame = vgui.Create("DFrame")
         if (AGP and AGP.ApplySkin) then AGP.ApplySkin(Frame) end -- AGP: our look
-        Frame:SetPos(50, 50)
+        if (AGP and AGP.CloseWith) then AGP.CloseWith(Frame, ent) end
+        Frame:SetPos(50, math.Clamp(ScrH() - 760, 0, 50))
         Frame:SetSize(500, 750)
         Frame:SetTitle(AGP.L("agp_ui_chair_targets", "Control chair: targets"))
         Frame:SetVisible(true)
@@ -1971,6 +1974,7 @@ if CLIENT then
         for i = 1, net.ReadUInt(7) do list[i] = net.ReadEntity() end
         local function L(k, d) return AGP and AGP.L and AGP.L(k, d) or d end
         local fr = vgui.Create("DFrame")
+        if (AGP and AGP.CloseWith) then AGP.CloseWith(fr, chair) end
         fr:SetTitle(L("agp_chair_targets", "Control chair: targets")); fr:SetSize(460, 420); fr:Center(); fr:MakePopup()
         if (AGP and AGP.ApplySkin) then AGP.ApplySkin(fr) end
         local lv = vgui.Create("DListView", fr)

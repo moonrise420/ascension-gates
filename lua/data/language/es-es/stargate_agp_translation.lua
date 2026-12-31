@@ -96,6 +96,7 @@ stargate_settings_09 = Biblioteca multilingüe creada por AlexALX.
 ring_ancient = Anillos (Antiguos)
 ring_goauld = Anillos (Goa'uld)
 ring_ori = Anillos (Ori)
+ring_film = Anillos (Película)
 ring_panel_ancient = Panel de anillos (Antiguos)
 ring_panel_goauld = Panel de anillos (Goa'uld)
 ring_panel_ori = Panel de anillos (Ori)
@@ -184,7 +185,7 @@ weapon_wraith = Manos Wraith
 weapon_wraith_blaster = Bláster Wraith
 weapon_tac = TAC
 weapon_wraith_grenade = Granada Wraith
-weapon_misc_cat = Armas varias
+weapon_misc_cat = Varios
 weapon_misc_atanik = Brazalete Atanik
 weapon_misc_virus = AGV
 weapon_misc_gdhd = DHD móvil Goa'uld
@@ -1604,8 +1605,8 @@ Cómo se usa:
 5. Para apagar el sistema, mantén pulsada E en el ordenador.]]
 stool_sgcscreen_controls = [[Controles:
 
-- Pulsa 0 del teclado numérico (por defecto) para cambiar de programa; resalta un programa con las flechas y pulsa Intro para elegirlo.
-- Para la autodestrucción, ve a la pantalla "Puerta activa" y mantén pulsado 1 del teclado numérico; escribe tu código; pulsa Intro; pulsa 1 del teclado numérico para activar la bomba.
+- Pulsa Ctrl (por defecto) para cambiar de programa; resalta un programa con las flechas y pulsa Intro para elegirlo.
+- Para la autodestrucción, ve a la pantalla "Puerta activa" y pulsa F1 (por defecto); escribe tu código; pulsa Intro; pulsa F1 otra vez para activar la bomba.
 - Para cancelar, ve a la pantalla "Puerta activa" y escribe solo tu código de cancelación. Luego pulsa Intro.
 - Para marcar, ve a la pantalla de la agenda de direcciones, elige una dirección con las flechas y pulsa Intro dos veces.
 - Para marcar a mano, introduce la dirección que quieras en la pantalla del ordenador de marcación.

@@ -20,7 +20,7 @@ pages = {
 - **Ova pomoć:** naredba u konzoli **agp_wiki**, ili [Q] > Ascension Gates > Config > **Pomoć (Wiki)**.
 # Prvi koraci
 1. Pritisni [Q] i otvori karticu **Ascension Gates**.
-2. Stvori dvoja Stargate vrata i jedan DHD (kategorija **Zvjezdana vrata i prstenje**).
+2. Stvori dvoja Stargate vrata i jedan DHD (kategorije **Zvjezdana vrata** i **DHD-ovi**).
 3. Pogledaj DHD i pritisni [E]. Biraj druga vrata.
 4. Prođi kroz vrata.
 > Prijeđi mišem preko postavke: kratki redak kaže što radi.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargate, DHD i prstenje", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Stvori vrata i DHD, pritisni E na DHD-u, biraj adresu. Prstenje te prenosi između obližnjih platformi prstenja.
 # Gdje ih naći
-- [Q] > Ascension Gates > **Zvjezdana vrata i prstenje**: vrata, DHD-ovi, prstenje i ploče prstenja.
+- [Q] > Ascension Gates > **Zvjezdana vrata**: vrata. **Rampe**: rampe za vrata. **DHD-ovi**: svi DHD-ovi. **Prstenje i rampe**: prstenje, ploče prstenja i njihove rampe.
 - Alati ([Q] > desno > Ascension Gates > Tech): Mobilni DHD, Supergate DHD, Iris, Goa'uld Iris.
 # Biranje preko DHD-a
 1. Stavi DHD blizu vrata (bliže od 1000 jedinica).
@@ -58,10 +58,23 @@ pages = {
 1. Pogledaj vrata, drži [C] i klikni desnom tipkom na vrata.
 2. Odaberi stavku. Svaka vrsta vrata ima svoje, npr. **Vrsta horizonta događaja**, **Boja horizonta događaja**, automatsko zatvaranje.
 - **Točka ishodišta** (vrata s prstenom SG-1): početni simbol vrata, npr. **Zemlja (antarktička vrata)**, Abydos, P7J-989, **Planet Feniks**.
+- **Simboli na prstenu** (vrata Atlantisa): Pegaz, Mliječna staza ili Universe. Mijenja se samo izgled, adrese ostaju iste.
+- Orlinova vrata (mala i pune veličine) pregore nakon otprilike minute ili 3 s nakon prolaska, a zatim miruju minutu. **Stargate (izgrađen na Zemlji, mali)** nikad ne pregori. Ima vlastitu adresu i može se birati.
+- **Stargate (Orlin, koncept)** i **Stargate (Destiny, koncept)** nacrtana su za seriju, ali se u njoj nikad nisu pojavila. Rade kao i obična.
+- **DHD (laptop):** mobilni DHD za teren. [E] otvara izbornik za biranje; zaslon pokazuje vrata, upaljene ševrone i jesu li vrata spremna, biraju, otvorena ili imaju dolaznu crvotočinu.
+- **Furlinški prolaz:** postavi barem dva. Svaki prolaz ima kod od četiri znaka, uklesan ispod okruglih brava. S [E] na kristalima okreni kazaljku na četiri znaka drugog prolaza: oba se na 15 sekundi ispune svjetlom i tko ili što uđe u jedan, izađe iz drugog. Sredina brave zatvara prolaz ili briše znakove.
+- **Thorov čekić:** njegova plava svjetlost prelazi preko svakoga tko se približi. Ljudi idu dalje, a Goa'uld biva odveden u labirint. Jedini izlaz vodi ispod čekića: njegova crvena svjetlost ubija simbionta, domaćin preživi. Ako je labirint u postavkama isključen, ide do objekta **Thorov čekić (izlaz)** na mapi. On oslobađa i svakoga koga netko progura kroz njega.
+- **Asgardski birač:** bira zvjezdana vrata iz ruke. Vrata se otvore odmah, bez izboja.
+- **Kristalna lubanja:** gledaj joj u oči četiri sekunde i izvan faze si. Nitko te ne vidi niti ozljeđuje i prolaziš kroz ljude i vrata, ali ne možeš ništa držati ni koristiti. Pogledaj je opet i vraćaš se.
+- **Izvanzemaljska kugla:** [E] je budi. Njezine šipke pribijaju uza zid svakoga koga vidi. Pušta kad netko slobodan drži [E] na njoj ili kad se u blizini otvori Stargate.
+- Rampe za vrata (vlastita skupina, **Rampe**): SGC rampa postoji i bez stezaljki koje vise sa zida, rampa Moebius i s prilaznom stazom. Alat za vrata ima **SGC vrata**.
+- **SGC rampa, budućnost:** plava svjetlosna crta oko platforme jače svijetli dok su vrata otvorena. **Goa'uldske stezaljke za vrata** same se zatvaraju oko vrata; [E] ih otvara i zatvara.
+- **Rampa Creek Mountaina:** nosač vrata iz filma iz 1994., s četiri stezaljke, stazom kroz prsten, svjetlosnim cijevima duž nje i stepenicama.
+- Još dvije: platforma **baze Alfa**, čije svjetiljke upozorenja svijetle dok vrata biraju ili su otvorena, i kolijevka za vrata Universe, čiji se valjci okreću s prstenom. Wire: Lights 1 = upaljeno, -1 = ugašeno, 0 = prati vrata.
 > Antarktička vrata su točka ishodišta, ne grupa. Adresa, grupa i ime: [E] na vratima.
 # Irisa
 - Alat **Irisa**: lijevi klik na vrata. Tipke: numerička [2] je prebacuje.
-- **Računalo irise** (Zvjezdana vrata i prstenje): prisloni ga na vrata s irisom, [E] = izbornik (kodovi, automatsko zatvaranje).
+- **Računalo irise** (Zvjezdana vrata): prisloni ga na vrata s irisom, [E] = izbornik (kodovi, automatsko zatvaranje).
 - **GDO** (oružje): desni klik = upiši svoj kod, lijevi klik = pošalji ga na otvorena vrata.
 # Prstenje
 - Platforma prstenja + ploča prstenja, blizu jedna drugoj (ploča radi za prstenje do 500 jedinica).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: način slijetanja (drži ravno).
 - [E] izlaz. [Backspace] samouništenje.
 # Veliki brodovi
-- Aurora, Destiny, Gate Seeder, O'Neill, matični brod Orija, Prometheus, matični brod Replikatora, brod Putnika, krstarica Wraitha.
+- Aurora, Destiny, Gate Seeder, O'Neill, matični brod Orija, Prometheus, matični brod Replikatora, brod Putnika, krstarica Wraitha, Raov brod, Apofisov matični brod, Anubisov matični brod, Brod Gadmeera, Daedalus (koncept).
 - Iste tipke kao Al'kesh. Još [Mouse2] prati metu, [G] štit.
+- Goa'uldski matični brodovi: [Mouse2] plotun. Anubisov matični brod: [Mouse2] otvara kupolu, teška zraka gori na nišanu (svakih 20 s). Raov brod: sleti s [Enter], i na piramidu.
+- Brod Gadmeera: [Mouse1] jedan težak hitac. Drži [Mouse2]: iz broda pada vatreni zid i spaljuje sve ispod.
+- Daedalus (koncept): prvi nacrt broda Daedalus. [Mouse1] projektili koji lete prema nišanu. Drži [Mouse2]: elektromagnetski topovi.
+- Raova piramida: [E] na kamenim vratima ih otvara. Unutra, iza dvorane sa stupovima, ima mjesta za Stargate i DHD. **Raova piramida + vrata** dolazi s vratima Abydosa, rampom i DHD-om.
+- Obje piramide i hangar nalaze se u grupi **Građevine**.
 # Mali brodovi
 - **Puddle Jumper:** [Mouse1] dronovi (sam otvara module), [Mouse2] drži = dronovi prate tvoj cilj, [Alt] maskiranje, [2] vrata, [T] lebdenje, [G] štit, [R] biraj najbliža vrata.
 - **Tel'tak:** [Mouse2] štapni topovi, [G] štit, [Alt] maskiranje, drži [R] hipersvemir, [2] vrata. Prstenasti snop: [Enter] (način slijetanja), zatim [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Imaš li instaliran Spacebuild? Tada se koristi Spacebuildova mreža. Energetski čvorovi PowerGrida tada rade kao Spacebuildovi čvorovi: povezuj alatom PowerGrid veza. Admini mogu uključiti **Uvijek PowerGrid**.
 # Izvori energije
 - **ZPM:** alat **ZPM MK III**. Stavi ga u ZPM hub ili u {page:goauldpower|Goa'uldsko energetsko čvorište}.
-- **Generator naquadaha:** alat u Energy.
+- **Generator naquadaha:** alat u Energy. **Orbanski naquadah reaktor** nalazi se u skupini PowerGrid: [E] ga uključuje, jači od Mk1, slabiji od Mk2.
 - **Goa'uldski energetski kristali:** u {page:goauldpower|Goa'uldskom energetskom čvorištu}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Hangar jedrilica: izgubljene se vraćaju:** da ili ne, i nakon koliko sekundi (zadano 60).
 - **Mjehur štita (svi brodovi):** samo pri pogotku te pri uključivanju ili isključivanju (zadano) ili uvijek vidljiv.
 - **Samouništenje: odbrojavanje (svi brodovi):** 1 do 600 sekundi (zadano 5).
+- **Goa'uldski matični brodovi:** čvrstoća trupa i štita, snaga oružja, Anubisovo oružje u kupoli uključeno ili isključeno.
+# Uređaji: [Q] > Ascension Gates > Config > AGP uređaji
+- Thorov čekić: labirint uključen ili isključen. Kristalna lubanja: kada se igrač sam vraća (zadano 300 s). Izvanzemaljska kugla: kada pušta (zadano 120 s), pribija li igrače, mogu li se osloboditi, može li ubiti.
 # Postavke energije: [Q] > PowerGrid > Postavke > PowerGrid
 - **Kako se dijelovi povezuju:** Ručno / Automatski / Mješovito / Isključeno. Vidi {page:spacegrid|PowerGrid}.
 - **Uvijek PowerGrid:** koristi PowerGrid čak i sa Spacebuildom (treba promjenu karte).

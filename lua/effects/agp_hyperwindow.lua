@@ -52,6 +52,7 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	local o = self:Open()
 	if (o <= 0) then return end
 	local r = self.Radius * o

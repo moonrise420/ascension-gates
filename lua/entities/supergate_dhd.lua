@@ -107,6 +107,7 @@ function ENT:OpenMenu(p)
 	net.Start("StarGate.VGUI.Menu");
 	net.WriteEntity(e);
 	net.WriteInt(1,8);
+	net.WriteEntity(self.Entity); -- (the window closes with this device too)
 	net.Send(p);
 end
 

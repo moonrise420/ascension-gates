@@ -297,8 +297,8 @@ Jak používat:
 
 stool_sgcscreen_controls =[[Ovládání:
 
-- Stiskněte numpad 0 (výchozí) pro přepínání mezi programy, program označte šipkami a vyberte ho klávesou Enter.
-- Autodestrukce: jděte na obrazovku "Brána aktivní", podržte numpad 1, zadejte svůj kód, stiskněte Enter a pak numpad 1 pro aktivaci bomby.
+- Stiskněte Ctrl (výchozí) pro přepínání mezi programy, program označte šipkami a vyberte ho klávesou Enter.
+- Autodestrukce: jděte na obrazovku "Brána aktivní", stiskněte F1 (výchozí), zadejte svůj kód, stiskněte Enter a pak znovu F1 pro aktivaci bomby.
 - Zrušení: jděte na obrazovku "Brána aktivní" a zadejte pouze svůj kód pro zrušení. Pak stiskněte Enter.
 - Vytáčení: jděte na obrazovku adresáře, vyberte šipkami jednu z adres a dvakrát stiskněte Enter.
 - Ruční zadávání: zadejte požadovanou adresu na obrazovce zadávacího počítače.

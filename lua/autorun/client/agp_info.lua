@@ -116,8 +116,8 @@ local function open()
 			b.AGPFont = b.AGPFont or b:GetFont() or "DermaDefault"
 			surface.SetFont(b.AGPFont)
 			local long = surface.GetTextSize(b:GetText() or "") > bw - 10
-			b:SetWrap(long); b:SetContentAlignment(5)
 			b:SetFont(long and "AGPSmall" or b.AGPFont)   -- two short lines instead of "Check for upd..."
+			if long and AGP.WrapButton then AGP.WrapButton(b, true) end
 		end
 	end
 end

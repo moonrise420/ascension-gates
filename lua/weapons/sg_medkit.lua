@@ -18,8 +18,8 @@ if CLIENT then
 end
 
 SWEP.Author 		= "Gmod4phun, Progsys, AlexALX"
-SWEP.Purpose		= "Give medical supplies to your friends."
-SWEP.Instructions	= "Left click to heal yourself. Right click to throw Adrenaline."
+SWEP.Purpose = (AGP and AGP.L) and AGP.L("agp_wp_sg_medkit_p", "Medical supplies for you and your friends.") or "Medical supplies for you and your friends."
+SWEP.Instructions = (AGP and AGP.L) and AGP.L("agp_wp_sg_medkit_i", "Left click: heal yourself\nRight click: throw an adrenaline shot") or "Left click: heal yourself\nRight click: throw an adrenaline shot"
 
 SWEP.AdminSpawnable = false
 SWEP.Spawnable 		= false

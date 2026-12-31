@@ -624,18 +624,18 @@ if SERVER then
     end
 
     function ENT:PostEntityPaste(Player, Ent, CreatedEntities)
-        self.ZPM = Ent.EntityMods.ZPMs.ZPM
+        local mods = Ent.EntityMods and Ent.EntityMods.ZPMs
+        if (mods) then self.ZPM = mods.ZPM end
 
-        if (Ent.EntityMods.ZPMs.ZPMid ~= -1) then
-            self.ZPM.Ent = CreatedEntities[Ent.EntityMods.ZPMs.ZPMid]
+        if (mods and mods.ZPMid ~= -1 and IsValid(CreatedEntities[mods.ZPMid])) then
+            self.ZPM.Ent = CreatedEntities[mods.ZPMid]
             self.ZPM.Ent:SetUseType(SIMPLE_USE)
 
-            self.ZPM.Ent.Use = function()
-                local constr = constraint.FindConstraint(self, "Weld")
-
-                if (constr and IsValid(constr.Entity[1].Entity)) then
-                    constr.Entity[1].Entity:UseZPM(i)
-                end
+            local zpm = self.ZPM.Ent
+            zpm.Use = function()   -- (to this hub directly: its first weld can be the one to a ship or prop, then E did nothing)
+                if (not IsValid(self) or not self.ZPM or self.ZPM.Ent ~= zpm) then return end
+                if ((self:GetWire("Disable Use") or 0) > 0) then return end
+                self:UseZPM()
             end
         end
 
@@ -808,9 +808,9 @@ if CLIENT then
 
                 if (IsValid(self.Entity)) then
                     add = self.Entity:GetNWString("add")
-                    perc = self.Entity:GetNWString("perc")
-                    flowrate = self.Entity:GetNWString("eng")
-                    overload = self.Entity:GetNWString("overload")
+                    perc = self.Entity:GetNWString("perc", "0")
+                    flowrate = tonumber(self.Entity:GetNWString("eng", "0")) or 0
+                    overload = self.Entity:GetNWString("overload", "0")
                 end
 
                 local realpower = "nil"

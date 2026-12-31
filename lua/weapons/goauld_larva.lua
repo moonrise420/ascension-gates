@@ -8,7 +8,7 @@
 	(agp_sgc_weapons.lua). The shriek is the series' sound the old larva used too.
 ]]
 SWEP.PrintName = "Goa'uld Larva"
-SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc Weapons"   -- AGP: one of our two weapon folders (was "Weapons": a folder of its own)
+SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc"   -- AGP: one of our two weapon folders (was "Weapons": a folder of its own)
 if (SGLanguage ~= nil and SGLanguage.GetMessage ~= nil) then
     SWEP.PrintName = SGLanguage.GetMessage("wp_goa_symb")
     SWEP.Category = SGLanguage.GetMessage("weapon_cat")
@@ -116,9 +116,9 @@ function SWEP:PrimaryAttack()
     self:Strike(BITE, BITE_REACH, 0.45, 2.5)
 end
 
--- (the author's wish) right click on a person in reach: the symbiote takes him as its host
--- (lua/autorun/agp_goauld_host.lua) - the larva is gone from the hand, it is in the host now. Nobody in reach (or one
--- who is a Goa'uld already): the old shriek and lunge.
+--
+--
+--
 function SWEP:HostInReach()
     local o = self:GetOwner()
     if (not IsValid(o) or not o:IsPlayer()) then return end

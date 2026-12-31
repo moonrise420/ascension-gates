@@ -114,6 +114,7 @@ function RingTransporterShowNameWindow(um)
     Window:SetVisible(true)
     local e = um:ReadEntity()
     if (not IsValid(e)) then return end
+    if (AGP and AGP.CloseWith) then AGP.CloseWith(Window, e) end
     Window.TextEntry:SetText(e:GetNWString("address"))
 end
 

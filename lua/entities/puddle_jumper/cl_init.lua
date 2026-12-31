@@ -117,7 +117,7 @@ end
 
 --############# Sent Code ################--
 function ENT:Initialize()
-    self.Emitter = ParticleEmitter(self:GetPos())
+    self.Emitter = AGP.KeepEmitter(self, ParticleEmitter(self:GetPos()))
     self.Vehicle = "PuddleJumper"
     self:CreateHUD()
     self:UpdateHUD()

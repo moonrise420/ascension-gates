@@ -275,7 +275,7 @@ if CLIENT then
 
                 if (IsValid(self.Entity)) then
                     add = self.Entity:GetNetworkedString("add")
-                    perc = self.Entity:GetNWString("perc")
+                    perc = self.Entity:GetNWString("perc", "0")
                     eng = self.Entity:GetNWString("eng")
                 else
                     add = ""

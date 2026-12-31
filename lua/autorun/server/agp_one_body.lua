@@ -21,8 +21,8 @@ local function stunBodyGone(ply)
         hook.Remove("EntityTakeDamage", "StunRagdollDamage" .. ply:EntIndex())
     end
 end
--- (reproduced with suite bodieszat) the Zat's killing hit makes the engine leave a server-side body (it is the one
--- the third hit vaporises) - and the gamemode adds its normal death body as well. The normal one goes.
+--
+--
 --
 local function oneZatBody(ply)
     if (not IsValid(ply) or not ply.GetShouldServerRagdoll or not ply:GetShouldServerRagdoll()) then return end
@@ -34,6 +34,19 @@ hook.Add("PostPlayerDeath", "AGP.OneBody", function(ply)
     timer.Simple(0, function() oneZatBody(ply) end)
 end)
 hook.Add("PlayerDeath", "AGP.OneBody", stunBodyGone)
+-- the admin's "clean up everything" takes the stun body away, and that killed the player: he stands up instead
+hook.Add("PreCleanupMap", "AGP.OneBody", function()
+    for _, ply in ipairs(player.GetAll()) do
+        if (ply.Stunned and ply:Alive()) then
+            local rag = ply:GetNWEntity("StunRagdoll")
+            local at = IsValid(rag) and rag:GetPos()
+            stunBodyGone(ply)
+            ply.AGPHiddenAtDeath = nil
+            ply:SetNoDraw(false)
+            if (at) then ply:SetPos(at) end
+        end
+    end
+end)
 hook.Add("PlayerSilentDeath", "AGP.OneBody", stunBodyGone)
 
 hook.Add("PlayerSpawn", "AGP.OneBody", function(ply)

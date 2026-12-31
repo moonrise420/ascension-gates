@@ -302,7 +302,7 @@ if CLIENT then
 
                 if (IsValid(self.Entity)) then
                     add = self.Entity:GetNetworkedString("add")
-                    perc = self.Entity:GetNWString("perc")
+                    perc = self.Entity:GetNWString("perc", "0")
                     eng = self.Entity:GetNWString("eng")
                 end
 
@@ -347,7 +347,7 @@ if CLIENT then
                 dlight.Pos = self:GetPos()
                 dlight.Decay = 100
                 dlight.Brightness = 1
-                dlight.Size = self.Entity:GetNWString("perc") + 25
+                dlight.Size = self.Entity:GetNWString("perc", "0") + 25
                 dlight.DieTime = CurTime() + 1
                 dlight.r = zpmcol.r
                 dlight.g = zpmcol.g

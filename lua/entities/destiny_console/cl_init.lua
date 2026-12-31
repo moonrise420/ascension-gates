@@ -191,9 +191,11 @@ local VGUI = {}
 function VGUI:Init()
     local DermaPanel = vgui.Create("DFrame")
     if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+    if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, function() return self.Entity end) end
     DermaPanel:SetPos(ScrW() / 2 - 235, ScrH() / 2 - 115)
     DermaPanel:SetSize(470, 230)
     DermaPanel:SetTitle(AGP.L("agp_ui_destiny_console", "Destiny console settings"))
+    DermaPanel.lblTitle:SetTextInset(18, 0)   -- (room for the logo)
     DermaPanel:SetVisible(true)
     DermaPanel:SetDraggable(false)
     DermaPanel:ShowCloseButton(false)
@@ -204,8 +206,8 @@ function VGUI:Init()
     end
 
     local image = vgui.Create("DImage", DermaPanel)
-    image:SetSize(10, 10)
-    image:SetPos(10, 10)
+    image:SetSize(16, 16)
+    image:SetPos(5, 4)
     image:SetImage("gui/agp_logo_128.png")
     local label1 = vgui.Create('DLabel', DermaPanel)
     label1:SetParent(DermaPanel)
@@ -350,8 +352,8 @@ end
 
 vgui.Register("DestConsoleEntry", VGUI)
 
-function DestConsole(um)
-    local e = um:ReadEntity()
+function DestConsole()
+    local e = net.ReadEntity()
     if (not IsValid(e)) then return end
     local Window = vgui.Create("DestConsoleEntry")
     Window:SetEntity(e)
@@ -361,8 +363,8 @@ function DestConsole(um)
     local vars = {"A", "B", "C", "D", "E", "F", "G", "H"}
 
     for _, v in pairs(vars) do
-        Window:SetValText(v, um:ReadString())
+        Window:SetValText(v, net.ReadString())
     end
 end
 
-usermessage.Hook("DestConsole", DestConsole)
+net.Receive("destiny_console", DestConsole)

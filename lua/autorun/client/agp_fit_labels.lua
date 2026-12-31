@@ -17,7 +17,7 @@ local function lines(lbl, width)
 	local text = language.GetPhrase(lbl:GetText())
 	surface.SetFont(lbl:GetFont() or "DermaDefault")
 	local tw, lh = surface.GetTextSize(text)
-	return tw, lh, math.max(1, math.ceil(tw / math.max(width - 6, 1)))
+	return tw, lh, AGP.TextLines(text, math.max(width - 6, 1))
 end
 
 -- one label that does not fit: on its own line(s) above its control
@@ -31,6 +31,17 @@ local function fit(lbl)
 	local function need(w)
 		local _, lh, n = lines(lbl, w)
 		return n * (lh + 1) + 4
+	end
+	-- a colour field: its title already stands above it at full width, the rest is laid out by the field (docked one under the other,
+	-- the colour area, its bars and its numbers were squashed into strips)
+	if row.Palette or row.HSV then
+		if lines(lbl, W) > W - 6 then
+			lbl.AGPFitted = true
+			lbl:SetWrap(true)
+			lbl:SetTall(need(W))
+			row:InvalidateLayout()
+		end
+		return
 	end
 	lbl.AGPFitted = true
 	lbl:SetWrap(true)
@@ -69,20 +80,34 @@ local function fit(lbl)
 	if IsValid(up) then up:InvalidateLayout(true) end
 end
 
+-- a key row (GMod's own control: one or two buttons with their names above) lays itself out and hides the second button when
+-- there is only one key: moved like the others, it showed an empty second button and the word "Label". Only the font gets smaller.
+local function keyRow(row)
+	if not (row.NumPad1 and row.Label1) then return false end
+	local room = row:GetWide() / (row.m_ConVar2 and 2 or 1) - 6
+	if room > 40 then
+		for _, l in ipairs({ row.Label1, row.m_ConVar2 and row.Label2 or nil }) do
+			if IsValid(l) and lines(l, room) > room then l:SetFont("AGPSmall") end
+		end
+		row:InvalidateLayout()
+	end
+	return true
+end
+
 function AGP.FitLabels(panel)
 	if not IsValid(panel) then return end
 	local todo = {}
 	local function walk(p, depth)
 		if depth > 25 or not IsValid(p) then return end
 		for _, c in ipairs(p:GetChildren()) do
-			if IsValid(c) and c:IsVisible() then
+			if IsValid(c) and c:IsVisible() and not c.AGPNoFit then   -- (AGPNoFit: lays itself out, e.g. the key rows)
 				local cls = c.ClassName or c:GetClassName()
 				if cls == "DLabel" and not c.AGPFitted and c:GetText() ~= "" and c:GetParent() ~= panel
 					and not (c.GetAutoStretchVertical and c:GetAutoStretchVertical()) then
 					local tw = lines(c, c:GetWide())
 					if c:GetWide() > 20 and tw > c:GetWide() + 2 then todo[#todo + 1] = c end
 				end
-				walk(c, depth + 1)
+				if not keyRow(c) then walk(c, depth + 1) end
 			end
 		end
 	end
@@ -95,7 +120,7 @@ function AGP.FitLabels(panel)
 	local function edge(p, depth)
 		if depth > 25 or not IsValid(p) then return end
 		for _, c in ipairs(p:GetChildren()) do
-			if IsValid(c) and c:IsVisible() then
+			if IsValid(c) and c:IsVisible() and not c.AGPNoFit then   -- (AGPNoFit: lays itself out, e.g. the key rows)
 				local cls = c.ClassName or c:GetClassName()
 				if cls == "DLabel" and not c.AGPFitted and c:GetText() ~= "" then
 					local x = c:LocalToScreen(0, 0) - left
@@ -117,7 +142,7 @@ function AGP.FitLabels(panel)
 						over = over + 1
 					end
 				end
-				edge(c, depth + 1)
+				if not c.NumPad1 then edge(c, depth + 1) end
 			end
 		end
 	end
@@ -132,6 +157,7 @@ local function wrap(item)
 	item.AGPFitWrapped = true
 	item.CPanelFunction = function(panel, ...)
 		local r = build(panel, ...)
+		if AGP.CoverIcons then AGP.CoverIcons(panel) end   -- (agp_propicons.lua)
 		timer.Simple(0, function() AGP.FitLabels(panel) end)
 		timer.Simple(0.3, function() AGP.FitLabels(panel) end)
 		return r

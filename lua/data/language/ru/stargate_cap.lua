@@ -2,6 +2,7 @@
 ring_ancient = Кольца (Древних)
 ring_goauld = Кольца (Гоаулдов)
 ring_ori = Кольца (Орай)
+ring_film = Кольца (Фильм)
 ring_panel_ancient = Панель колец (Древних)
 ring_panel_goauld = Панель колец (Гоаулдов)
 ring_panel_ori = Панель колец (Орай)
@@ -102,7 +103,7 @@ weapon_tac = TAC
 weapon_wraith_grenade = Граната Рейфов
 
 // Player Misc Weapons
-weapon_misc_cat = Прочее оружие
+weapon_misc_cat = Прочее
 weapon_misc_atanik = Браслет атаника
 weapon_misc_virus = AGV
 weapon_misc_gdhd = Мобильное DHD Гоаулдов

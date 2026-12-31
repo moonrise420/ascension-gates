@@ -1227,8 +1227,8 @@ So geht's:
 5. Zum Ausschalten halte E am Computer gedrückt.]]
 stool_sgcscreen_controls =[[Steuerung:
 
-- Drücke Num 0 (Standard), um zwischen Programmen zu wechseln. Markiere ein Programm mit den Pfeiltasten und wähle es mit Enter.
-- Selbstzerstörung: Gehe zum Bildschirm "Gate aktiv" und halte Num 1, gib deinen Code ein, drücke Enter und dann Num 1, um die Bombe zu aktivieren.
+- Drücke Strg (Standard), um zwischen Programmen zu wechseln. Markiere ein Programm mit den Pfeiltasten und wähle es mit Enter.
+- Selbstzerstörung: Gehe zum Bildschirm "Gate aktiv" und drücke F1 (Standard), gib deinen Code ein, drücke Enter und dann noch einmal F1, um die Bombe zu aktivieren.
 - Abbrechen: Gehe zum Bildschirm "Gate aktiv" und gib nur deinen Abbruchcode ein. Drücke dann Enter.
 - Wählen: Gehe zum Adressbuch, wähle eine Adresse mit den Pfeiltasten und drücke zweimal Enter.
 - Von Hand wählen: Gib die gewünschte Adresse auf dem Bildschirm des Wählcomputers ein.

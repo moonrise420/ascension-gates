@@ -17,8 +17,8 @@ if CLIENT then
 end
 
 SWEP.Author 		= "Gmod4phun, Progsys, AlexALX"
-SWEP.Purpose		= "Allow use of Ancient technology locked by the ATA Gene."
-SWEP.Instructions	= "Left click to give or remove the ATA gene."
+SWEP.Purpose = (AGP and AGP.L) and AGP.L("agp_wp_ata_gene_p", "Lets you use Ancient technology that needs the ATA gene.") or "Lets you use Ancient technology that needs the ATA gene."
+SWEP.Instructions = (AGP and AGP.L) and AGP.L("agp_wp_ata_gene_i", "Left click: give or remove the ATA gene") or "Left click: give or remove the ATA gene"
 
 SWEP.AdminSpawnable = false
 SWEP.Spawnable 		= false

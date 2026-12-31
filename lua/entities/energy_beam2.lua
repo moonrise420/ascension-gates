@@ -214,6 +214,13 @@ if SERVER then
                 self.EndPos = self.EndPos + self.Dir * self.Speed
                 self.Length = self.Length + self.Speed
             end
+        else
+            -- (the sky: the beam goes all the way to it, without a hit; it used to stop up to one step short, in the air)
+            local dist = self.StargateTrace.HitPos:Distance(self.EndPos)
+            if (dist > 1) then
+                if (dist < self.Speed) then self.EndPos = self.StargateTrace.HitPos else self.EndPos = self.EndPos + self.Dir * self.Speed end
+                self.Length = self.Length + math.min(dist, self.Speed)
+            end
         end
     end
 

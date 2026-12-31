@@ -650,15 +650,11 @@ if SERVER then
                 self.ZPM.Ent = CreatedEntities[Ent.EntityMods.ZPMs.ZPMid]
                 self.ZPM.Ent:SetUseType(SIMPLE_USE)
 
-                self.ZPM.Ent.Use = function()
-                    if (not IsValid(self)) then return end -- fix: hub removed
-                    local constr = constraint.FindConstraint(self, "Weld")
-
-                    -- fix: no constr nil check (error when the hub weld is gone)
-                    if (constr and constr.Entity and constr.Entity[1] and IsValid(constr.Entity[1].Entity) and constr.Entity[1].Entity.UseZPM) then
-                        if ((constr.Entity[1].Entity:GetWire("Disable Use") or 0) > 0) then return end -- fix: pasted hubs ignored "Disable Use" (as in Touch)
-                        constr.Entity[1].Entity:UseZPM() -- fix: passed an undefined global 'i' (UseZPM takes no argument)
-                    end
+                local zpm = self.ZPM.Ent
+                zpm.Use = function()   -- (to this hub directly: its first weld can be the one to a ship or prop, then E did nothing)
+                    if (not IsValid(self) or not self.ZPM or self.ZPM.Ent ~= zpm) then return end
+                    if ((self:GetWire("Disable Use") or 0) > 0) then return end
+                    self:UseZPM()
                 end
             end
         end

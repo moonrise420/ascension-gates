@@ -248,6 +248,7 @@ if CLIENT then
     function VGUI:Init()
         local DermaPanel = vgui.Create("DFrame")
         if (AGP and AGP.ApplySkin) then AGP.ApplySkin(DermaPanel) end -- AGP: our look
+        if (AGP and AGP.CloseWith) then AGP.CloseWith(DermaPanel, function() return e end) end
         DermaPanel:SetPos(ScrW() / 2 - 163.5, ScrH() / 2 - 227.5)
         DermaPanel:SetSize(400, 270)
         DermaPanel:SetTitle(AGP.L("agp_ui_dakara_title", "Dakara Device Control Panel"))

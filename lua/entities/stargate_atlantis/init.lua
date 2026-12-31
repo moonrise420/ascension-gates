@@ -135,7 +135,7 @@ function ENT:ChangeSystemType(groupsystem)
 end
 
 function ENT:GateWireInputs(groupsystem)
-	self:CreateWireInputs("Dial Address","Dial String [STRING]","Dial Mode","Start String Dial","Close","Disable Autoclose","Transmit [STRING]","Turn on ring light","Activate chevron numbers [STRING]","Disable Menu","Atlantis Type","Alternative Slow Dial","Event Horizon Type [STRING]","Event Horizon Color [VECTOR]","TargetGate [ENTITY]","Switch Gate","Pause Routing","Resume Routing");
+	self:CreateWireInputs("Dial Address","Dial String [STRING]","Dial Mode","Start String Dial","Close","Disable Autoclose","Transmit [STRING]","Turn on ring light","Activate chevron numbers [STRING]","Disable Menu","Atlantis Type","Alternative Slow Dial","Ring Symbols","Event Horizon Type [STRING]","Event Horizon Color [VECTOR]","TargetGate [ENTITY]","Switch Gate","Pause Routing","Resume Routing");
 end
 
 function ENT:GateWireOutputs(groupsystem)
@@ -188,8 +188,40 @@ function ENT:AddRing()
 	end
 end
 
+--################# AGP: the symbols on the ring (a player's wish): 0 Pegasus, 1 Milky Way, 2 Universe
+-- The ring models keep counting the lights, but with another set they are invisible and cl_init.lua draws the symbols in
+-- their places. It needs the dialled address for that: a dialled symbol runs round the ring and locks as itself, so all
+-- 39 Milky Way symbols work on a ring of 36 places.
+local AGP_NO_SYMBOLS = "agp/gates/pegasus_sym_none";
+function ENT:AGPSetRingSymbols(n)
+	if (self.Entity:GetClass() ~= "stargate_atlantis") then return end -- (the Wormhole X-Treme! gate is built on this one)
+	n = math.Clamp(math.floor(tonumber(n) or 0),0,2);
+	self.AGPRingSymbols = n > 0 and n or nil;
+	self.Entity:SetNWInt("AGP_RingSym",n);
+	local mat = n > 0 and AGP_NO_SYMBOLS or nil;
+	for i,m in ipairs(self.Entity:GetMaterials()) do
+		m = m:lower();
+		if (m:find("glyphs_off_sga",1,true) or m:find("glyphs_on_sga",1,true)) then self.Entity:SetSubMaterial(i-1,mat) end
+	end
+	for _,part in pairs(self.Ring or {}) do
+		for _,e in pairs(part) do
+			if (IsValid(e)) then e:SetSubMaterial(0,mat) end
+		end
+	end
+end
+
+function ENT:AGPShowAddress(address)
+	local s = {};
+	for i,v in ipairs(address or {}) do
+		if (v == "DIAL") then break end
+		s[i] = tostring(v);
+	end
+	if (#s > 0) then self.Entity:SetNWString("AGP_RingAddr",table.concat(s)) end
+end
+
 --################# Turns on a light on the ring @aVoN
 function ENT:RingLight(light,inbound,shutdown,atlantis)
+	if (not inbound and light != 0) then self:AGPShowAddress(self.DialledAddress) end
 	local ring = self.Ring.Dial;
 	if(inbound) then ring = self.Ring.Incoming end;
 	local col = self.Entity:GetColor()
@@ -207,11 +239,12 @@ function ENT:RingLight(light,inbound,shutdown,atlantis)
 		self.AtlTypeAct = false;
 	end
 	local part = 1;
-	if(light < 0) then
-		light = light + 36;
-	elseif(light > 36) then
-		light = light - 36;
+	-- AGP: the long turns of a slow dial start more than one round away (one round taken off was not enough: no light), and
+	-- turning backwards the light went out for a step at the top (place 0 after place 1 is place 36, not "off")
+	if (light < 0 or light > 36 or light == 0 and not inbound and not shutdown and self.AGPLastLight == 1) then
+		light = (light - 1) % 36 + 1;
 	end
+	if (not inbound) then self.AGPLastLight = light end
 	if(light > 18) then
 		part = 2; -- Take second  ring part
 		light = light - 18;
@@ -315,6 +348,8 @@ function ENT:TriggerInput(k,v,mobile,mdhd)
 		self.FasterDial = util.tobool(v);
 		self.Entity:SetNWBool("FasterDial",util.tobool(v));
 		self:SetWire("Alternative Slow Dial",util.tobool(v));
+	elseif(k == "Ring Symbols") then -- AGP: 0 Pegasus, 1 Milky Way, 2 Universe
+		self:AGPSetRingSymbols(v);
 	elseif (k == "TargetGate") then
 		if (IsValid(v)) then
 			self.TargetGate = v
@@ -349,17 +384,18 @@ function ENT:ActivateChevron(chev,b,inbound,body,fasterdial)
 			else
 				self.Entity:Sparks(chev);
 			    timer.Simple(0.1, function()
-		            self.SparkEnt:Fire("StopSpark", "", 0);
+		            if (IsValid(self) and IsValid(self.SparkEnt)) then self.SparkEnt:Fire("StopSpark", "", 0) end
 			    end);
 			end
 			if(not inbound) then
+				self:AGPShowAddress(self.DialledAddress); -- AGP: for the ring symbols
 				self.Entity:Fire("SetBodyGroup",body);
 			end
 			if(not inbound and not fast and (not fasterdial or chev==7))then
 			    self:RingSound(false);
 			end
 		else
-			self.Chevron[chev]:Fire("skin",2);
+			if (IsValid(self.Chevron[chev])) then self.Chevron[chev]:Fire("skin",2); end
 			if(body) then
 				self.Entity:Fire("SetBodyGroup",body);
 			else

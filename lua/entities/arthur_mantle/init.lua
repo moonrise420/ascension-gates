@@ -16,6 +16,7 @@ ENT.Sounds = {
 	Enter = Sound("tech/mantle_exit_enter.wav"),
 	Exit = Sound("tech/mantle_exit_enter.wav"),
 }
+local ENT_EXIT = ENT.Sounds.Exit
 
 -----------------------------------INIT----------------------------------
 
@@ -198,7 +199,7 @@ function ENT:Use(ply)
 			ply:SetNWBool ("ArthurCloaked",false);
 
 			ply:SetCollisionGroup(COLLISION_GROUP_PLAYER);
-			ply:SetNoTarget(false)
+			AGP.Hide(ply, "mantle", false)
 			self.Entity:EmitSound(self.Sounds.Enter,90,math.random(97,103));
 
 			local fx = EffectData();
@@ -219,7 +220,7 @@ function ENT:Use(ply)
 			ply:SetNWBool("ArthurCloaked",true);
 
 			ply:SetCollisionGroup(COLLISION_GROUP_WORLD);
-			ply:SetNoTarget(true)
+			AGP.Hide(ply, "mantle", true)
 			self.Entity:EmitSound(self.Sounds.Enter,90,math.random(97,103));
 
 			local fx = EffectData();
@@ -241,19 +242,41 @@ function ENT:Use(ply)
 
 end
 
+-- the last device is gone: whoever it hid comes back (he stayed out of phase for good: no E to press any more, and nothing hurts him)
+function ENT:OnRemove()
+	if (StarGate.WireRD) then StarGate.WireRD.OnRemove(self) end
+	local me = self
+	timer.Simple(0.1, function()
+		for _, e in ipairs(ents.FindByClass("arthur_mantle")) do if (e ~= me) then return end end
+		for _, ply in ipairs(player.GetAll()) do
+			if (ply:GetNWBool("ArthurCloaked", false)) then
+				ply:SetNWBool("ArthurCloaked", false)
+				AGP.Hide(ply, "mantle", false)
+				ply:SetCollisionGroup(COLLISION_GROUP_PLAYER)
+				if (ply:Alive()) then
+					if (AGP and AGP.PhaseUnstick) then AGP.PhaseUnstick(ply) end
+					ply:EmitSound(ENT_EXIT, 90, math.random(97, 103))
+					local fx = EffectData() fx:SetOrigin(ply:GetShootPos() + ply:GetAimVector() * 10) fx:SetEntity(ply) util.Effect("arthur_cloak", fx, true, true)
+					local fx2 = EffectData() fx2:SetEntity(ply) util.Effect("arthur_cloak_light", fx2, true, true)
+				end
+			end
+		end
+	end)
+end
+
 local function playerDies( victim, weapon, killer )
 	if (victim:GetNWBool ("ArthurCloaked", false)) then
 		victim:SetNWBool ("ArthurCloaked",false);
-		timer.Simple(0.1,function()
-			if (IsValid(p)) then
-				victim:SetNWBool("ArthurCloaked",nil);
-			end
-		end)
-		victim:SetNoTarget(false);
+		AGP.Hide(victim, "mantle", false);
 	end
 end
 hook.Add( "PlayerDeath", "StarGate.Arthur", playerDies )
 hook.Add( "PlayerSilentDeath", "StarGate.Arthur", playerDies )
+-- out of a ship: still hidden, and people go through him again (the ship made him solid)
+hook.Add( "PlayerSpawn", "StarGate.Arthur", function(ply)
+	if (not ply:GetNWBool("ArthurCloaked", false)) then return end
+	timer.Simple(0.1, function() if (IsValid(ply) and ply:Alive() and ply:GetNWBool("ArthurCloaked", false)) then ply:SetCollisionGroup(COLLISION_GROUP_WORLD) end end)
+end )
 
 function ENT:UpdateTransmitState()
 	return TRANSMIT_ALWAYS

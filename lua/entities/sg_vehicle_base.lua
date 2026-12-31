@@ -357,7 +357,7 @@ function ENT:PhysicsSimulate( phys, deltatime )--############## Flight code@ Ron
 		if (ang.Roll!=ang.Roll) then ang.Roll = oldRoll; end -- fix for nan values what cause despawing/crash.
 
 		if(AGP.KeyPress(self, self.Pilot, self.Vehicle, "LAND")) then
-			if(self.NextLand < CurTime()) then
+			if((self.NextLand or 0) < CurTime()) then
 				if(not self.LandingMode) then
 					self.LandingMode = true;
 				else
@@ -384,6 +384,11 @@ function ENT:PhysicsSimulate( phys, deltatime )--############## Flight code@ Ron
 		local c = self:WorldSpaceCenter();
 		local wall = util.TraceLine({ start = c, endpos = c + (FlightPhys.pos - pos), mask = MASK_SOLID_BRUSHONLY });
 		if (wall.Hit and not wall.StartSolid) then FlightPhys.pos = pos + (FlightPhys.pos - pos) * wall.Fraction; end
+		-- a ship that settles on its own landing place (ENT:AGPDockTo: position, angles; nil = nowhere near one)
+		if (self.LandingMode and self.AGPDockTo) then
+			local at, turn = self:AGPDockTo();
+			if (at) then FlightPhys.pos, FlightPhys.angle = at, turn; end
+		end
 
 		phys:ComputeShadowControl(FlightPhys);
 	end
@@ -511,7 +516,7 @@ end
 if CLIENT then
 
 function ENT:Initialize( )
-	self.FXEmitter = ParticleEmitter( self:GetPos())
+	self.FXEmitter = AGP.KeepEmitter(self, ParticleEmitter( self:GetPos()))
 	self.SoundsOn = {}
 	if (self.Sounds and self.Sounds.Engine) then
 		self.EngineSound = self.EngineSound or CreateSound(self.Entity,self.Sounds.Engine);
@@ -530,6 +535,75 @@ function ENT:AGPEngineLevel()
 	local target = speed > 60 and math.Clamp(speed / 1500, 0.3, 1) or 0
 	self.AGPGlowK = Lerp(math.min(1, FrameTime() * 4), self.AGPGlowK or 0, target)
 	return self.AGPGlowK
+end
+-- AGP: a jet of fire out of a nozzle's mouth (F-302, Shuttle): one smooth flame, a ribbon along its way that shows only the soft
+-- middle line of the glow (round puffs stood in the nozzle and the whole engine seemed to burn; a row of glows looked like beads)
+local FIRE, CORE = Color(255, 120, 40), Color(255, 225, 170)
+local function wide(r, f) return r * 2 * (1 + 0.35 * math.sin(math.min(f * 4, 1) * math.pi)) * (1 - f) ^ 0.7 end   -- (as wide as the mouth, a little wider behind it, then a point)
+-- one slice's four corners: from the middle line (glow's middle) to one side (its rim). Halves and thin slices: a long slice that gets
+-- narrower bends the glow on it, and the flame looked like a saw
+local function slice(at, back, eye, r, len, f1, f2, way, col, alpha)
+	local a, b = at + back * (len * f1), at + back * (len * f2)
+	local sa, sb = back:Cross(a - eye), back:Cross(b - eye)
+	sa:Normalize() sb:Normalize()
+	sa:Mul(math.max(wide(r, f1), 0.6) * 0.75 * way) sb:Mul(math.max(wide(r, f2), 0.6) * 0.75 * way)
+	local aa, ab = alpha * (1 - f1) ^ 1.2 * math.min(1, f1 * 14), alpha * (1 - f2) ^ 1.2 * math.min(1, f2 * 14)   -- (it fades in at the mouth: no straight cut there)
+	local function corner(pos, u, al) mesh.Position(pos) mesh.Color(col.r, col.g, col.b, al) mesh.TexCoord(0, u, 0.5) mesh.AdvanceVertex() end
+	if (way < 0) then corner(a + sa, 0, aa) corner(a, 0.5, aa) corner(b, 0.5, ab) corner(b + sb, 0, ab)
+	else corner(a, 0.5, aa) corner(a + sa, 1, aa) corner(b + sb, 1, ab) corner(b, 0.5, ab) end
+end
+local SLICES = 28
+local function flame(at, back, r, len, col, alpha, along)
+	local eye = EyePos()
+	-- looked at from the side: a surface turned to the eye (the engine's own beam frays on so short a way)
+	if (along < 1) then
+		local a = alpha * (1 - along)
+		mesh.Begin(MATERIAL_QUADS, SLICES * 2)
+		for i = 0, SLICES - 1 do
+			slice(at, back, eye, r, len, i / SLICES, (i + 1) / SLICES, -1, col, a)
+			slice(at, back, eye, r, len, i / SLICES, (i + 1) / SLICES, 1, col, a)
+		end
+		mesh.End()
+	end
+	-- looked at along it: soft glows, which cover each other from there and make one flame (closer together towards the point)
+	if (along > 0) then
+		for i = 1, 22 do
+			local f = 1 - (1 - i / 23) ^ 1.6
+			local w = math.max(wide(r, f) * 1.5, r * 0.5)
+			render.DrawSprite(at + back * (len * f), w, w, Color(col.r, col.g, col.b, alpha * along * 0.45 * (1 - f) ^ 1.4))
+		end
+	end
+end
+-- place: the mouth's middle on the model; r: its radius; len: the flame's length; k: 0 to 1
+function ENT:AGPExhaust(place, r, len, k)
+	if (k < 0.02) then return end
+	local back = -self:GetForward()
+	local at = self:LocalToWorld(place)
+	len = len * k * math.Rand(0.95, 1.04)
+	local view = at + back * (len * 0.4) - EyePos()
+	view:Normalize()
+	local along = math.Clamp((math.abs(view:Dot(back)) - 0.9) / 0.07, 0, 1)
+	render.SetMaterial(ENGINE_GLOW)
+	FIRE.a, CORE.a = 200 * k, 230 * k
+	render.DrawSprite(at + back * 3, r * 3.4, r * 3.4, FIRE)   -- the light in the mouth
+	render.DrawSprite(at + back * 3, r * 2, r * 2, CORE)
+	flame(at, back, r * 1.6, len, FIRE, 220 * k, along)
+	flame(at, back, r * 0.9, len * 0.6, CORE, 255 * k, along)
+end
+-- hot air behind the flame (over it, it bent the flame; near the hull, it nibbled at its edges for whoever sees the ship from behind: nobody sees it from there)
+function ENT:AGPExhaustHaze(place, r, len)
+	if (not IsValid(self.FXEmitter)) then return end
+	local at = self:LocalToWorld(place)
+	if ((at - EyePos()):GetNormalized():Dot(self:GetForward()) > 0.6) then return end
+	local fx = self.FXEmitter:Add("sprites/heatwave", at - self:GetForward() * (len * 1.12))
+	if (not fx) then return end
+	fx:SetVelocity(self:GetVelocity() - self:GetForward() * 450)
+	fx:SetDieTime(0.3)
+	fx:SetStartAlpha(160)
+	fx:SetEndAlpha(0)
+	fx:SetStartSize(r * 0.65)
+	fx:SetEndSize(r * 1.1)
+	fx:SetRoll(math.Rand(-90, 90))
 end
 -- nozzles: { { model-space centre, radius }, ... }; col: { r, g, b }; len: the plume's length at full speed
 function ENT:AGPEngineNozzles(nozzles, col, len)
@@ -583,7 +657,7 @@ function SGVehBaseCalcView(Player, Origin, Angles, FieldOfView)
 			if (o) then view.origin, view.angles = o, a; return view end
 		end
 		local mn, mx = self:OBBMins(), self:OBBMaxs()
-		view.origin = self:LocalToWorld(Vector(mx.x * 0.7, 0, mx.z * 0.85 + 20))
+		view.origin = self:LocalToWorld(self.AGPBowAt or Vector(mx.x * 0.7, 0, mx.z * 0.85 + 20))   -- (ENT.AGPBowAt: a hull whose own parts stand in the way there)
 		view.angles = aimVec:Angle()
 		if (AGP_PortalCamera) then view.origin, view.angles = AGP_PortalCamera(self:WorldSpaceCenter(), view.origin, view.angles) end   -- (through a doorway: agp_portal)
 		return view
@@ -595,6 +669,11 @@ function SGVehBaseCalcView(Player, Origin, Angles, FieldOfView)
 		local back = math.min(self.Dist or -750, (self.Dist or -750) + 750 - r * (self.AGPCamBack or 1.6))
 		local up = math.max(self.UDist or 120, (self.UDist or 120) - 120 + r * (self.AGPCamUp or 0.25))
 		local pos = self:GetPos()+self:GetUp()*up+aimVec:GetNormal()*back
+		-- (a big ship near the edge of the map: the camera stood outside the world and the sky was black. It stops at the edge)
+		if (bit.band(util.PointContents(pos), CONTENTS_SOLID) ~= 0) then
+			local tr = util.TraceLine({ start = self:WorldSpaceCenter(), endpos = pos, mask = MASK_SOLID_BRUSHONLY, filter = self })
+			if (tr.Hit and not tr.StartSolid) then pos = tr.HitPos + tr.HitNormal * 16 end
+		end
 		-- AGP: the camera looks where the mouse aims (the ship turns there). It used to look at the spot the nose
 		-- points to, so moving the mouse swung the camera around the ship while the view stayed put (felt wrong).
 		-- Where the guns hit right now is shown by a small marker (HUDPaint below).

@@ -22,8 +22,16 @@ function EFFECT:Init(data)
 		light.dietime = CurTime() + (main and 1.5 or 0.6)
 	end
 
-	local em = ParticleEmitter(pos)
-	if (not em) then return end
+	-- the smoke has an emitter of its own, drawn first: in one emitter it lay over the fire, a black ball from the start on
+	local dark, em = ParticleEmitter(pos), ParticleEmitter(pos)
+	AGP.KeepOutOfSky(dark, true)
+	AGP.KeepOutOfSky(em)
+	if (not em or not dark) then
+		if (em) then AGP.FinishEmitter(em) end
+		if (dark) then AGP.FinishEmitter(dark) end
+		return
+	end
+	local gz = AGP.GroundUnder(pos, r * 5)
 
 	-- flash
 	local p = em:Add("sprites/light_glow02_add", pos)
@@ -41,9 +49,11 @@ function EFFECT:Init(data)
 		if (p) then
 			p:SetVelocity(d * r * math.Rand(1.2, 3) * (main and 1 or 0.6))
 			p:SetAirResistance(140)
-			p:SetDieTime(math.Rand(0.9, 1.8) * (main and 1.3 or 0.8))
+			local life, s0, s1 = math.Rand(0.9, 1.8) * (main and 1.3 or 0.8), r * math.Rand(0.25, 0.45), r * math.Rand(0.6, 1.0)
+			p:SetDieTime(life)
 			p:SetStartAlpha(255); p:SetEndAlpha(0)
-			p:SetStartSize(r * math.Rand(0.25, 0.45)); p:SetEndSize(r * math.Rand(0.6, 1.0))
+			p:SetStartSize(s0); p:SetEndSize(s1)
+			AGP.StaysAbove(p, gz, s0, s1, life)
 			p:SetRoll(math.Rand(0, 360)); p:SetRollDelta(math.Rand(-1.5, 1.5))
 			p:SetColor(255, math.random(150, 220), math.random(90, 150))
 		end
@@ -100,20 +110,23 @@ function EFFECT:Init(data)
 	-- smoke: dark at first, rising and spreading for a long while
 	for i = 1, main and 30 or 8 do
 		local d = VectorRand():GetNormalized()
-		p = em:Add(main and "particles/smokey" or "particle/particle_smokegrenade", pos + d * r * math.Rand(0, 0.5))
+		p = dark:Add(main and "particles/smokey" or "particle/particle_smokegrenade", pos + d * r * math.Rand(0, 0.5))
 		if (p) then
 			p:SetVelocity(d * r * math.Rand(0.4, 1.2) + Vector(0, 0, r * 0.3))
 			p:SetAirResistance(80)
 			p:SetGravity(Vector(0, 0, 25))
-			p:SetDieTime(math.Rand(5, 9) * (main and 1 or 0.5))
+			local life, s0, s1 = math.Rand(5, 9) * (main and 1 or 0.5), r * math.Rand(0.4, 0.7), r * math.Rand(1.2, 2)
+			p:SetDieTime(life)
 			p:SetStartAlpha(math.random(150, 210)); p:SetEndAlpha(0)
-			p:SetStartSize(r * math.Rand(0.4, 0.7)); p:SetEndSize(r * math.Rand(1.2, 2))
+			p:SetStartSize(s0); p:SetEndSize(s1)
+			AGP.StaysAbove(p, gz, s0, s1, life)
 			p:SetRoll(math.Rand(0, 360)); p:SetRollDelta(math.Rand(-0.3, 0.3))
 			local c = math.random(35, 60)
 			p:SetColor(c, c, c)
 		end
 	end
-	em:Finish()
+	AGP.FinishEmitter(dark)
+	AGP.FinishEmitter(em)
 end
 
 function EFFECT:Think() return false end

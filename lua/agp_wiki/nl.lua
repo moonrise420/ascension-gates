@@ -20,7 +20,7 @@ pages = {
 - **Deze help:** consolecommando **agp_wiki**, of [Q] > Ascension Gates > Config > **Help (Wiki)**.
 # Eerste stappen
 1. Druk op [Q] en open het tabblad **Ascension Gates**.
-2. Spawn twee Stargates en een DHD (categorie **Poorten en ringen**).
+2. Spawn twee Stargates en een DHD (categorieën **Poorten** en **DHD's**).
 3. Kijk naar de DHD en druk op [E]. Kies de andere gate.
 4. Loop erdoorheen.
 > Houd de muis boven een instelling: een korte regel vertelt wat ze doet.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargates, DHD en ringen", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Spawn een gate en een DHD, druk op E bij de DHD, kies een adres. Ringen brengen je tussen ringplatforms dichtbij.
 # Zo krijg je ze
-- [Q] > Ascension Gates > **Poorten en ringen**: gates, DHD's, ringen en ringpanelen.
+- [Q] > Ascension Gates > **Poorten**: gates. **Hellingen**: hellingen voor gates. **DHD's**: alle DHD's. **Ringen en hellingen**: ringen, ringpanelen en hun hellingen.
 - Gereedschap ([Q] > rechterkant > Ascension Gates > Tech): Mobiele DHD, Supergate-DHD, Iris, Goa'uld-iris.
 # Kiezen met de DHD
 1. Zet de DHD dicht bij de gate (dichterbij dan 1000 eenheden).
@@ -58,10 +58,23 @@ pages = {
 1. Kijk naar de gate, houd [C] ingedrukt en klik met rechts op de gate.
 2. Kies een item. Elk soort gate heeft zijn eigen, bijv. **Type waarnemingshorizon**, **Kleur van de waarnemingshorizon**, automatisch sluiten.
 - **Oorsprongssymbool** (gates met de SG-1-ring): het thuissymbool van de gate, bijv. **Aarde (Antarctische poort)**, Abydos, P7J-989, **Feniksplaneet**.
+- **Ringsymbolen** (Atlantis-gate): Pegasus, Melkweg of Universe. Alleen het uiterlijk verandert, de adressen blijven gelijk.
+- Orlin-gates (klein en ware grootte) branden na ongeveer een minuut door, of 3 s nadat iemand erdoor ging, en rusten dan een minuut. **Stargate (op aarde gebouwd, klein)** brandt nooit door. Hij heeft een eigen adres en kan gekozen worden.
+- **Stargate (Orlin, concept)** en **Stargate (Destiny, concept)** werden voor de serie getekend maar nooit getoond. Ze werken als de normale.
+- **DHD (laptop):** een mobiele DHD voor onderweg. [E] opent het kiesmenu; het scherm toont de poort, de brandende chevrons en of ze gereed is, kiest, open is of een inkomend wormgat heeft.
+- **Furling-doorgang:** plaats er minstens twee. Elke doorgang heeft een code van vier tekens, uitgehakt onder de ronde sloten. Draai met [E] op de kristallen de wijzer naar de vier tekens van een andere doorgang: beide vullen zich 15 seconden met licht, en wie of wat door de ene gaat, komt uit de andere. Het midden van het slot sluit hem of wist de tekens.
+- **Thors hamer:** zijn blauwe licht glijdt over iedereen die dichtbij komt. Mensen gaan hun weg, een Goa'uld wordt naar het labyrint gebracht. De enige uitweg loopt onder de hamer door: zijn rode licht doodt de symbiont, de gastheer leeft. Staat het labyrint uit in de instellingen, dan gaat hij naar een **Thors hamer (uitgang)** op de map. Die bevrijdt ook iedereen die erdoorheen wordt geduwd.
+- **Asgard-kiezer:** kiest een Stargate vanuit de hand. De poort gaat meteen open, zonder kawoosh.
+- **Kristallen schedel:** kijk vier seconden in zijn ogen en je bent uit fase. Niemand ziet of verwondt je en je loopt door mensen en deuren heen, maar je kunt niets vasthouden of gebruiken. Kijk er nog eens in om terug te komen.
+- **Buitenaardse bol:** [E] maakt hem wakker. Zijn staven nagelen iedereen in zicht aan de muur. Hij laat los als iemand die vrij is [E] op hem ingedrukt houdt, of als er een Stargate in de buurt opengaat.
+- Hellingen voor gates (eigen groep, **Hellingen**): de SGC-helling is er ook zonder de klemmen die van de muur hangen, de Moebius-helling ook met een loopbrug. Het deurgereedschap heeft de **SGC-deur**.
+- **SGC-helling, toekomst:** een blauwe lichtlijn rond het dek wordt feller zolang de gate open is. **Goa'uld-gateklemmen** sluiten vanzelf om een gate; [E] opent en sluit ze.
+- **Creek Mountain-helling:** de houder van de poort uit de film van 1994, met vier klemmen, een loopbrug door de ring, lichtbuizen erlangs en treden.
+- Nog twee: het platform van de **Alpha-basis**, waarvan de waarschuwingslampen branden zolang de poort kiest of open is, en een wieg voor de Universe-poort, waarvan de rollen met de ring meedraaien. Wire: Lights 1 = aan, -1 = uit, 0 = volgt de poort.
 > De Antarctische poort is een oorsprongssymbool, geen groep. Adres, groep en naam: [E] op de gate.
 # Iris
 - Gereedschap **Iris**: linksklik op een gate. Toets: [2] op het cijferblok schakelt hem om.
-- **Iris Computer** (Poorten en ringen): houd hem tegen een gate met iris, [E] = menu (codes, automatisch sluiten).
+- **Iris Computer** (Poorten): houd hem tegen een gate met iris, [E] = menu (codes, automatisch sluiten).
 - **GDO** (wapen): rechtsklik = je code typen, linksklik = naar een open gate sturen.
 # Ringen
 - Ringplatform + ringpaneel, dicht bij elkaar (het paneel werkt voor ringen binnen 500 eenheden).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: landingsmodus (blijft waterpas).
 - [E] uitstappen. [Backspace] zelfvernietiging.
 # Grote schepen
-- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser.
+- Aurora, Destiny, Gate Seeder, O'Neill, Ori Mothership, Prometheus, Replicator Mothership, Traveler, Wraith Cruiser, Schip van Ra, Moederschip van Apophis, Moederschip van Anubis, Gadmeer-schip, Daedalus (concept).
 - Dezelfde toetsen als de Al'kesh. Ook [Mouse2] doel volgen, [G] schild.
+- Goa'uld-moederschepen: [Mouse2] salvo. Anubis' moederschip: [Mouse2] opent de koepel, de zware straal brandt op het vizier (elke 20 s). Ra's schip: land met [Enter], ook op een piramide.
+- Gadmeer-schip: [Mouse1] één zwaar schot. Houd [Mouse2] vast: een muur van vuur valt uit het schip en verbrandt wat eronder is.
+- Daedalus (concept): het eerste ontwerp van de Daedalus. [Mouse1] raketten die naar het vizier vliegen. Houd [Mouse2] vast: railguns.
+- Piramide van Ra: [E] op de stenen deur opent hem. Binnen, achter de zuilenzaal, is plaats voor een Stargate en een DHD. **Piramide van Ra + gate** heeft de Abydos-gate, de helling en een DHD al erin.
+- Beide piramides en de hangar staan in de groep **Gebouwen**.
 # Kleine schepen
 - **Puddle Jumper:** [Mouse1] drones (opent de pods zelf), [Mouse2] ingedrukt houden = drones volgen je richtpunt, [Alt] cloak, [2] deur, [T] zweven, [G] schild, [R] dichtstbijzijnde poort kiezen.
 - **Tel'tak:** [Mouse2] stafkanonnen, [G] schild, [Alt] cloak, houd [R] ingedrukt: hyperspace, [2] deur. Ringstraal: [Enter] (landingsmodus), dan [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Spacebuild geïnstalleerd? Dan wordt het netwerk van Spacebuild gebruikt. De powernodes van PowerGrid werken dan als Spacebuild-nodes: koppel met het gereedschap PowerGrid-koppeling. Admins kunnen **Altijd PowerGrid** aanzetten.
 # Energiebronnen
 - **ZPM:** gereedschap **ZPM MK III**. Zet hem in een ZPM-hub of een {page:goauldpower|Goa'uld powerhub}.
-- **Naquadah-generator:** gereedschap onder Energy.
+- **Naquadah-generator:** gereedschap onder Energy. De **Orbaanse naquadah-reactor** staat in de groep PowerGrid: [E] zet hem aan, sterker dan de Mk1, zwakker dan de Mk2.
 - **Goa'uld powerkristallen:** in de {page:goauldpower|Goa'uld powerhub}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Zweefhangar: verloren zwevers komen terug:** ja of nee, en na hoeveel seconden (standaard 60).
 - **Schildbel (alle schepen):** alleen bij een treffer en bij het in- of uitschakelen (standaard), of altijd zichtbaar.
 - **Zelfvernietiging: aftellen (alle schepen):** 1 tot 600 seconden (standaard 5).
+- **Goa'uld-moederschepen:** sterkte van romp en schild, sterkte van de wapens, koepelwapen van Anubis aan of uit.
+# Apparaten: [Q] > Ascension Gates > Config > AGP-apparaten
+- Thors hamer: labyrint aan of uit. Kristallen schedel: wanneer een speler vanzelf terugkomt (standaard 300 s). Buitenaardse bol: wanneer hij loslaat (standaard 120 s), of hij spelers vastnagelt, of zij zich kunnen bevrijden, of hij kan doden.
 # Power-instellingen: [Q] > PowerGrid > Instellingen > PowerGrid
 - **Hoe onderdelen verbinden:** Handmatig / Automatisch / Mix / Uit. Zie {page:spacegrid|PowerGrid}.
 - **Altijd PowerGrid:** PowerGrid gebruiken, ook met Spacebuild (vraagt een mapwissel).

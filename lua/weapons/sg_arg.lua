@@ -289,7 +289,15 @@ if SERVER then
         self:SetNextPrimaryFire(CurTime()+2)
 
         local eyeang = ply:EyeAngles()
-        launch(self, ply, ply:EyePos() + eyeang:Forward()*10 - eyeang:Right()*5 - eyeang:Up()*5, eyeang, ply:GetAimVector()) -- AGP: eye-relative (was world Vector(10,5,-5))
+        -- AGP: the wave leaves the gun's emitter and flies to what the crosshair is on (it started 5 units LEFT of the eye)
+        local from = AGP and AGP.MuzzleWorld and AGP.MuzzleWorld(self) or ply:EyePos() + eyeang:Forward()*10 + eyeang:Right()*5 - eyeang:Up()*5
+        local aim = ply:GetAimVector()
+        local to = (util.QuickTrace(ply:GetShootPos(), aim * 16384, { ply, self }).HitPos - from):GetNormalized()
+        if to:Dot(aim) <= 0 then to = aim end
+        launch(self, ply, from, to:Angle(), to)
+        local fx = EffectData()   -- (the ring at the gun itself: lua/effects/arg_effect.lua)
+        fx:SetEntity(self) fx:SetOrigin(from) fx:SetNormal(to) fx:SetFlags(1)
+        util.Effect("arg_effect", fx, true, true)
     end
 
     -- AGP: an NPC holding it shoots at its enemy (the wave only carries ~900 units: it does not fire from further)
@@ -543,14 +551,17 @@ else --client
 
     function SWEP:PrimaryAttack() --fire anim
         timer.Simple(0.2,function()
+            if (not IsValid(self)) then return end
+            local id = "ARG_FireAnim"..self:EntIndex()
             local movedir = 0.5
             local x = 5
             self.IronX = Vector(x,0,0)
 
-            timer.Create("ARG_FireAnim"..self:EntIndex(),0.01,200,function()
+            timer.Create(id,0.01,200,function()
+                if (not IsValid(self)) then timer.Remove(id) return end
                 x = x + movedir
                 if(x <= 0) then
-                    timer.Remove("ARG_FireAnim"..self:EntIndex())
+                    timer.Remove(id)
                     x = 0
                     movedir = 0
                 elseif(x >= 10) then
@@ -561,4 +572,10 @@ else --client
             end)
         end)
     end
+end
+
+-- AGP: the shot leaves the emitter in front (the model's +y end; measured from its vertices), third person: past the hand it is worn over
+if (AGP and AGP.MuzzleTrack) then
+    SWEP.AGPMuzzleSync = true
+    AGP.MuzzleTrack(SWEP, { vm = true, tip = { pos = Vector(0, 23.6, -0.3), dir = Vector(0, 1, 0) }, reach = 16 })
 end

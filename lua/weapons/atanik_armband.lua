@@ -14,7 +14,7 @@ SWEP.PrintName = SGLanguage.GetMessage("weapon_misc_atanik");
 SWEP.Category = SGLanguage.GetMessage("weapon_misc_cat");
 else
 SWEP.PrintName = "Atanik Armband"
-SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc Weapons"   -- AGP: one of our two weapon folders (was "Misc Weapons": a folder of its own)
+SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc"   -- AGP: one of our two weapon folders (was "Misc": a folder of its own)
 end
 SWEP.Author = "Llapp"
 SWEP.Contact = "llapp612@googlemail.com"
@@ -107,7 +107,7 @@ end
 
 --################### Tell a player how to use this @aVoN
 function SWEP:DrawHUD()
-    draw.WordBox(8, ScrW() - 315, ScrH() - 50, AGP.L("agp_ui_melee_mode_you_are_stronger_and", "Melee mode: You are stronger and faster."), "Default", Color(0, 0, 0, 80), Color(255, 220, 0, 220))
+    AGP.HintBox(315, ScrH() - 50, AGP.L("agp_ui_melee_mode_you_are_stronger_and", "Melee mode: You are stronger and faster."), "Default", Color(0, 0, 0, 80), Color(255, 220, 0, 220))
 end
 
 if SERVER then

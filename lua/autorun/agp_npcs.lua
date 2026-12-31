@@ -1,10 +1,10 @@
 --[[
-	Ascension Gates: the Tau'ri as NPCs (the author's idea). The four groups stand on CAP's SG soldier in each
-	group's cloth, which carries the HL2 citizens' NPC animations next to the player's: they are citizens
-	(allies of the players, they follow on "use"). One entry per group in the Stargate tab, NPCs. They do not speak
-	HL2's lines. (Our own Jaffa, Serpent Guard, Horus Guard, Goa'uld
-	and Wraith groups stood on our own player models; they are parked with them for a later update -
-	Code/parked/player_models_. CAP's own Wraith, Prior and Goa'uld NPCs are untouched.)
+
+
+
+
+
+
 
 ]]
 local P2 = "models/player/agp_cap/"      -- CAP's SG soldier in our cloth
@@ -62,6 +62,17 @@ local SIDE = {
 	agp_npc_wra = "wraith",
 }
 AGP_NPC_SIDE = SIDE
+
+-- does this one carry a symbiote? "host" (a player or an NPC somebody has made a host, a player with a larva), "npc" (a Goa'uld of
+-- the spawn menu), "jaffa" (one who lives by it) or nil
+local LOOKS = { ["models/viktork/player/anubis.mdl"] = true }
+function AGP.HasSymbiote(e)
+	if (not IsValid(e)) then return end
+	if (e.AGPGoauldHost or e:IsPlayer() and e:HasWeapon("goauld_larva")) then return "host" end
+	if (not e:IsNPC()) then return end
+	if (e.AGPNPC == "agp_npc_gou" or not e.AGPNPC and LOOKS[string.lower(e:GetModel() or "")]) then return "npc" end
+	if (SIDE[e.AGPNPC] == "goauld") then return "jaffa" end
+end
 
 local function relate(a, b)
 	local sa, sb = SIDE[a.AGPNPC], SIDE[b.AGPNPC]

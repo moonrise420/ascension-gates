@@ -1093,8 +1093,8 @@ Nasıl kullanılır:
 5. Sistemi kapatmak için bilgisayarda E'yi basılı tut.]]
 stool_sgcscreen_controls =[[Kontroller:
 
-- Programlar arasında geçiş için numpad 0'a (varsayılan) bas, ok tuşlarıyla bir programı işaretledikten sonra seçmek için enter'a bas.
-- Kendini imha için "Geçit aktif" ekranına git ve numpad 1'i basılı tut; kodunu yaz; enter'a bas; bombayı etkinleştirmek için numpad 1'e bas.
+- Programlar arasında geçiş için Ctrl'ye (varsayılan) bas, ok tuşlarıyla bir programı işaretledikten sonra seçmek için enter'a bas.
+- Kendini imha için "Geçit aktif" ekranına git ve F1'e (varsayılan) bas; kodunu yaz; enter'a bas; bombayı etkinleştirmek için yeniden F1'e bas.
 - İptal etmek için "Geçit aktif" ekranına git ve sadece iptal kodunu yaz. Sonra enter'a bas.
 - Çevirmek için adres defteri ekranına git, ok tuşlarıyla bir adres seç ve iki kez enter'a bas.
 - Elle çevirmek için istediğin adresi çevirme bilgisayarı ekranına gir.

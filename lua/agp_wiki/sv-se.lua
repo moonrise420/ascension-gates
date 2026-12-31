@@ -20,7 +20,7 @@ pages = {
 - **Den här hjälpen:** konsolkommandot **agp_wiki**, eller [Q] > Ascension Gates > Config > **Hjälp (Wiki)**.
 # Första stegen
 1. Tryck [Q] och öppna fliken **Ascension Gates**.
-2. Skapa två Stargates och en DHD (kategori **Stjärnportar och ringar**).
+2. Skapa två Stargates och en DHD (kategorierna **Portar** och **DHD:er**).
 3. Titta på DHD:n och tryck [E]. Slå den andra porten.
 4. Gå igenom.
 > Håll musen över en inställning: en kort rad säger vad den gör.
@@ -41,7 +41,7 @@ pages = {
 { id = "gates", title = "Stargate, DHD och ringar", icon = "icon16/arrow_rotate_clockwise.png", body = [[
 = Skapa en port och en DHD, tryck E på DHD:n, slå numret. Ringar flyttar dig mellan ringplattformar i närheten.
 # Skaffa dem
-- [Q] > Ascension Gates > **Stjärnportar och ringar**: portar, DHD:er, ringar och ringpaneler.
+- [Q] > Ascension Gates > **Portar**: portar. **Ramper**: ramper för portar. **DHD:er**: alla DHD:er. **Ringar och ramper**: ringar, ringpaneler och deras ramper.
 - Verktyg ([Q] > höger sida > Ascension Gates > Tech): Mobil DHD, Superportens DHD, Iris, Goa'uld-iris.
 # Slå med DHD:n
 1. Ställ DHD:n nära porten (närmare än 1000 enheter).
@@ -58,10 +58,23 @@ pages = {
 1. Titta på porten, håll [C] och högerklicka på porten.
 2. Välj en post. Varje porttyp har sina egna, t.ex. **Typ av händelsehorisont**, **Händelsehorisontens färg**, automatisk stängning.
 - **Ursprungssymbol** (portar med SG-1-ringen): portens hemsymbol, t.ex. **Jorden (Antarktisporten)**, Abydos, P7J-989, **Fenixplaneten**.
+- **Ringens symboler** (Atlantisporten): Pegasus, Vintergatan eller Universe. Bara utseendet ändras, adresserna är desamma.
+- Orlins portar (liten och full storlek) bränns ut efter ungefär en minut, eller 3 s efter att någon gått igenom, och vilar sedan en minut. **Stjärnport (byggd på jorden, liten)** bränns aldrig ut. Den har en egen adress och kan ringas upp.
+- **Stjärnport (Orlin, koncept)** och **Stjärnport (Destiny, koncept)** ritades för serien men visades aldrig i den. De fungerar som de vanliga.
+- **DHD (bärbar dator):** en mobil DHD för fältbruk. [E] öppnar uppringningsmenyn; skärmen visar porten, de tända chevronerna och om den är redo, slår en adress, är öppen eller har ett inkommande maskhål.
+- **Furlingpassage:** ställ ut minst två. Varje passage har en kod med fyra tecken, inhuggen under de runda låsen. Vrid visaren med [E] på kristallerna till en annan passages fyra tecken: båda fylls med ljus i 15 sekunder, och den eller det som går in i den ena kommer ut ur den andra. Låsets mitt stänger passagen eller tar bort tecknen.
+- **Tors hammare:** dess blå ljus sveper över alla som kommer nära. Människor går vidare, en Goa'uld förs till labyrinten. Enda vägen ut går under hammaren: dess röda ljus dödar symbioten, värden överlever. Är labyrinten avstängd i inställningarna förs han till en **Tors hammare (utgång)** på kartan. Den befriar också var och en som knuffas igenom den.
+- **Asgårdsuppringare:** slår en Stargate från handen. Porten öppnas genast, utan utbrott.
+- **Kristallskalle:** se den i ögonen i fyra sekunder så är du ur fas. Ingen ser eller skadar dig och du går genom folk och dörrar, men du kan inte hålla eller använda något. Titta i den igen för att komma tillbaka.
+- **Främmande klot:** [E] väcker det. Dess stavar naglar fast alla det ser vid väggen. Det släpper när någon som är fri håller [E] på det eller när en stjärnport i närheten öppnas.
+- Ramper för portar (egen grupp, **Ramper**): SGC-rampen finns också utan klämmorna som hänger från väggen, Moebius-rampen också med gångbro. Dörrverktyget har **SGC-dörren**.
+- **SGC-ramp, framtiden:** en blå ljuslinje runt golvet lyser starkare medan porten är öppen. **Goa'uld-portklämmor** sluter sig av sig själva runt en port; [E] öppnar och stänger dem.
+- **Creek Mountain-ramp:** portens ställning från filmen från 1994, med fyra klämmor, en gångbro genom ringen, ljusrör längs den och trappsteg.
+- Två till: **Alphabasens** plattform, vars varningslyktor lyser medan porten slår eller är öppen, och en vagga för Universe-porten, vars rullar snurrar med ringen. Wire: Lights 1 = på, -1 = av, 0 = följer porten.
 > Antarktisporten är en ursprungssymbol, inte en grupp. Adress, grupp och namn: [E] på porten.
 # Iris
 - Verktyget **Iris**: vänsterklick på en port. Tangent: numpad [2] växlar den.
-- **Iris Computer** (Stjärnportar och ringar): rör den vid en port med iris, [E] = meny (koder, automatisk stängning).
+- **Iris Computer** (Portar): rör den vid en port med iris, [E] = meny (koder, automatisk stängning).
 - **GDO** (vapen): högerklick = skriv din kod, vänsterklick = skicka den till en öppen port.
 # Ringar
 - Ringplattform + ringpanel, nära varandra (panelen fungerar för ringar inom 500 enheter).
@@ -217,8 +230,13 @@ pages = {
 - [Enter]: landningsläge (håller sig plant).
 - [E] gå av. [Backspace] självförstörelse.
 # Stora skepp
-- Aurora, Destiny, Gate Seeder, O'Neill, Ori-moderskepp, Prometheus, Replikator-moderskepp, Traveler, Wraith-kryssare.
+- Aurora, Destiny, Gate Seeder, O'Neill, Ori-moderskepp, Prometheus, Replikator-moderskepp, Traveler, Wraith-kryssare, Ras skepp, Apophis moderskepp, Anubis moderskepp, Gadmeer-skepp, Daedalus (koncept).
 - Samma tangenter som Al'kesh. Dessutom [Mouse2] följ mål, [G] sköld.
+- Goa'uld-moderskepp: [Mouse2] salva. Anubis moderskepp: [Mouse2] öppnar kupolen, dess tunga stråle bränner vid siktet (var 20:e sekund). Ras skepp: landa med [Enter], även på en pyramid.
+- Gadmeer-skepp: [Mouse1] ett tungt skott. Håll [Mouse2]: en vägg av eld faller från skeppet och bränner det som finns under.
+- Daedalus (koncept): den första skissen av Daedalus. [Mouse1] robotar som flyger till siktet. Håll [Mouse2]: rälskanoner.
+- Ras pyramid: [E] på stendörren öppnar den. Inne, bakom pelarsalen, finns plats för en stjärnport och en DHD. **Ras pyramid + stjärnport** har redan Abydos stjärnport med ramp och en DHD.
+- Båda pyramiderna och hangaren finns i gruppen **Byggnader**.
 # Små skepp
 - **Puddle Jumper:** [Mouse1] drönare (öppnar poddarna själv), [Mouse2] håll = drönarna följer ditt sikte, [Alt] kamouflage, [2] dörr, [T] sväva, [G] sköld, [R] ring närmaste port.
 - **Tel'tak:** [Mouse2] stavkanoner, [G] sköld, [Alt] kamouflage, håll [R] hyperrymd, [2] dörr. Ringstråle: [Enter] (landningsläge), sedan [Mouse1].
@@ -260,7 +278,7 @@ pages = {
 ! Är Spacebuild installerat? Då används Spacebuilds nätverk. PowerGrids kraftnoder fungerar då som Spacebuild-noder: länka med verktyget PowerGrid-koppling. Admins kan slå på **Alltid PowerGrid**.
 # Energikällor
 - **ZPM:** verktyget **ZPM MK III**. Sätt den i ett ZPM-nav eller ett {page:goauldpower|Goa'uld-kraftnav}.
-- **Naquadah-generator:** verktyg i Energy.
+- **Naquadah-generator:** verktyg i Energy. **Orbanisk naquadah-reaktor** ligger i gruppen PowerGrid: [E] slår på den, starkare än Mk1, svagare än Mk2.
 - **Goa'uld-kraftkristaller:** i {page:goauldpower|Goa'uld-kraftnavet}.
 ]] },
 
@@ -352,6 +370,9 @@ pages = {
 - **Glidarhangar: förlorade glidare kommer tillbaka:** ja eller nej, och efter hur många sekunder (standard 60).
 - **Sköldbubbla (alla skepp):** bara vid träff och när den slås på eller av (standard), eller alltid synlig.
 - **Självförstörelse: nedräkning (alla skepp):** 1 till 600 sekunder (standard 5).
+- **Goa'uld-moderskepp:** styrka på skrov och sköld, vapnens styrka, Anubis kupolvapen på eller av.
+# Enheter: [Q] > Ascension Gates > Config > AGP-enheter
+- Tors hammare: labyrint på eller av. Kristallskalle: när en spelare kommer tillbaka av sig själv (standard 300 s). Främmande klot: när det släpper (standard 120 s), om det naglar fast spelare, om de kan ta sig loss, om det kan döda.
 # Kraftinställningar: [Q] > PowerGrid > Inställningar > PowerGrid
 - **Hur delar kopplas ihop:** Manuellt / Automatiskt / Mix / Av. Se {page:spacegrid|PowerGrid}.
 - **Alltid PowerGrid:** använd PowerGrid även med Spacebuild (kräver kartbyte).

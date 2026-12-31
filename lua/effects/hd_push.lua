@@ -20,8 +20,12 @@ EFFECT.Material = Material("refract_ring");
 --################### Init  @jdm
 function EFFECT:Init(data)
 	self.Owner = data:GetEntity();
+	if(not (IsValid(self.Owner) and self.Owner.GetAimVector)) then return end;   -- (too far away: this game does not know it)
 	self.Normal = self.Owner:GetAimVector();
 	self.Position = self.Owner:GetShootPos();
+	-- AGP: the wave leaves the hand and widens around the aim (it began between the player's eyes)
+	local wep = self.Owner.GetActiveWeapon and self.Owner:GetActiveWeapon();
+	self.From = AGP and AGP.MuzzlePos and IsValid(wep) and AGP.MuzzlePos(wep) or self.Position;
 	self.Entity:SetPos(self.Position+self.Normal*50); -- Make it in the view of the Player
 	self.Entity:SetParent(self.Owner); -- Parent to owner
 	self.Created = CurTime();
@@ -33,14 +37,15 @@ end
 
 --################### Think @jdm
 function EFFECT:Think( )
-	return (CurTime() - self.Created < self.LifeTime);
+	return (self.Created ~= nil and CurTime() - self.Created < self.LifeTime);
 end
 
 --################### Draw @jdm
 function EFFECT:Render()
+	if(not self.Created) then return end;
 	local multiply = (CurTime() - self.Created)/self.LifeTime
 	if(multiply > 0) then
-		local pos = self.Position+150*multiply*self.Normal; -- Make it move forward
+		local pos = LerpVector(multiply,self.From,self.Position)+150*multiply*self.Normal; -- Make it move forward
 		local size = math.Clamp(multiply*300,10,200);
 		local refractamount = self.Material:GetFloat("$refractamount"); -- We always need to reset changed Material properties
 		self.Material:SetFloat("$refractamount",math.sin(multiply*math.pi)*0.2);

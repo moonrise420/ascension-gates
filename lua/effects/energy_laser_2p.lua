@@ -10,6 +10,7 @@ EFFECT.SpriteO = Material("effects/sprite_orange");
 
 function EFFECT:Init(data)
 	self.Parent = data:GetEntity();
+	if not IsValid(self.Parent) then return end
 
 	self.Ent1 = self.Parent:GetNetworkedEntity("Ent1", self.Entity);
 	self.Ent2 = self.Parent:GetNWEntity("Ent2", self.Entity);
@@ -35,6 +36,8 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
+	if not (IsValid(self.Ent1) and IsValid(self.Ent2)) then return end
 	local pos1 = self.Ent1:LocalToWorld(self.LocPos1);
 	local pos2 = self.Ent2:LocalToWorld(self.LocPos2);
 

@@ -109,6 +109,10 @@ function TOOL:LeftClick(trace)
 	if(!SERVER) then return false end
 	if(not self:CheckLimit()) then return false end;
 	local ply = self:GetOwner()
+	-- AGP: this table is one for all players (the last tool in anyone's hands filled it): first the clicking player's settings
+	for k, v in pairs(convtable) do
+		if v[1]==1 then v[2]=self:GetClientInfo(k) else v[2]=self:GetClientNumber(k) end
+	end
 	local Pos = trace.HitPos
 	local Ang = trace.HitNormal:Angle()
 	Ang.pitch = Ang.pitch+90
@@ -135,6 +139,10 @@ function TOOL:LeftClick(trace)
 	else
 		if (trace.Entity:IsValid() && trace.Entity:GetClass()=="gravitycontroller") then
 			trace.Entity.ConTable=table.Copy(convtable)
+			-- AGP: a copy is made from tbl, and the keys were bound once at the start: an updated controller kept both
+			trace.Entity.tbl=table.Copy(convtable)
+			AGPGravcKeys(ply, trace.Entity, convtable)
+			trace.Entity.AGPPitchWas=nil
 			if !trace.Entity.phys then
 				trace.Entity.phys = trace.Entity:GetPhysicsObject()
 			end
@@ -167,6 +175,19 @@ function TOOL:LeftClick(trace)
 end
 
 if SERVER then
+	function AGPGravcKeys(ply, ent, tbl)
+		for _,id in ipairs(ent.AGPKeys or {}) do numpad.Remove(id) end
+		local k={numpad.OnDown(ply, tbl["iActivateKey"][2], 'FireGravitycontroller', ent)}
+		if tbl["bSGAPowerNode"][2]!=1 then
+			k[#k+1]=numpad.OnDown(ply, tbl["iKeyHover"][2], 'ToggleHoverMode', ent)
+			k[#k+1]=numpad.OnDown(ply, tbl["iKeyUp"][2], 'GoUp', ent)
+			k[#k+1]=numpad.OnDown(ply, tbl["iKeyDown"][2], 'GoDown', ent)
+			k[#k+1]=numpad.OnUp(ply, tbl["iKeyUp"][2], 'GoStop', ent)
+			k[#k+1]=numpad.OnUp(ply, tbl["iKeyDown"][2], 'GoStop', ent)
+		end
+		ent.AGPKeys=k
+	end
+
 	function MakeGravitycontroller(ply, Ang, Pos, tbl, Data)
 		if (game.SinglePlayer()) then
 			ply = player.GetByID(1);
@@ -214,16 +235,11 @@ if SERVER then
 			ply:AddCount('gravitycontroller', ent)
 		end
 
-		numpad.OnDown(ply, tbl["iActivateKey"][2], 'FireGravitycontroller', ent)
+		AGPGravcKeys(ply, ent, tbl)
 		if tbl["bSGAPowerNode"][2]!=1 then
 			if tbl["fWeight"][2] > 1 then
 				ent:GetPhysicsObject():SetMass(tbl["fWeight"][2])
 			end
-			numpad.OnDown(ply, tbl["iKeyHover"][2], 'ToggleHoverMode', ent)
-			numpad.OnDown(ply, tbl["iKeyUp"][2], 'GoUp', ent)
-			numpad.OnDown(ply, tbl["iKeyDown"][2], 'GoDown', ent)
-			numpad.OnUp(ply, tbl["iKeyUp"][2], 'GoStop', ent)
-			numpad.OnUp(ply, tbl["iKeyDown"][2], 'GoStop', ent)
 			ent.StartVector=ent:WorldToLocal(Pos-Vector(0,0,1))
 			ent:SetNWVector("startvector", ent.StartVector)
 		elseif (IsValid(ent:GetPhysicsObject())) then
@@ -233,7 +249,7 @@ if SERVER then
 			Ang=Ang,
 			Pos=Pos,
 			ply=ply,
-			tbl=tbl,
+			tbl=table.Copy(tbl), -- (its own: it was the tool's table itself, so a copy got what the tool was set to by then)
 		}
 		table.Merge(ent:GetTable(), ttable)
 		return ent

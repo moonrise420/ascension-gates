@@ -60,6 +60,7 @@ function EFFECT:Init( data )
 		dynlight.B = self.Color.b;
 		dynlight.DieTime = CurTime()+0.1;
 	end
+	em:Finish();   -- (closed, or every shot of the Destiny guns left one open)
 
 
 end

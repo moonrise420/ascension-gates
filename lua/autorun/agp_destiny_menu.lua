@@ -464,7 +464,9 @@ if SERVER then
         -- star dive
         s.dive = nil
         local stars = AGP.LS and AGP.LS.Stars or {}
-        if cv("agp_destiny_trickle") > 0 then use = use - 0.0006 end   -- (no star: the walk-in code adds its own recharge, agp_destiny_recharge_nostar)
+        -- the slow recharge: maps with stars go by agp_destiny_trickle, maps without one by agp_destiny_recharge_nostar
+        -- (the walk-in code adds the rest there); switched off = the reserve does not fill (it still did)
+        if #stars > 0 and cv("agp_destiny_trickle") > 0 or #stars == 0 and cv("agp_destiny_recharge_nostar", 1) > 0 then use = use - 0.0006 end
         local best, bd
         for _, st in ipairs(stars) do
             local d = st.pos:Distance(ship:GetPos()) - (st.radius or 0)
@@ -837,6 +839,29 @@ if CLIENT then
         for i = 1, #p do local a, b = p[i], p[i % #p + 1]; surface.DrawLine(a.x, a.y, b.x, b.y) end
     end
     -- a button in a theme { fill, hover, on, line, text, textOn, font }
+    -- a button's text: in the button's own font, a long one smaller, a very long one smaller and in two lines
+    surface.CreateFont("AGPUIBtnSmall", { extended = true, font = "Roboto", size = 12, weight = 600 })
+    local function buttonText(txt, font, bw, bh, col)
+        surface.SetFont(font)
+        if surface.GetTextSize(txt) > bw - 8 then
+            font = "AGPUIBtnSmall"
+            surface.SetFont(font)
+            if surface.GetTextSize(txt) > bw - 8 then
+                local best, cut
+                for at in string.gmatch(txt, "() ") do
+                    local a, c = surface.GetTextSize(txt:sub(1, at - 1)), surface.GetTextSize(txt:sub(at + 1))
+                    local m = math.max(a, c)
+                    if not best or m < best then best, cut = m, at end
+                end
+                if cut then
+                    draw.SimpleText(txt:sub(1, cut - 1), font, bw / 2, bh / 2 - 6, col, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+                    draw.SimpleText(txt:sub(cut + 1), font, bw / 2, bh / 2 + 6, col, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+                    return
+                end
+            end
+        end
+        draw.SimpleText(txt, font, bw / 2, bh / 2, col, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+    end
     function UI.Button(parent, theme, txt, x, y, w, fn, on, h)
         local b = vgui.Create("DButton", parent)
         b:SetPos(x, y); b:SetSize(w, h or 30); b:SetText(""); b.AGPText = txt
@@ -844,7 +869,7 @@ if CLIENT then
         b.Paint = function(self2, bw, bh)
             local lit = on and on()
             UI.Plate(0, 0, bw, bh, 6, lit and theme.on or (self2:IsHovered() and theme.hover or theme.fill), theme.line)
-            draw.SimpleText(self2.AGPText, theme.font, bw / 2, bh / 2, lit and theme.textOn or theme.text, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+            buttonText(self2.AGPText, theme.font, bw, bh, lit and theme.textOn or theme.text)
         end
         return b
     end
@@ -1039,6 +1064,8 @@ if CLIENT then
         if w then l:SetWide(w); l:SetWrap(true); l:SetTall(wrapH(txt, font or "AGPDstText", w - 4) + 2) else l:SizeToContents() end
         return l
     end
+    -- where the next line starts under a (wrapped) text: at y, or lower when the text above it took more lines
+    local function under(l, y) return math.max(y, l:GetY() + l:GetTall() + 5) end
     local function heading(p, y, txt)
         local l = label(p, 0, y, txt, GLY, "AGPDstText")
         local g = label(p, l:GetWide() + 12, y - 1, "DESTINY", LINE2, "AGPDstGlyph")
@@ -1086,10 +1113,10 @@ if CLIENT then
             heading(p, y, L("agp_dstm_all_gates", "ALL GATES (interface chair)"))
         else
             heading(p, y, L("agp_dstm_window", "DROP-OUT WINDOW"))
-            label(p, 220, y, d.win > 0 and L("agp_dstm_win_left", "%s left", mmss(d.win)) or L("agp_dstm_win_none", "no window - after the next trip"), d.win > 0 and GOOD or DIM)
+            label(p, 220, y, d.win > 0 and L("agp_dstm_win_left", "%s left", mmss(d.win)) or L("agp_dstm_win_none", "no window - after the next trip"), d.win > 0 and GOOD or DIM, nil, W - 220)
         end
         local sc = scroll(p, y + 26)
-        if #d.gates == 0 then label(sc, 4, 4, L("agp_dstm_no_gates", "No gate in range."), DIM) end
+        if #d.gates == 0 then label(sc, 4, 4, L("agp_dstm_no_gates", "No gate in range."), DIM, nil, W - 12) end
         for i, g in ipairs(d.gates) do
             local row = sc:Add("DPanel"); row:Dock(TOP); row:SetTall(34); row:DockMargin(0, 0, 0, 4)
             row.Paint = function(_, w, h)
@@ -1116,11 +1143,11 @@ if CLIENT then
             end
         end
         y = y + 64
-        label(p, 0, y, L("agp_dstm_dive_how", "How: shield up, fly into the star, stay until the reserve is full, fly out."), DIM, nil, W)
-        label(p, 0, y + 22, L("agp_dstm_dive_warn", "The shield must hold: without it the hull burns."), DIM, nil, W)
-        y = y + 60
+        local how = label(p, 0, y, L("agp_dstm_dive_how", "How: shield up, fly into the star, stay until the reserve is full, fly out."), DIM, nil, W)
+        how = label(p, 0, under(how, y + 22), L("agp_dstm_dive_warn", "The shield must hold: without it the hull burns."), DIM, nil, W)
+        y = under(how, y + 48) + 12
         heading(p, y, L("agp_dstm_recharge", "RECHARGE"))
-        local slow = d.trickle or (d.stars == 0 and d.nostar)
+        local slow = d.stars > 0 and d.trickle or d.stars == 0 and d.nostar
         label(p, 0, y + 24, slow and L("agp_dstm_slow_on", "The reserve fills slowly by itself (server setting).") or L("agp_dstm_slow_off", "No slow recharge here (server setting): star dives only."), slow and GOOD or DIM, nil, W)
     end
     -- the radar: the ship in the middle, its bow up; rings at a quarter, half, three quarters of the range
@@ -1181,7 +1208,7 @@ if CLIENT then
         radar(p, 0, 26, size, d)
         local lx = size + 12
         local list = vgui.Create("DScrollPanel", p); list:SetPos(lx, 26); list:SetSize(W - lx, p:GetTall() - 26)
-        if #(d.contacts or {}) == 0 then label(list, 4, 4, L("agp_dstm_no_contacts", "Nothing in range."), DIM) end
+        if #(d.contacts or {}) == 0 then label(list, 4, 4, L("agp_dstm_no_contacts", "Nothing in range."), DIM, nil, W - lx - 12) end
         for i, c in ipairs(d.contacts or {}) do contactRow(list, c, W - lx, d, false, i) end
     end
     FILL.weapons = function(p, d, W)
@@ -1204,12 +1231,12 @@ if CLIENT then
         for i, c in ipairs(d.contacts or {}) do
             if c[2] == "player" or c[2] == "npc" or c[2] == "ship" then any = true; contactRow(list, c, W - lx, d, true, i) end
         end
-        if not any then label(list, 4, 4, L("agp_dstm_no_targets", "No ship, person or NPC in range."), DIM) end
+        if not any then label(list, 4, 4, L("agp_dstm_no_targets", "No ship, person or NPC in range."), DIM, nil, W - lx - 12) end
     end
     FILL.code = function(p, d, W)
         heading(p, 0, L("agp_dstm_p_code", "MASTER CODE"))
-        label(p, 0, 26, d.locked and L("agp_dstm_locked2", "The bridge is LOCKED: only the crew (CREW page) and the interface chair may fly and use this menu.") or L("agp_dstm_unlocked", "The bridge is open: anyone aboard may fly and use this menu."), d.locked and WARN or TXT, nil, W)
-        label(p, 0, 70, L("agp_dstm_owner", "Owner: %s", d.ownerName), DIM)
+        local st = label(p, 0, 26, d.locked and L("agp_dstm_locked2", "The bridge is LOCKED: only the crew (CREW page) and the interface chair may fly and use this menu.") or L("agp_dstm_unlocked", "The bridge is open: anyone aboard may fly and use this menu."), d.locked and WARN or TXT, nil, W)
+        label(p, 0, under(st, 70), L("agp_dstm_owner", "Owner: %s", d.ownerName), DIM)
         if d.owner then
             UI.Button(p, THEME, d.locked and L("agp_dstm_unlock", "UNLOCK THE BRIDGE") or L("agp_dstm_lock", "LOCK THE BRIDGE"), 0, 96, W / 2 - 6, function() send("lock") end, function() return d.locked end)
         else
@@ -1252,10 +1279,10 @@ if CLIENT then
     FILL.chair = function(p, d, W)
         heading(p, 0, L("agp_dstm_p_chair", "CHAIR"))
         label(p, 0, 26, d.chair ~= "" and L("agp_dstm_chair_in", "In the interface chair: %s", d.chair) or L("agp_dstm_chair_free", "The interface chair is free."), d.chair ~= "" and GLY or TXT)
-        label(p, 0, 56, L("agp_dstm_chair_where", "Where: the chair room off the crossing, between the gate room and the bridge."), DIM, nil, W)
-        label(p, 0, 80, L("agp_dstm_chair_sit", "Sit down: walk to the chair and press E. You then see the whole ship from outside; look round with the mouse."), DIM, nil, W)
-        label(p, 0, 118, L("agp_dstm_chair_gates", "From the chair the FTL page lists every gate on the map, and a locked bridge lets you in."), DIM, nil, W)
-        label(p, 0, 156, L("agp_dstm_chair_keys", "Key 1 in the chair opens this menu. E gets you up again."), DIM, nil, W)
+        local l = label(p, 0, 56, L("agp_dstm_chair_where", "Where: the chair room off the crossing, between the gate room and the bridge."), DIM, nil, W)
+        l = label(p, 0, under(l, 80), L("agp_dstm_chair_sit", "Sit down: walk to the chair and press E. You then see the whole ship from outside; look round with the mouse."), DIM, nil, W)
+        l = label(p, 0, under(l, 118), L("agp_dstm_chair_gates", "From the chair the FTL page lists every gate on the map, and a locked bridge lets you in."), DIM, nil, W)
+        label(p, 0, under(l, 156), L("agp_dstm_chair_keys", "Key 1 in the chair opens this menu. E gets you up again."), DIM, nil, W)
     end
     FILL.kino = function(p, d, W)
         heading(p, 0, L("agp_dstm_p_kino", "KINO"))
@@ -1272,7 +1299,7 @@ if CLIENT then
                 return
             end
             local x, y = self2:LocalToScreen(4, 4)
-            render.RenderView({ origin = k:GetPos() + k:GetForward() * 12, angles = k:GetAngles(), x = x, y = y, w = w - 8, h = h - 8, fov = 75, drawviewmodel = false, drawhud = false })
+            AGP.RenderView(AGP.KinoView(k, { x = x, y = y, w = w - 8, h = h - 8, fov = 75, drawviewmodel = false, drawhud = false }))
             draw.SimpleText("KINO " .. k:EntIndex(), "AGPDstSmall", 12, 10, GLY)
         end
         label(p, 0, p:GetTall() - 20, L("agp_dstm_kino_help", "Fly it with the kino remote (given to you if you have none)."), DIM, "AGPDstSmall")

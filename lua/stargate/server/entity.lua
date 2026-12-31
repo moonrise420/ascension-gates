@@ -122,6 +122,7 @@ function StarGate.BlastDamage(attacker, owner, pos, rad, dmg)
     -- Unfreeze all previosly frozen vehicles. Nees to be in a null-timer, or the Blast above isn't completely faded out this Frame and will affect the vehicles accidently
     timer.Simple(0, function()
         for e, v in pairs(vehicles) do
+            if (not IsValid(e)) then continue end   -- (the blast took it away)
             e:SetVelocity(v.Velocity)
 
             for k = 0, e:GetPhysicsObjectCount() - 1 do
@@ -242,6 +243,36 @@ function StarGate.CAP_GmodDuplicator(ply, Data)
     duplicator.DoGenericPhysics(ent, ply, Data)
 
     return ent
+end
+
+
+-- Items in our own spawn tab are not "Spawnable" for the game, and the game pastes such a class for admins only, unless the class
+-- has a paste function of its own. These had none: any player may copy them now, as with all the others (server settings and
+-- the ship limit count). The paste itself is the game's (duplicator.GenericDuplicatorFunction)
+do
+    local SHIPS = { agp_hatak = true }
+    local function paste(ply, data)
+        local class = data.Class
+        if (StarGate.NotSpawnable and StarGate.NotSpawnable(class, ply)) then return end
+        local limit = SHIPS[class] and IsValid(ply) and GetConVar("CAP_ships_max")
+        if (limit and ply:GetCount("CAP_ships") + 1 > limit:GetInt()) then
+            ply:SendLua("GAMEMODE:AddNotify(SGLanguage.GetMessage(\"entity_limit_ships\"), NOTIFY_ERROR, 5); surface.PlaySound(\"buttons/button2.wav\")")
+            return
+        end
+        local ent = ents.Create(class)
+        if (not IsValid(ent)) then return end
+        duplicator.DoGeneric(ent, data)
+        ent:Spawn()
+        ent:Activate()
+        duplicator.DoGenericPhysics(ent, ply, data)
+        table.Merge(ent:GetTable(), data)
+        if (limit) then ply:AddCount("CAP_ships", ent) end
+        return ent
+    end
+    for _, class in ipairs({ "agp_anti_phase", "agp_brazier", "agp_destiny_walkin", "agp_force_field", "agp_goauld_door", "agp_goauld_power_crystal",
+        "agp_goauld_power_hub", "agp_hatak", "goauld_armory", "tauri_armory", "powercell_small", "zpm_analyser", "zpm_analyser_mk2" }) do
+        duplicator.RegisterEntityClass(class, paste, "Data")
+    end
 end
 
 

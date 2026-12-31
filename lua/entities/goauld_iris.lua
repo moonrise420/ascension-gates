@@ -423,7 +423,7 @@ if SERVER then
     end
 
     function ENT:PostEntityPaste(Player, Ent, CreatedEntities)
-        if (StarGate.NotSpawnable(Ent:GetClass(), ply)) then
+        if (StarGate.NotSpawnable(Ent:GetClass(), Player)) then
             self.Entity:Remove()
 
             return

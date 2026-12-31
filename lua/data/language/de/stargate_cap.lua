@@ -2,6 +2,7 @@
 ring_ancient = Ringe (Antiker)
 ring_goauld = Ringe (Goa'uld)
 ring_ori = Ringe (Ori)
+ring_film = Ringe (Film)
 ring_panel_ancient = Ring-Schalttafel (Antiker)
 ring_panel_goauld = Ring-Schalttafel (Goa'uld)
 ring_panel_ori = Ring-Schalttafel (Ori)
@@ -87,7 +88,7 @@ npc_goauld = Goa'uld
 npc_soldier = Soldat
 
 // Spieler Waffen
-weapon_cat = Player Waffen
+weapon_cat = Handwaffen
 weapon_asuran = Asuraner-Waffe
 weapon_hand_device = Handgerät
 weapon_dagger = Jaffa-Dolch

@@ -315,13 +315,14 @@ local function SimilarizeAngles(ang1, ang2)
 end
 
 local function ReduceScopeSensitivity(uCmd)
-    if LocalPlayer():GetActiveWeapon() and IsValid(LocalPlayer():GetActiveWeapon()) then
+    local wep = LocalPlayer():GetActiveWeapon()
+    if IsValid(wep) and wep:GetClass() == "fnp90" then   -- (only this weapon: another addon's gun slows the mouse itself)
         local newAng = uCmd:GetViewAngles()
 
         if LastViewAng then
             SimilarizeAngles(LastViewAng, newAng)
             local diff = newAng - LastViewAng
-            diff = diff * (LocalPlayer():GetActiveWeapon().MouseSensitivity or 1)
+            diff = diff * (wep.MouseSensitivity or 1)
             uCmd:SetViewAngles(LastViewAng + diff)
         end
     end
@@ -329,7 +330,7 @@ local function ReduceScopeSensitivity(uCmd)
     LastViewAng = uCmd:GetViewAngles()
 end
 
-hook.Add("CreateMove", "RSS", ReduceScopeSensitivity)
+hook.Add("CreateMove", "AGP.P90Scope", ReduceScopeSensitivity)
 
 --[[---------------------------------------------------------
 Reload
@@ -831,7 +832,7 @@ function SWEP:SetIronsights(b, player)
     if self.UseScope then
         if b then
             timer.Simple(IRONSIGHT_TIME, function()
-                self:SetScope(true, player)
+                if (IsValid(self) and self:GetIronsights()) then self:SetScope(true, player) end   -- (not once it is dropped or lowered again)
             end)
         else
             self:SetScope(false, player)

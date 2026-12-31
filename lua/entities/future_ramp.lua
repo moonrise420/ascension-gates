@@ -62,7 +62,7 @@ if SERVER then
 
     function ENT:GateFinder()
         for _, v in pairs(StarGate.GetConstrainedEnts(self.Entity, 2) or {}) do
-            if (IsValid(v) and v:GetClass():find("stargate_*")) then
+            if (IsValid(v) and v.IsStargate) then
                 self.Gate = v
             end
         end

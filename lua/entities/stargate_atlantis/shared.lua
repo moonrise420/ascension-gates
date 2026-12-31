@@ -80,7 +80,7 @@ StarGate.RegisterEventHorizon("atlantis_hd",{
 -- also you need to change class name in this checks
 properties.Add( "Stargate.Atl.RingLight.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_08"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_08"), AGPLabel = "stargate_c_tool_08",
 	Order		=	-120,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -111,7 +111,7 @@ properties.Add( "Stargate.Atl.RingLight.On",
 
 properties.Add( "Stargate.Atl.RingLight.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_08d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_08d"), AGPLabel = "stargate_c_tool_08d",
 	Order		=	-120,
 	MenuIcon	=	"icon16/plugin.png",
 
@@ -143,7 +143,7 @@ properties.Add( "Stargate.Atl.RingLight.Off",
 
 properties.Add( "Stargate.Atl.AtlType.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_19"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_19"), AGPLabel = "stargate_c_tool_19",
 	Order		=	-125,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -174,7 +174,7 @@ properties.Add( "Stargate.Atl.AtlType.On",
 
 properties.Add( "Stargate.Atl.AtlType.Off",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_19d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_19d"), AGPLabel = "stargate_c_tool_19d",
 	Order		=	-125,
 	MenuIcon	=	"icon16/plugin.png",
 
@@ -207,7 +207,7 @@ properties.Add( "Stargate.Atl.AtlType.Off",
 -- AGP: own name again (CAP's): as "Stargate.Atl.AtlType.On/Off" these two replaced the Atlantis Type entries above
 properties.Add( "Stargate.Atl.AltSlowDial.On",
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_22"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_22"), AGPLabel = "stargate_c_tool_22",
 	Order		=	-130,
 	MenuIcon	=	"icon16/plugin_disabled.png",
 
@@ -239,7 +239,7 @@ properties.Add( "Stargate.Atl.AltSlowDial.On",
 
 properties.Add( "Stargate.Atl.AltSlowDial.Off", -- AGP: own name (see above)
 {
-	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_22d"),
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_22d"), AGPLabel = "stargate_c_tool_22d",
 	Order		=	-130,
 	MenuIcon	=	"icon16/plugin.png",
 
@@ -267,4 +267,42 @@ properties.Add( "Stargate.Atl.AltSlowDial.Off", -- AGP: own name (see above)
 						ent:TriggerInput("Alternative Slow Dial",0);
 					end
 
+});
+
+-- AGP: which symbols the ring shows (a player's wish)
+properties.Add( "Stargate.Atl.AGPRingSymbols",
+{
+	MenuLabel	=	SGLanguage.GetMessage("stargate_c_tool_agp_ringsym"), AGPLabel = "stargate_c_tool_agp_ringsym",
+	Order		=	-126,
+	MenuIcon	=	"icon16/plugin_link.png",
+
+	Filter		=	function( self, ent, ply )
+						if ( !IsValid( ent ) || !IsValid( ply ) || !ent.IsStargate || ent:GetClass()!="stargate_atlantis" || ent:GetNWBool("GateSpawnerProtected",false)) then return false end
+						if ( !gamemode.Call( "CanProperty", ply, "stargatemodify", ent ) ) then return false end
+						return true
+					end,
+
+	MenuOpen	=	function( self, option, ent, tr )
+						local submenu = option:AddSubMenu()
+						local now = ent:GetNWInt("AGP_RingSym",0)
+						for i=0,2 do
+							local o = submenu:AddOption( SGLanguage.GetMessage("stargate_c_tool_agp_ringsym_"..i), function() self:SetSymbols( ent, i ) end )
+							if ( now == i ) then o:SetChecked( true ) end
+						end
+					end,
+
+	SetSymbols	=	function( self, ent, i )
+						self:MsgStart()
+							net.WriteEntity( ent )
+							net.WriteUInt( i, 2 )
+						self:MsgEnd()
+					end,
+
+	Action		=	function() end,
+
+	Receive		=	function( self, length, player )
+						local ent = net.ReadEntity()
+						if ( !self:Filter( ent, player ) ) then return false end
+						ent:TriggerInput("Ring Symbols",net.ReadUInt(2));
+					end
 });

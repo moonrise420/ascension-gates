@@ -78,10 +78,10 @@ local TURRETS = {
 	{ Vector(-640, -400, -33), -1 }, { Vector(-640, 400, -33), -1 },
 }
 
--- what is drawn under the hull but had no collision, so it went into the ground where the ship lay: the main weapon
--- (client-side models, down to 107 under the hull's middle, 44 below the hull's collision) and the stern's keel fin
--- (down to 96, 43 below). Pieces in model space, measured on the models' vertices (suite dstfall); added to the model's
--- own collision.
+--
+--
+--
+--
 local function box(x0, y0, z0, x1, y1, z1)
 	local t = {}
 	for _, x in ipairs({ x0, x1 }) do for _, y in ipairs({ y0, y1 }) do for _, z in ipairs({ z0, z1 }) do t[#t + 1] = Vector(x, y, z) end end end

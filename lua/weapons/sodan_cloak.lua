@@ -73,7 +73,7 @@ end
 function SWEP:PrimaryAttack()
 	if(not self.Owner:GetNetworkedBool("pCloaked",false)) then
 		self.Owner:SetNWBool("pCloaked",true);
-		self.Owner:SetNoTarget(true);
+		AGP.Hide(self.Owner, "sodan", true);
 		self.Owner:EmitSound(self.Sounds.Engage,90,math.random(97,103));
 		self:DoCloakEffect();
 		if (self.AGPHandsPlay) then self:AGPHandsPlay("fists_draw", 1.5) end -- AGP: the hands come up (first person)
@@ -86,7 +86,7 @@ end
 function SWEP:SecondaryAttack()
 	if(self.Owner:GetNWBool("pCloaked",false)) then
 		self.Owner:SetNWBool("pCloaked",false);
-		self.Owner:SetNoTarget(false);
+		AGP.Hide(self.Owner, "sodan", false);
 		self.Owner:EmitSound(self.Sounds.Disengage,90,math.random(97,103));
 		self:DoCloakEffect();
 		if (self.AGPHandsPlay) then self:AGPHandsPlay("fists_draw", 1.5) end -- AGP: the hands come up (first person)
@@ -110,7 +110,7 @@ timer.Create("StarGate.SodanCloaking.DamagePlayerOverTime",1,0,
 		for _,v in pairs(player.GetAll()) do
 			-- AGP: no device, no cloak (backs up OnRemove, whose owner is gone when the weapons are stripped)
 			if(IsValid(v) and v:GetNWBool("pCloaked",false) and not v:HasWeapon("sodan_cloak")) then
-				v:SetNWBool("pCloaked",false); v:SetNoTarget(false);
+				v:SetNWBool("pCloaked",false); AGP.Hide(v, "sodan", false);
 			end
 			if(IsValid(v) and v:GetNWBool("pCloaked",false)) then
 				v.__Sodan = v.__Sodan or {};
@@ -142,7 +142,7 @@ hook.Add("PlayerDeath","StarGate.SodanCloaking.PlayerDeath",
 					p:SetNWBool("pCloaked",nil);
 				end
 			end)
-			p:SetNoTarget(false);
+			AGP.Hide(p, "sodan", false);
 		end
 	end
 );
@@ -156,7 +156,7 @@ hook.Add("PlayerSilentDeath","StarGate.SodanCloaking.PlayerDeath",
 					p:SetNWBool("pCloaked",nil);
 				end
 			end)
-			p:SetNoTarget(false);
+			AGP.Hide(p, "sodan", false);
 		end
 	end
 );
@@ -170,7 +170,7 @@ function SWEP:OnRemove()
 	timer.Simple(0, function()
 		if (IsValid(p) and p:IsPlayer() and p:GetNWBool("pCloaked", false) and not p:HasWeapon("sodan_cloak")) then
 			p:SetNWBool("pCloaked", false)
-			p:SetNoTarget(false)
+			AGP.Hide(p, "sodan", false)
 		end
 	end)
 end

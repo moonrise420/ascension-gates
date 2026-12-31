@@ -117,15 +117,15 @@ hook.Add("EntityTakeDamage", "AGP.OwnShipShots", function(target, dmg)
 	if (StarGate.OwnShipDamage(target, dmg)) then return true end
 end)
 
---################# Weapons against ships: "Series power" or "AGP sandbox" (agp_weapon_balance) Series power (1,
--- the default): the weapons rank against a ship's hull as in the series - Ori, Asgard and Ancient weapons on top,
--- Goa'uld and Wraith warship guns in the middle, Earth's railguns low, hand weapons 5 % (they scratch a hull, they do
--- not sink it). AGP sandbox (0): every weapon's own AGP damage. A factor is
--- "the AGP sandbox damage per second measured in the game" -> "the series target": the time one weapon takes to destroy a
--- test ship (Gate hall + cockpit, StarCore hull 227,220): S 25 s, A 45 s, B 80 s, turrets 2.5 - 6 min, manned
--- ground guns 10 - 15 min. Measured (SpaceGrid suite keelfire) Used by StarCore's hull (starcore/sv_crew.lua); a weapon
--- not in the list keeps its own damage.
-local HATAK_HULL = 2.06   -- (SpaceGrid suite pthatak: 3669 a second in AGP sandbox -> the test ship in 30 s)
+--
+--
+--
+--
+--
+--
+--
+--
+local HATAK_HULL = 2.06   --
 local HATAK_SHIELD = HATAK_HULL * 0.14 / 0.74   -- (its pulses are the staff cannon's: the same shield-to-hull ratio)
 StarGate.HullBalance = {
 	ori_beam_cannon = 15.7, asgard_beam = 80, launcher_drones = 9.9,               -- S: ship-killers (25 s)
@@ -166,14 +166,14 @@ function StarGate.HitSource(inf, att)
 	end
 end
 
--- Ship shields (a shield generator that is a part of a StarCore ship): their own factors, as AGP's shields drain by
--- their own rules (1..20 "strength" a hit, not the damage). Same tiers, measured by the time a weapon takes to bring a
--- shield down (SpaceGrid suite keelshieldfire). A weapon not in the list: 1; hand weapons: HandHullFactor.
--- Target: a quarter of the hull's time (S 6 s, A 11 s, B 20 s, turrets 38 s / 1 / 1.5 min); manned ground guns and hand
--- weapons wear a ship's shield but never bring it down alone. Under a ship weapon's fire the shield does not recharge
--- (ShieldHitPause): factor = (100 / target) / the % a second the weapon's hits take in AGP sandbox (test ship's
--- shield_generator, size 1100, keelshieldfire). One run alone can be 2-3x off for the Destiny main weapon,
--- Ha'tak and Wraith cannons, drones and the Asgard beam (aim, drones' paths).
+--
+--
+--
+--
+--
+--
+--
+--
 StarGate.ShieldBalance = {
 	ori_beam_cannon = 1.64, asgard_beam = 6.3, launcher_drones = 0.8,                -- S (6 s)
 	sg_turret_destmain = 0.75, sg_turret_tollan = 0.14, vanir_plasma_cannon = 0.39,  -- A (11 s)
@@ -325,7 +325,7 @@ function StarGate.ShipPowered(ent)
 				local n = tonumber(amount) or 0
 				local paid = shipPay(core, n)
 				-- (what switching on took from the ship's stores: only that comes back when switched off - on the ship's own
-				-- power it took nothing, the release chat's rcrefund)
+				-- power it took nothing)
 				if (n > 0 and n == tonumber(self.EngageEnergy)) then self.AGPEngagePaid = paid end
 				core.AGPShipEAt = 0
 				return

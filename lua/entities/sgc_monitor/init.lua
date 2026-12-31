@@ -288,3 +288,13 @@ if (StarGate and StarGate.CAP_GmodDuplicator) then
 	-- fell back to the generic duplicator, which copies the whole entity table (old links, Wire tables) onto the paste
 	duplicator.RegisterEntityClass( "sgc_monitor", StarGate.CAP_GmodDuplicator, "Data" )
 end
+
+-- AGP: the "7 Chevron" page shows the gate through a camera. A gate far from who looks at the screen is sent to them only
+-- when asked; the page asked for a class that does not exist, so a far gate's picture stood still or stayed empty.
+hook.Add("SetupPlayerVisibility","AGP.SGCMonitor",function(ply)
+  for _,ent in ipairs(ents.FindByClass("sgc_monitor")) do
+    if ent.On and ent.Screen == 6 and IsValid(ent.Server) and IsValid(ent.Server.LockedGate) and ply:GetPos():DistToSqr(ent:GetPos()) < 4194304 then
+      AddOriginToPVS(ent.Server.LockedGate:LocalToWorld(Vector(26,0,20)))
+    end
+  end
+end)

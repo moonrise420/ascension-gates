@@ -493,6 +493,7 @@ if SERVER then
             self:SetSolid(SOLID_VPHYSICS)
             local ph = self:GetPhysicsObject()
             if IsValid(ph) then ph:EnableMotion(false) end
+            if IsValid(self.AGPLight) then self.AGPLight:SetLocalPos(self:WorldToLocal(self:AGPLightPos())) end   -- (the new body's middle)
         end
         for i, c in pairs(self.Chevron or {}) do
             if IsValid(c) then

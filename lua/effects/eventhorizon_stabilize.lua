@@ -71,6 +71,7 @@ function EFFECT:Render()
 		self.Material = Material("zup/stargate/eventhorizon_establish");
 	end
 
+	local agpE = (AGPKawooshHD and AGPKawooshHD.Mat("zup/stargate/eventhorizon_establish")) or self.Material; -- AGP: the same white layer, sharper
 	local mul = 1;
 	local diff = self.LifeTime-self.FadeTime;
 	if(diff+self.Spawned < CurTime()) then
@@ -93,13 +94,13 @@ function EFFECT:Render()
 	if(show <= 0) then return end;
 	-- AGP: this overlay is the horizon's own model in the horizon's own place - on the Supergate's huge horizon the two fought
 	-- over the depth buffer (dark streaks through the opening, filmed). Drawn a hair nearer to the eye.
-	render.MaterialOverride(self.Material);
+	render.MaterialOverride(agpE);
 	-- AGP: its own strength (130 of 255) also when the horizon draws it in its turn: the engine sets only the
 	-- strength of the thing it draws itself, so it came out solid white over the horizon. The horizon sets its own
 	-- strength back afterwards (render.GetBlend does not tell what the engine set: "put back", it hid what followed)
 	if (self.AGPTurn) then render.SetBlend((show*130)/255) end;
 	render.DepthRange(0,0.99999);
-	self.Entity:DrawModel();
+	if (not (self.Parent.AGPLight and self.Parent:AGPLight(show*130/255))) then self.Entity:DrawModel() end -- (AGP: the Supergate's own disc, out to its ring)
 	render.DepthRange(0,1);
 	render.MaterialOverride(0);
 end

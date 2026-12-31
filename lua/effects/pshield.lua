@@ -3,6 +3,7 @@ mat:SetInt("$ignorez", 1)
 
 function EFFECT:Init(data)
 	self.Entity1 = data:GetEntity()
+	if not IsValid(self.Entity1) then return end   -- (too far away: this game does not know it)
 	self.StartPos = StarGate.GetEntityCentre(self.Entity1)
 	self.Engaging = data:GetScale()
 	self.Init = CurTime()
@@ -15,7 +16,7 @@ function EFFECT:Init(data)
 end
 
 function EFFECT:Think()
-	if not self.Entity1:IsValid() then return end
+	if not (IsValid(self.Entity1) and self.Rel) then return end
 	if self.Rel > 1 then return end
 
 	self.StartPos = StarGate.GetEntityCentre(self.Entity1)
@@ -27,6 +28,8 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
+	if not self.Rel then return end
 	render.SetMaterial(mat)
 	mat:SetFloat("$refractamount", math.sin(self.Rel*3)*0.2)
 

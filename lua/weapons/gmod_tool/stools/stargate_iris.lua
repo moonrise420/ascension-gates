@@ -32,6 +32,9 @@ TOOL.GhostExceptions = {"stargate_atlantis","stargate_sg1","stargate_alteran","s
 TOOL.List = "StargateIrisModels"; -- The listname of garrys "List" Module we use for models
 list.Set(TOOL.List,"models/zup/Stargate/iris.mdl",{});
 list.Set(TOOL.List,"models/zup/Stargate/sga_shield.mdl",{}); -- I hexed the Eventhorizon model to use a new material
+if (file.Exists("models/agp/gates/agp_iris_concept.mdl","GAME")) then
+	list.Set(TOOL.List,"models/agp/gates/agp_iris_concept.mdl",{}); -- AGP: as first drawn for the show
+end
 if (file.Exists("models/cos/Stargate/iris.mdl","GAME")) then
 	list.Set(TOOL.List,"models/cos/Stargate/iris.mdl",{});
 end
@@ -81,7 +84,7 @@ function TOOL:LeftClick(t)
 	if (not IsValid(e)) then return end
 	if(IsValid(t.Entity) and t.Entity.IsStargate) then
 		for _,v in pairs(ents.FindInSphere(t.Entity:GetPos(),10)) do
-			if(v.IsIris and v ~= e) then
+			if(v.IsIris and v ~= e and not v.AGPSheet) then
 				if (v.GateSpawnerSpawned) then
 					e:Remove();
 					p:SendLua("GAMEMODE:AddNotify(SGLanguage.GetMessage(\"iris_gatespawner\"), NOTIFY_ERROR, 5); surface.PlaySound( \"buttons/button2.wav\" )");

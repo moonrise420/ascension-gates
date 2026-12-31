@@ -134,6 +134,10 @@ net.Receive("StarGate.VGUI.Menu", function(len)
         VGUI:SetSettings(gate, groupsystem, candialg, false, true)
         VGUI:SetVisible(true)
     end
+    -- (a DHD, laptop or console names itself at the end: its window goes with it, not only with the gate)
+    local device
+    if (select(2, net.BytesLeft()) or 0) >= 13 then device = net.ReadEntity() end
+    if (AGP and AGP.CloseWith) then AGP.CloseWith(VGUI, gate, IsValid(device) and device or nil) end
 end)
 
 -- ################# Reset vgui settings @ AlexALX
@@ -2120,7 +2124,9 @@ local function ApplyGlyphs(self, galaxy, small)
         if (universe) then
             ss.Columns[1]:SetFont("stargate_address_glyphs_u")
         elseif (atlantis) then
-            ss.Columns[1]:SetFont("stargate_address_glyphs_a")
+            -- AGP: the symbols this gate's ring shows (right-click "Ring symbols")
+            local ringsym = ent:GetNWInt("AGP_RingSym", 0)
+            ss.Columns[1]:SetFont(ringsym == 1 and "stargate_address_glyphs_sg1" or ringsym == 2 and "stargate_address_glyphs_u" or "stargate_address_glyphs_a")
         else
             if (isconpt) then
                 ss.Columns[1]:SetFont("stargate_address_glyphs_concept")

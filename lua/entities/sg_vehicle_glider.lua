@@ -33,6 +33,11 @@ if SERVER then
     AddCSLuaFile()
     -- model since 2026-10: Death Glider by Ska-Ara (Sketchfab, CC BY-NC-SA, see CREDITS.md)
     ENT.Model = Model("models/agp/hatak/props/ship_glider.mdl")
+    -- the film's winged glider (agp_film_glider spawns it): the same ship in another body. Whoever gives the entity this model
+    -- before Spawn gets it, so a copy or a saved game comes back right by itself
+    ENT.FilmModel = Model("models/agp/ships/agp_film_glider.mdl")
+    ENT.Gun = Vector(0, 130, 100)       -- a gun's place: forward, to the side, up
+    ENT.FilmGun = Vector(108, 139, 96)
 
     ENT.Sounds = {
         Staff = Sound("pulse_weapon/staff_weapon.mp3")
@@ -43,7 +48,7 @@ if SERVER then
     local agp_glider_free_flight = CreateConVar("agp_glider_free_flight", "0", {FCVAR_ARCHIVE, FCVAR_NOTIFY}, "1 = Death Gliders can hover, strafe, climb and fly backwards (free flight); 0 = classic forward-only flight", 0, 1)
 
     --######## Pretty useless unless we can spawn it @RononDex
-    function ENT:SpawnFunction(ply, tr)
+    function ENT:SpawnFunction(ply, tr, _, film)
         if (!tr.Hit) then return end
         local PropLimit = GetConVar("CAP_ships_max"):GetInt()
         local ang = ply:GetAimVector():Angle(); ang.p = 0; ang.r = 0; ang.y = (ang.y) % 360;
@@ -56,6 +61,7 @@ if SERVER then
         local e = ents.Create("sg_vehicle_glider")
         e:SetAngles(ang);
         e:SetPos(tr.HitPos + Vector(0, 0, 10))
+        if (film) then e:SetModel(self.FilmModel) end
         e:Spawn()
         e:Activate()
         ply:AddCount("CAP_ships", e)
@@ -65,7 +71,9 @@ if SERVER then
 
     --######## What happens when it first spawns(Set Model, Physics etc.) @RononDex
     function ENT:Initialize()
-        self:SetModel(self.Model)
+        self.AGPFilm = string.lower(self:GetModel() or "") == self.FilmModel
+        self:SetNWBool("AGPFilm", self.AGPFilm)
+        self:SetModel(self.AGPFilm and self.FilmModel or self.Model)
         self:PhysicsInit(SOLID_VPHYSICS)
         self:SetMoveType(MOVETYPE_VPHYSICS)
         self:SetSolid(SOLID_VPHYSICS)
@@ -155,6 +163,7 @@ if SERVER then
         self:SetNWBool("AGPFreeFlight", agp_glider_free_flight:GetBool())
 
         self.BaseClass.Enter(self, p)
+        if (self.AGPFilm) then self:SetSkin(1) end   -- the engine slots glow while somebody flies it (the glass stays dark)
     end
 
     --########## Gliders aren't invincible are they? @RononDex
@@ -200,8 +209,8 @@ if SERVER then
         if (IsValid(self.Pilot)) then
             if ((self.Pilot:KeyDown(self.Vehicle, "FIRE"))) then
                 if (self.Delay >= 10) then
-                    self:FireBlast(self:GetRight() * -130)
-                    self:FireBlast(self:GetRight() * 130)
+                    self:FireBlast(-1)
+                    self:FireBlast(1)
                     self.Delay = 0
                 end
                 self:SetNWFloat("AGPGunReady", CurTime() + 0.4)
@@ -213,15 +222,17 @@ if SERVER then
 
     function ENT:Exit(kill)
         self.BaseClass.Exit(self, kill)
+        if (self.AGPFilm) then self:SetSkin(0) end
         self.ExitPos = self:GetPos() + Vector(0, 0, 100)
     end
 
-    function ENT:FireBlast(diff)
+    function ENT:FireBlast(side)
+        local gun = self.AGPFilm and self.FilmGun or self.Gun
         local e = ents.Create("energy_pulse")
 
         e:PrepareBullet(self:GetForward(), 10, 16000, 6, {self.Entity})
 
-        e:SetPos(self:GetPos() + diff + self:GetUp()*100)
+        e:SetPos(self:GetPos() + self:GetForward() * gun.x + self:GetRight() * (gun.y * side) + self:GetUp() * gun.z)
         e:SetOwner(self)
         e.Owner = self
         e:Spawn()
@@ -321,7 +332,7 @@ if CLIENT then
         local g = ply:GetNetworkedEntity("ScriptedVehicle", NULL)
         if (not IsValid(g) or g:GetClass() ~= "sg_vehicle_glider" or not g.FirstPerson) then return end
         local mn, mx = g:OBBMins(), g:OBBMaxs()
-        local eye = g:LocalToWorld(Vector(mx.x * 0.25, 0, mn.z + (mx.z - mn.z) * 0.7))
+        local eye = g:LocalToWorld(g:GetNWBool("AGPFilm") and Vector(66, 0, 162) or Vector(mx.x * 0.25, 0, mn.z + (mx.z - mn.z) * 0.7))
         local turned = AGP_PortalTurnAim and AGP_PortalTurnAim()   -- (agp_portal: the aim turned by a doorway, this frame)
         local o, a = eye, turned and Angle(turned.p, turned.y, 0) or ply:GetAimVector():Angle()
         if (AGP_PortalCamera) then o, a = AGP_PortalCamera(g:WorldSpaceCenter(), o, a) end   -- (the canopy ahead through a launch slot first)

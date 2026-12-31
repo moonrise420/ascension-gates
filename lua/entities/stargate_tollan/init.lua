@@ -107,11 +107,11 @@ end
 
 function ENT:GateWireInputs(groupsystem)
 	-- AGP: "Activate chevron numbers" as on the other gates (was "...number": TriggerInput below never matched)
-	self:CreateWireInputs("Dial Address","Dial String [STRING]","Dial Mode","Start String Dial","Close","Disable Autoclose","Transmit [STRING]","Activate chevron numbers [STRING]","Set Point of Origin","Disable Menu","Event Horizon Type [STRING]","Event Horizon Color [VECTOR]","TargetGate [ENTITY]","Switch Gate");
+	self:CreateWireInputs("Dial Address","Dial String [STRING]","Dial Mode","Start String Dial","Close","Disable Autoclose","Transmit [STRING]","Activate chevron numbers [STRING]","Set Point of Origin","Disable Menu","Event Horizon Type [STRING]","Event Horizon Color [VECTOR]","TargetGate [ENTITY]","Switch Gate",unpack(self.AGPConcept and {"Steel Sheet Shut","Steel Sheet Toggle"} or {}));
 end
 
 function ENT:GateWireOutputs(groupsystem)
-	self:CreateWireOutputs("Active","Open","Inbound","Chevron","Chevron Locked","Chevrons [STRING]","Earth Point of Origin","Dialing Address [STRING]","Dialing Mode","Dialing Symbol [STRING]","Dialed Symbol [STRING]","Received [STRING]","Entities On Route");
+	self:CreateWireOutputs("Active","Open","Inbound","Chevron","Chevron Locked","Chevrons [STRING]","Earth Point of Origin","Dialing Address [STRING]","Dialing Mode","Dialing Symbol [STRING]","Dialed Symbol [STRING]","Received [STRING]","Entities On Route",unpack(self.AGPConcept and {"Steel Sheet Shut"} or {}));
 end
 
 function ENT:WireOrigin()
@@ -161,7 +161,155 @@ function ENT:AddChevron()
 		elseif (i == 4) or (i == 5) then self.Chevron[i+4] = e;
 		end
 		e:SetDerive(self.Entity); -- Derive Material/Color from "Parent"
+		-- (lit from the middle of the gate, like its ring: the two at the foot took their light in the ground and were black)
+		if (e.SetLightingOriginEntity) then e:SetLightingOriginEntity(self.Entity) end
 	end
+end
+
+-- AGP: the gate as it was sketched for season 3 (a flat stainless steel ring, plain bars for chevrons, star patterns etched
+-- into 36 fields). Same gate, other models: dialling, wire and sounds stay as they are
+local CONCEPT = "models/agp/gates/agp_tollan_concept_";
+function ENT:AGPSetConcept()
+	if (self.AGPConcept or not util.IsValidModel(CONCEPT.."base.mdl") or not self.Chevron) then return end
+	self.AGPConcept = true;
+	self.Models = { Base=CONCEPT.."base.mdl", Chevron=CONCEPT.."chevron.mdl", Face=CONCEPT.."face.mdl" };
+	self:AGPNewBody(self.Models.Base);
+	for i=1,9 do
+		local c = self.Chevron[i];
+		if (IsValid(c)) then
+			local skin = c:GetSkin();
+			c:SetModel(self.Models.Chevron);
+			c:SetSkin(skin);
+		end
+	end
+	self.Entity:SetNWBool("AGPConceptGate",true); -- (the places of the chevrons' light, the C menu: cl_init.lua, shared.lua)
+	self:AGPAddFace();
+	self:GateWireInputs(); -- (this gate has a sheet to control)
+	self:GateWireOutputs();
+end
+
+-- The sketch's "face": a polished steel sheet closes the opening while the gate is off. As the horizon forms it melts from the
+-- middle into the ring, and it flows back out of the ring when the gate is shut again (drawn by cl_init.lua, AGPDrawFace). The C menu takes it off (AGPNoFace).
+-- Held shut (AGPFaceHeld) it stays before an open wormhole too and is the gate's iris: what comes against it is lost, and
+-- everything that works an iris works it: the iris computer with its codes (GDO), Wire, Expression 2.
+local FADE = 1;
+local FRONT = 1.8;
+function ENT:AGPAddFace()
+	local f = ents.Create("prop_dynamic_override");
+	f:SetModel(self.Models.Face);
+	f:SetKeyValue("solid",6);
+	f:SetPos(self.Entity:GetPos());
+	f:SetAngles(self.Entity:GetAngles());
+	f:SetParent(self.Entity);
+	f:DrawShadow(false);
+	f.NoDissolve = true;
+	f.NotTeleportable = true;
+	f.CDSIgnore = true;
+	f:Spawn();
+	f:Activate();
+	f:SetDerive(self.Entity); -- Derive Material/Color from "Parent"
+	f:SetNotSolid(true);
+	f:SetNoDraw(true);
+	self.AGPFace = f;
+	self.AGPFaceIn = 0; -- 0: gone, 1: there
+	self.AGPFaceSolid, self.AGPFaceWay = nil, nil;
+	self.Entity:SetNWInt("AGPFaceIndex",f:EntIndex()); -- (the number: a player who gets the gate before its sheet keeps no entity)
+	-- what an iris is asked and told by others
+	local gate = self;
+	f.AGPSheet = gate;
+	f.IsIris = true;
+	f.IsActivated = false;
+	function f:IsBusy() return (self.AGPBusy or 0) > CurTime() end
+	function f:Toggle() if (IsValid(gate) and not self:IsBusy()) then gate:AGPHoldFace(not self.IsActivated) end end
+	function f:TrueActivate(open) if (IsValid(gate)) then gate:AGPHoldFace(not open) end end
+	function f:TriggerInput(k,v)
+		if (k == "Activate" and IsValid(gate)) then gate:AGPHoldFace(v >= 1) elseif (k == "Toggle" and v > 0) then self:Toggle() end
+	end
+	function f:HitIris() self:EmitSound("stargate/iris/hit"..table.Random({"","_2","_3","_4"})..".mp3",90,math.random(98,103)) end
+	hook.Add("Tick",self,self.AGPFaceTick);
+end
+
+function ENT:AGPSetFace(on)
+	self.AGPNoFace = not on or nil;
+	self.Entity:SetNWBool("AGPNoFace",not on);
+	if (not on) then self:AGPHoldFace(false) end
+	if (on and self.AGPConcept and not IsValid(self.AGPFace)) then self:AGPAddFace() end -- (somebody took it away with a tool)
+	self.AGPIrisNext = nil;
+end
+
+-- hold the sheet shut (true), or let it open by itself for a wormhole (false)
+function ENT:AGPHoldFace(on)
+	local f = self.AGPFace;
+	if (not IsValid(f)) then return end
+	on = on and f.IsIris and not self.AGPNoFace or false;
+	if (f.IsActivated == on) then return end
+	f.IsActivated = on;
+	f.AGPBusy = CurTime()+FADE;
+	self.AGPFaceNext = nil;
+	self:SetWire("Steel Sheet Shut",on);
+end
+
+function ENT:AGPFaceTick()
+	local f = self.AGPFace;
+	if (not IsValid(f)) then return end
+	if ((self.AGPIrisNext or 0) <= CurTime()) then -- with an iris from the Iris tool on the gate, that one is the gate's iris
+		self.AGPIrisNext = CurTime()+0.5;
+		local other = false;
+		for _,v in ipairs(ents.FindInSphere(self.Entity:GetPos(),10)) do if (v.IsIris and v != f) then other = true end end
+		if (other) then self:AGPHoldFace(false) end
+		f.IsIris = not other and not self.AGPNoFace;
+	end
+	local want = not self.AGPNoFace and (f.IsActivated or not (self.IsOpen or IsValid(self.EventHorizon)));
+	if (want and not self.AGPFaceSolid) then
+		if ((self.AGPFaceNext or 0) > CurTime()) then return end
+		self.AGPFaceNext = CurTime()+0.2;
+		-- not into somebody who stands in the opening
+		local own;
+		for _,v in ipairs(ents.FindInSphere(self.Entity:GetPos(),110)) do
+			if (v != self.Entity and v:GetParent() != self.Entity and not v.IsIris) then
+				if (v:IsPlayer() and v:GetMoveType() != MOVETYPE_NOCLIP or v:IsNPC()) then
+					local at = self.Entity:WorldToLocal(v:WorldSpaceCenter());
+					if (math.abs(at.x) < math.min(v:BoundingRadius(),40)+4 and math.sqrt(at.y^2+at.z^2) < 100) then return end
+				elseif (v:GetMoveType() == MOVETYPE_VPHYSICS and not v.IsRamp) then
+					-- (what is frozen or built onto the gate stays where it is, and a floor under the gate does not reach into the opening)
+					local phys = v:GetPhysicsObject();
+					if (IsValid(phys) and phys:IsMotionEnabled()) then
+						local at = self.Entity:WorldToLocal(v:NearestPoint(self.Entity:GetPos()));
+						if (math.abs(at.x) < 6 and math.sqrt(at.y^2+at.z^2) < 80) then
+							own = own or StarGate.GetConstrainedEnts(self.Entity) or {};
+							if (not table.HasValue(own,v)) then return end
+						end
+					end
+				end
+			end
+		end
+	end
+	if (want != (self.AGPFaceSolid == true)) then
+		self.AGPFaceSolid = want;
+		f:SetNotSolid(not want);
+	end
+	-- in the middle of the ring the horizon would hide it (that one is a little thicker): before a horizon, and while it is held
+	-- shut, it stands this far forward in the ring, as an iris does
+	local at = f.IsIris and (f.IsActivated or IsValid(self.EventHorizon)) and FRONT or 0;
+	local x = f:GetLocalPos().x;
+	if (math.abs(x-at) > 0.001) then
+		f:SetLocalPos(Vector(self.AGPFaceIn == 0 and at or math.Approach(x,at,FRONT*engine.TickInterval()/FADE),0,0));
+	end
+	local now = math.Approach(self.AGPFaceIn,want and 1 or 0,engine.TickInterval()/FADE);
+	if (now == self.AGPFaceIn) then return end
+	-- the players' games are told once each way and count on by themselves: smooth on a slow server too
+	if (self.AGPFaceWay != want) then
+		self.AGPFaceWay = want;
+		f:SetNWFloat("AGPWas",self.AGPFaceIn);
+		f:SetNWFloat("AGPSince",CurTime());
+		f:SetNWInt("AGPWay",want and 1 or -1);
+	end
+	self.AGPFaceIn = now;
+	f:SetNoDraw(now == 0);
+	local whole = now == 1;
+	f:SetRenderMode(whole and RENDERMODE_NORMAL or RENDERMODE_TRANSALPHA);
+	local col = self.Entity:GetColor();
+	f:SetColor(Color(col.r,col.g,col.b,whole and 255 or 250)); -- (a little see-through for the engine, so it is drawn after what stands behind it)
 end
 
 --################# Activates or deactivates a chevron @aVoN
@@ -175,11 +323,11 @@ function ENT:ActivateChevron(chev,b)
 			else
 				self.Entity:Sparks(chev);
 			    timer.Simple(0.1, function()
-		            self.SparkEnt:Fire("StopSpark", "", 0);
+		            if (IsValid(self) and IsValid(self.SparkEnt)) then self.SparkEnt:Fire("StopSpark", "", 0) end
 			    end);
 			end
 		else
-			self.Chevron[chev]:Fire("skin",0);
+			if (IsValid(self.Chevron[chev])) then self.Chevron[chev]:Fire("skin",0); end
 			self.Entity:SetNWBool("chevron"..chev,false); -- Dynamic light of the chevron
 		end
 	end
@@ -219,6 +367,10 @@ function ENT:TriggerInput(k,v,mobile,mdhd)
 			end
 			self.Entity:SetNWBool("ActChevronsL",false);
 		end
+	elseif (k == "Steel Sheet Shut") then
+		self:AGPHoldFace(v >= 1);
+	elseif (k == "Steel Sheet Toggle") then
+		if (v >= 1 and IsValid(self.AGPFace)) then self.AGPFace:Toggle() end
 	elseif (k == "TargetGate") then
 
 		if (IsValid(v)) then
@@ -273,5 +425,11 @@ function ENT:DialSlowTime(chevs,caller)
 end 
 
 if (StarGate and StarGate.CAP_GmodDuplicator) then
-	duplicator.RegisterEntityClass( "stargate_tollan", StarGate.CAP_GmodDuplicator, "Data" )
+	duplicator.RegisterEntityClass( "stargate_tollan", function(ply,data)
+		local e = StarGate.CAP_GmodDuplicator(ply,data);
+		-- AGP: the sketched look at once, before anything is welded to it (a new model gets a new physics body)
+		local info = istable(data.EntityMods) and data.EntityMods.StarGateExtraDupeInfo;
+		if (IsValid(e) and istable(info) and info.AGPConcept) then e:AGPSetConcept() end
+		return e;
+	end, "Data" )
 end

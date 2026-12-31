@@ -68,7 +68,7 @@ stargate_settings_09 = Biblioteku za više jezika napravio je AlexALX.
 ring_error = Prsten s ovom adresom već postoji!
 entity_weapon_cat = Oružja
 entity_ag3 = AG-3 satelit
-entity_asgard_beam = Asgard zračno oružje
+entity_asgard_beam = Asgardsko oružje sa zrakom
 entity_asgard_ashen_def = Aschen obrambeni sustav
 entity_asuran_satellite = Asuranski satelit
 entity_dakara = Dakara oružje
@@ -145,7 +145,7 @@ weapon_wraith = Wraith ruke
 weapon_wraith_blaster = Wraith blaster
 weapon_tac = TAC
 weapon_wraith_grenade = Wraith granata
-weapon_misc_cat = Razna oružja
+weapon_misc_cat = Razno
 weapon_misc_atanik = Atanik narukvica
 weapon_misc_virus = AGV
 weapon_misc_gdhd = Goa'uld mobilni DHD
@@ -948,8 +948,8 @@ sg_sets[tac][blast_damage] = Šteta od eksplozije
 sg_sets[teltak] = Tel'tak
 sg_sets[teltak][jump_distance] = Udaljenost skoka
 sg_sets[teltak][jump_distance][desc] = Najveća udaljenost skoka
-sg_sets[teltak][allow_beam_weapon] = Zračno oružje prstenja
-sg_sets[teltak][allow_beam_weapon][desc] = Dopusti zračno oružje prstenja
+sg_sets[teltak][allow_beam_weapon] = Oružje sa zrakom prstenova
+sg_sets[teltak][allow_beam_weapon][desc] = Dopusti oružje sa zrakom prstenova
 sg_sets[atlantis_light] = Atlantis svjetiljka
 sg_sets[atlantis_light][max_brightness] = Najveća svjetlina
 sg_sets[atlantis_light][max_size] = Najveća veličina
@@ -1375,8 +1375,8 @@ Kako koristiti:
 5. Za isključivanje sustava drži E na računalu.]]
 stool_sgcscreen_controls = [[Upravljanje:
 
-- Pritisni Num 0 (default) za prebacivanje između programa. Označi program strelicama i odaberi ga tipkom Enter.
-- Samouništenje: idi na zaslon "Vrata aktivna" i drži Num 1, upiši svoj kod, pritisni Enter, zatim Num 1 za aktiviranje bombe.
+- Pritisni Ctrl (zadano) za prebacivanje između programa. Označi program strelicama i odaberi ga tipkom Enter.
+- Samouništenje: idi na zaslon "Vrata aktivna" i pritisni F1 (zadano), upiši svoj kod, pritisni Enter, zatim opet F1 za aktiviranje bombe.
 - Prekid: idi na zaslon "Vrata aktivna" i upiši samo svoj kod za prekid. Zatim pritisni Enter.
 - Zvanje: idi na zaslon adresara, odaberi jednu od adresa strelicama i dvaput pritisni Enter.
 - Ručno zvanje: upiši željenu adresu na zaslonu računala za zvanje.

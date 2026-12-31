@@ -161,14 +161,14 @@ function SWEP:PrimaryAttack()
     end
 
     if (SERVER) then
-        timer.Simple(0.5, function()
+        timer.Simple(0.87, function()
             if (IsValid(self) and IsValid(self.Owner)) then
                 self.Owner:SetAnimation(PLAYER_ATTACK1)
             end
         end)
 
         if (self.CanThrow) then
-            self.Throw = CurTime() + 1
+            self.Throw = CurTime() + 1.12   -- AGP: when the hand lets go in the animation (a second one flew while it was still in the hand)
         else
             if (self.ThrownTac) then
                 if (not IsValid(self.Tac)) then
@@ -242,7 +242,7 @@ if CLIENT then
             mode = AGP.L("agp_mode_smoke", "Smoke")
         end
 
-        draw.WordBox(8, ScrW() - 188, ScrH() - 120, AGP.L("agp_ui_mode", "Mode:") .. " " .. mode, "Default", Color(0, 0, 0, 80), Color(255, 220, 0, 220))
+        AGP.HintBox(188, ScrH() - 120, AGP.L("agp_ui_mode", "Mode:") .. " " .. mode, "Default", Color(0, 0, 0, 80), Color(255, 220, 0, 220))
     end
 end
 

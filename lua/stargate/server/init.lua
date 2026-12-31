@@ -335,6 +335,9 @@ local function StarGate_OpenAll(ply)
                 v:TrueActivate(true)
             end
         end
+        for _, g in ipairs(ents.FindByClass("stargate_tollan")) do   -- (its steel sheet held shut is an iris too)
+            if (IsValid(g.AGPFace) and g.AGPFace.TrueActivate) then g.AGPFace:TrueActivate(true) end
+        end
     end)
 
     if (IsValid(ply)) then
@@ -419,7 +422,7 @@ end
 function StarGate.SpawnClear(ply, ent, radius)
     if (not IsValid(ply) or not IsValid(ent)) then return end
     local mn, mx = ent:OBBMins(), ent:OBBMaxs()
-    radius = radius or math.max(mx.x - mn.x, mx.y - mn.y) / 2
+    radius = radius or ent.AGPSpawnRadius or math.max(mx.x - mn.x, mx.y - mn.y) / 2
     if (radius < 300) then return end
     local dir = ply:GetAimVector(); dir.z = 0
     if (dir:LengthSqr() < 0.01) then dir = ply:GetForward(); dir.z = 0 end
@@ -617,6 +620,14 @@ concommand.Add("cap_spawnswep", function(ply, cmd, args)
     CAP_Spawn_Weapon(ply, args[1])
 end)
 
+-- AGP: a model set after the spawn gives an NPC the model's whole outline as its body, arms and weapon pose included (125 units deep):
+-- two of them near each other stood on each other's bodies, rose and dropped again. This gives a person's body back
+function StarGate.PersonHull(npc)
+    npc:SetHullType(HULL_HUMAN)
+    npc:SetHullSizeNormal()
+    npc:SetCollisionBounds(Vector(-13, -13, 0), Vector(13, 13, 72))
+end
+
 local function InternalSpawnNPC(Player, Position, Normal, Class, Equipment)
     local NPCList = list.Get("CAP.NPC")
     local NPCData = NPCList[Class]
@@ -752,6 +763,7 @@ local function InternalSpawnNPC(Player, Position, Normal, Class, Equipment)
     -- special fix... @ AlexALX
     if (NPCModel and NPCData.Class == "npc_metropolice") then
         NPC:SetModel(NPCModel)
+        StarGate.PersonHull(NPC)
     end
 
     if (bDropToFloor and not NPCData.OnCeiling) then

@@ -373,7 +373,7 @@ function StarGate.TeltakSettings(Panel)
         },
         {
             Name = SGLanguage.GetMessage("key_act_title"),
-            Keys = {{SGLanguage.GetMessage("key_act_destruct"), "BOOM"}, {"Ring Beam Weapon", "FIRE"}, {SGLanguage.GetMessage("key_act_cloak"), "CLOAK"}, {SGLanguage.GetMessage("key_act_door"), "DOOR"}, {SGLanguage.GetMessage("key_act_land"), "LAND"}, {SGLanguage.GetMessage("key_act_hyper"), "HYPERSPACE"}, {SGLanguage.GetMessage("key_act_shield"), "SHIELD"}, {SGLanguage.GetMessage("key_act_exit"), "EXIT"}}
+            Keys = {{SGLanguage.GetMessage("key_act_destruct"), "BOOM"}, {SGLanguage.GetMessage("sg_sets[teltak][allow_beam_weapon]"), "FIRE"}, {SGLanguage.GetMessage("key_act_cloak"), "CLOAK"}, {SGLanguage.GetMessage("key_act_door"), "DOOR"}, {SGLanguage.GetMessage("key_act_land"), "LAND"}, {SGLanguage.GetMessage("key_act_hyper"), "HYPERSPACE"}, {SGLanguage.GetMessage("key_act_shield"), "SHIELD"}, {SGLanguage.GetMessage("key_act_exit"), "EXIT"}}
         },
         {
             Name = SGLanguage.GetMessage("key_view_title"),

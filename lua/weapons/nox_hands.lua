@@ -85,7 +85,7 @@ end
 
 --################### Tell a player how to use this @aVoN
 function SWEP:DrawHUD()
-    draw.WordBox(8, ScrW() - 315, ScrH() - 50, AGP.L("agp_ui_primary_open_stargate_dial_menu_secondary", "Primary: open the Stargate dial menu    Secondary: heal a friend"), "Default", Color(0, 0, 0, 80), Color(255, 220, 0, 220))
+    AGP.HintBox(315, ScrH() - 50, AGP.L("agp_ui_primary_open_stargate_dial_menu_secondary", "Primary: open the Stargate dial menu    Secondary: heal a friend"), "Default", Color(0, 0, 0, 80), Color(255, 220, 0, 220))
 end
 
 if SERVER then

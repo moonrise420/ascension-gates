@@ -8,7 +8,7 @@
 	Everything is decided on the server; the client only draws the shimmer and a small HUD line.
 ]]
 SWEP.PrintName = AGP.L("agp_wp_tollan_phase", "Tollan Phase Device")
-SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc Weapons"   -- AGP: one of our two weapon folders (was "Player Weapons": a folder of its own)
+SWEP.Category = (SGLanguage and SGLanguage.GetMessage) and SGLanguage.GetMessage("weapon_misc_cat") or "Misc"   -- AGP: one of our two weapon folders (was "Player Weapons": a folder of its own)
 if (SGLanguage ~= nil and SGLanguage.GetMessage ~= nil) then
     SWEP.Category = SGLanguage.GetMessage("weapon_cat")
 end

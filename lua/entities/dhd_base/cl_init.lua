@@ -313,10 +313,14 @@ end
 
 hook.Add("OnGamemodeLoaded","FixDHDHalos",function()
 	hook.Add( "PreDrawHalos", "PropertiesHover", function()
-		if ( vgui.GetHoveredPanel() != vgui.GetWorldPanel() && vgui.GetHoveredPanel() != g_ContextMenu ) then return end
+		-- only in the context menu, as in the game itself: with any other window open nothing in the world is outlined
+		local over = vgui.GetHoveredPanel()
+		if ( !IsValid( over ) or !over:IsWorldClicker() ) then return end
 
-		local ent = properties.GetHovered( EyePos(), LocalPlayer():GetAimVector() )
+		local ent = properties.GetHovered( MainEyePos(), LocalPlayer():GetAimVector() )
 		if ( !IsValid( ent ) or ent.IsDHD) then return end
+		-- something the player stands inside (the rooms of a ship): its outline would run round the player's own hands
+		if ( MainEyePos():WithinAABox( ent:WorldSpaceAABB() ) ) then return end
 
 		local c = Color( 255, 255, 255, 255 )
 		c.r = 200 + math.sin( RealTime() * 50 ) * 55

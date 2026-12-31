@@ -8,6 +8,7 @@ EFFECT.Materialb = Material("effects/shieldb");
 
 function EFFECT:Init(data)
 	local e = data:GetEntity();
+	if(not IsValid(e)) then return end;   -- (too far away: this game does not know it)
 	self.Length = data:GetScale();
 	self.Entity:SetModel(Model("models/Madman07/tokra_shield/shield.mdl"));
 	self.Entity:SetPos(e:GetPos());
@@ -19,7 +20,7 @@ function EFFECT:Init(data)
 end
 
 function EFFECT:Think()
-	if self.Parent:GetNetworkedBool("Kill", false) then
+	if not IsValid(self.Parent) or self.Parent:GetNetworkedBool("Kill", false) then
 		self.Draw = false;
 		return false
 	end
@@ -27,6 +28,7 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	if self.Draw then
 		render.MaterialOverride(self.Materiala);
 		local mat = Matrix()

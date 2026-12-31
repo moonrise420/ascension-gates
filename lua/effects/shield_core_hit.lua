@@ -66,6 +66,7 @@ end
 
 --################# Render @aVoN
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
 	-- Catdaemon, when you read this: You are free to use this method on your shields too. This really looks better
 	-- The "refract" effect like on catdaemons cool shield
 	if(not (self.Parent and self.Parent:IsValid())) then self.Draw = nil end;

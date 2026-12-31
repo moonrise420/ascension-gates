@@ -14,6 +14,9 @@ include("modules/dialling.lua");
 -- Models
 ENT.Models = {
 	Base="models/Iziraider/minigate/minigate.mdl",
+	Earth="models/agp/gates/agp_earth_gate.mdl",
+	Concept="models/agp/gates/agp_orlin_concept_gate.mdl", -- AGP: as first drawn for the episode (ENT:AGPSetConcept)
+	Full="models/agp/gates/agp_orlin_gate_full.mdl", -- AGP: the same gate as big as a normal one (ENT:AGPSetFull)
 }
 -- Sounds
 ENT.Sounds = {
@@ -83,19 +86,22 @@ function ENT:WireOrigin()
 end
 
 --################# @Llapp
-function ENT:SpawnFunction(p,t)
+function ENT:SpawnFunction(p,t) return self:AGPSpawnSmall(p,t) end
+
+function ENT:AGPSpawnSmall(p,t,kind) -- (kind: true = built on Earth, "concept" = the drawn one in its frame)
 	if (not t.Hit) then return end
 	local ang = p:GetAimVector():Angle(); ang.p = 0; ang.r = 0; ang.y = (ang.y+180) % 360;
 	local pos = t.HitPos+Vector(0,0,57);
 	local e = ents.Create("ramp");
-	e:SetModel("models/ZsDaniel/minigate-ramp/ramp.mdl");
+	e:SetModel(kind == "concept" and "models/agp/gates/agp_orlin_concept_frame.mdl" or "models/ZsDaniel/minigate-ramp/ramp.mdl");
 	e:SetPos(pos);
 	e:DrawShadow(true);
 	e:Spawn();
 	e:Activate();
+	if (kind == "concept") then pos = t.HitPos-Vector(0,0,e:OBBMins().z-0.3); e:SetPos(pos) end -- (its feet on the ground)
 	e:SetAngles(ang);
 	if CPPI and IsValid(p) and e.CPPISetOwner then e:CPPISetOwner(p) end
-	self.Ramp = e;
+	local ramp = e;
 	local phys = e:GetPhysicsObject();
 	if(phys and phys:IsValid())then
 		phys:EnableMotion(false);
@@ -110,12 +116,121 @@ function ENT:SpawnFunction(p,t)
 	e:SetGateGroup("M@");
 	e:SetAngles(ang);
 	e:SetWire("Dialing Mode",-1);
-	constraint.NoCollide(self.Ramp,e,0,0);
-	    constraint.Weld(self.Ramp,e,0,0,0,true);
+	if (kind == "concept") then e:AGPSetConcept() elseif (kind) then e:AGPSetEarth() end -- (before the weld: a new model gets a new physics body, a weld made earlier is lost)
+	e.Ramp = ramp; -- AGP: noted on the gate itself (it was on the class): removed and copied with it
+	constraint.NoCollide(ramp,e,0,0);
+	    constraint.Weld(ramp,e,0,0,0,true);
 	local phys = e:GetPhysicsObject();
 	if(phys and phys:IsValid())then
 		phys:EnableMotion(true);
 	end
+	return e;
+end
+
+--################# AGP (a player's wish): the full size Orlin gate. The same class, so everything that knows an Orlin gate
+-- (dials fast, burns out, private) treats it as one; only the model and what depends on its size change: the normal
+-- gates' horizon and kawoosh, and the lamps, sparks and smoke moved out (AGPScale, also read by cl_init.lua)
+function ENT:AGPSetFull()
+	if (self.AGPFull or not util.IsValidModel(self.Models.Full)) then return end
+	local phys = self.Entity:GetPhysicsObject();
+	local moves = IsValid(phys) and phys:IsMotionEnabled();
+	self.AGPFull = true;
+	self.AGPScale = 2.594;
+	self.AGPOpeningR = 101.5; -- the opening's radius, for what asks how big a gate is (SpaceGrid's ships)
+	self.Entity:SetNWBool("AGPOrlinFull",true);
+	self.Entity:SetModel(self.Models.Full);
+	self.Entity:PhysicsInit(SOLID_VPHYSICS);
+	self.Entity:SetMoveType(MOVETYPE_VPHYSICS);
+	self.Entity:SetSolid(SOLID_VPHYSICS);
+	phys = self.Entity:GetPhysicsObject();
+	if (IsValid(phys)) then phys:EnableMotion(moves) end
+	self.EventHorizonData = {
+		OpeningDelay = self.EventHorizonData.OpeningDelay,
+		OpenTime = self.EventHorizonData.OpenTime,
+		NNFix = self.EventHorizonData.NNFix,
+		Type = self.DefEventHorizonType,
+		Kawoosh = "sg1",
+	};
+	self.EventHorizonKawoosh = "sg1";
+end
+
+-- a player's wish: the small gate built on Earth as a proper machine. The same class and size with our own model; it never
+-- burns out: no close timer, no dead minute, no jammed gates, a trip changes nothing, its lamps burn steadily
+function ENT:AGPSetEarth()
+	if (self.AGPEarth or self.AGPFull or not util.IsValidModel(self.Models.Earth)) then return end
+	local phys = self.Entity:GetPhysicsObject();
+	local moves = IsValid(phys) and phys:IsMotionEnabled();
+	self.AGPEarth = true;
+	self.Entity:SetNWBool("AGPEarthGate",true);
+	self.Entity:SetModel(self.Models.Earth);
+	self.Entity:PhysicsInit(SOLID_VPHYSICS);
+	self.Entity:SetMoveType(MOVETYPE_VPHYSICS);
+	self.Entity:SetSolid(SOLID_VPHYSICS);
+	phys = self.Entity:GetPhysicsObject();
+	if (IsValid(phys)) then phys:EnableMotion(moves) end
+	self.Entity:SetSkin(0);
+	self.Entity:SetNWBool("smoke",false);
+end
+
+-- the gate as it was first drawn for the episode (6 ft, silver, frost on its coolers). Dials, burns out and is private like
+-- Orlin's; skin 1 = running, skin 2 = burnt out, its wrapping melted
+function ENT:AGPSetConcept()
+	if (self.AGPConcept or self.AGPEarth or self.AGPFull or not util.IsValidModel(self.Models.Concept)) then return end
+	local phys = self.Entity:GetPhysicsObject();
+	local moves = IsValid(phys) and phys:IsMotionEnabled();
+	self.AGPConcept = true;
+	self.Entity:SetNWBool("AGPOrlinConcept",true);
+	self.Entity:SetModel(self.Models.Concept);
+	self.Entity:PhysicsInit(SOLID_VPHYSICS);
+	self.Entity:SetMoveType(MOVETYPE_VPHYSICS);
+	self.Entity:SetSolid(SOLID_VPHYSICS);
+	phys = self.Entity:GetPhysicsObject();
+	if (IsValid(phys)) then phys:EnableMotion(moves) end
+	self.Entity:SetSkin(0);
+end
+
+function ENT:AGPRestSkin() return (self.AGPConcept and self.DeactivateGate and not self.Entity.Active) and 2 or 0 end
+
+function ENT:AGPEarthThink()
+	local on = self.Active and true or false;
+	if (self.AGPEarthLit ~= on) then
+		self.AGPEarthLit = on;
+		self.Entity:SetSkin(on and 1 or 0);
+		for i=1,9 do self.Entity:SetNWBool("chevron"..i,on) end
+		if (not on and self.ActiveSound ~= nil) then self.ActiveSound:Stop() end
+	end
+	self.Entity:NextThink(CurTime()+0.1);
+	return true;
+end
+
+-- the full size gate stands in the full size ramp, as the small one does in its own
+function ENT:AGPSpawnFull(p,t)
+	if (not t.Hit) then return end
+	local ang = p:GetAimVector():Angle(); ang.p = 0; ang.r = 0; ang.y = (ang.y+180) % 360;
+	local r = ents.Create("ramp");
+	r:SetModel("models/agp/gates/agp_orlin_ramp_full.mdl");
+	r:SetPos(t.HitPos);
+	r:SetAngles(ang);
+	r:Spawn();
+	r:Activate();
+	local pos = t.HitPos-Vector(0,0,r:OBBMins().z);
+	r:SetPos(pos);
+	if CPPI and IsValid(p) and r.CPPISetOwner then r:CPPISetOwner(p) end
+	local phys = r:GetPhysicsObject();
+	if (IsValid(phys)) then phys:EnableMotion(false) end
+	local e = ents.Create("stargate_orlin");
+	e:SetPos(pos);
+	e:SetAngles(ang);
+	e:Spawn();
+	e:Activate();
+	e:AGPSetFull();
+	e:SetPrivate(true);
+	e:SetGateName("Stargate Orlin");
+	e:SetGateGroup("M@");
+	e:SetWire("Dialing Mode",-1);
+	e.Ramp = r;
+	constraint.NoCollide(r,e,0,0);
+	constraint.Weld(r,e,0,0,0,true);
 	return e;
 end
 
@@ -154,7 +269,7 @@ function ENT:Sparks()
         pos = Vector(3.7, -36.5, 26.1);
 	end
 	local rang = math.random(-45,45);
-	self.SparkEnt:SetPos(self.Entity:LocalToWorld(pos));
+	self.SparkEnt:SetPos(self.Entity:LocalToWorld(pos*(self.AGPScale or 1)));
 	self.SparkEnt:SetAngles(self.Entity:GetAngles()+Angle(rang,rang,0));
 	self.SparkEnt:Fire("SparkOnce", "", 0);
     self.SparkEnt:Fire("StartSpark", "", 0);
@@ -255,6 +370,7 @@ end
 --################# @Llapp
 function ENT:Think()
 	if (not IsValid(self)) then return false end;
+	if (self.AGPEarth) then return self:AGPEarthThink() end
 
     local tim = CurTime();
 	local number = 0;
@@ -291,7 +407,7 @@ function ENT:Think()
 	                for i=1,7 do
 	                    if(IsValid(self.Entity))then
                             self.Entity:SetNWBool("chevron"..i,true);
-		                    self.SparkEnt:Fire("StopSpark", "", 0);
+		                    if (IsValid(self.SparkEnt)) then self.SparkEnt:Fire("StopSpark", "", 0); end
 		                end
 	                end
 	            end);
@@ -304,7 +420,7 @@ function ENT:Think()
 		end
         self.Entity:SetNWBool("smoke",false);
 		for i=1,7 do
-		    self.Entity:SetSkin(0);
+		    self.Entity:SetSkin(self:AGPRestSkin());
             self.Entity:SetNWBool("chevron"..i,false);
 			self.SparkEnt:Fire("StopSpark", "", 0);
 
@@ -317,6 +433,7 @@ end
 
 --################# @Llapp
 function ENT:JammingGates(bool)
+	if (self.AGPEarth) then return false end
     if(bool==true)then
 	    if(self.Jamming == false)then
 		    self.Jamming = true;
@@ -448,6 +565,7 @@ end
 
 --#################  Use - Open the Dial Menu @aVoN
 function ENT:Use(p)
+	if (self.AGPEarth) then return self.BaseClass.Use(self,p) end -- the normal gates' menu: it has an address
 	if self.Jamming then return end;
 	if(IsValid(p) and p:IsPlayer()) then
 		if(hook.Call("StarGate.Player.CanDialGate",GAMEMODE,p,self.Entity) == false) then return end; -- Not allowed to dial!
@@ -507,6 +625,10 @@ function ENT:PreEntityCopy()
 	if (IsValid(self.Ramp)) then
 		dupeInfo.Ramp = self.Ramp:EntIndex();
 	end
+	dupeInfo.Full = self.AGPFull; -- AGP: the full size gate stays one in dupes and saves
+	dupeInfo.Earth = self.AGPEarth; -- and so does the one built on Earth
+	dupeInfo.Concept = self.AGPConcept; -- and the drawn one
+	dupeInfo.RearVortex = self.AGPRearVortex;
 
 	duplicator.StoreEntityModifier(self, "SGOrlinDupeInfo", dupeInfo)
 	StarGate.WireRD.PreEntityCopy(self)
@@ -515,6 +637,15 @@ end
 function ENT:PostEntityPaste(ply, Ent, CreatedEntities)
 	local dupeInfo = Ent.EntityMods.SGOrlinDupeInfo
 
+	if (dupeInfo.Full) then self:AGPSetFull() end
+	if (dupeInfo.Concept) then self:AGPSetConcept() end
+	if (tonumber(dupeInfo.RearVortex) and self.AGPSetRearVortex) then self:AGPSetRearVortex(dupeInfo.RearVortex) end
+	if (dupeInfo.Earth) then
+		self:AGPSetEarth();
+		-- its address and the rest came before it was this gate, and the Orlin gate takes none
+		local info = Ent.EntityMods.StarGate;
+		if (istable(info)) then self.DuplicatorEntityModifier(ply,self,info) end
+	end
 	if (dupeInfo.Ramp) then
 		self.Ramp = CreatedEntities[dupeInfo.Ramp];
 	end
@@ -522,5 +653,13 @@ function ENT:PostEntityPaste(ply, Ent, CreatedEntities)
 end
 
 if (StarGate and StarGate.CAP_GmodDuplicator) then
-	duplicator.RegisterEntityClass( "stargate_orlin", StarGate.CAP_GmodDuplicator, "Data" )
+	duplicator.RegisterEntityClass( "stargate_orlin", function(ply,data)
+		local e = StarGate.CAP_GmodDuplicator(ply,data);
+		-- AGP: its kind at once, before anything is welded to it (a new model gets a new physics body)
+		local info = istable(data.EntityMods) and data.EntityMods.SGOrlinDupeInfo;
+		if (IsValid(e) and istable(info)) then
+			if (info.Full) then e:AGPSetFull() elseif (info.Earth) then e:AGPSetEarth() elseif (info.Concept) then e:AGPSetConcept() end
+		end
+		return e;
+	end, "Data" )
 end

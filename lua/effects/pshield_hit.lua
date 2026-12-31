@@ -3,6 +3,7 @@ mat:SetInt("$nocull", 1)
 
 function EFFECT:Init(data)
 	self.Entity1 	= data:GetEntity()
+	if not IsValid(self.Entity1) then return end   -- (too far away: this game does not know it)
 	self.StartPos 	= StarGate.GetEntityCentre(self.Entity1)
 
 	local pos	= data:GetOrigin()
@@ -25,7 +26,7 @@ function EFFECT:Init(data)
 end
 
 function EFFECT:Think()
-	if self.Rel > 0.5 then return end
+	if not (self.Rel and IsValid(self.Entity1)) or self.Rel > 0.5 then return end
 
 	self.Time = CurTime()
 	self.Rel = self.Time-self.Init
@@ -36,6 +37,8 @@ function EFFECT:Think()
 end
 
 function EFFECT:Render()
+	if (AGP and AGP.SkyView) then return end   -- (not once more in the map's 3D sky)
+	if not self.Rel then return end
 
 	local mul = math.sin(self.Rel*3)
 

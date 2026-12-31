@@ -167,6 +167,9 @@ function ENT:Touch(ent)
 end
 
 function ENT:OnRemove()
+    -- the alarm and the siren are looping sounds: they end with the console
+    if (self.SNDAlarm) then self.SNDAlarm:Stop() end
+    if (self.SNDAlarm2) then self.SNDAlarm2:Stop() end
     if (IsValid(self.LockedGate)) then
         self.LockedGate.LockedDestC = nil
         self.LockedGate:SetNWEntity("LockedDestC", NULL)
@@ -258,20 +261,32 @@ end
 function ENT:Use(ply, ...)
     local button = self:GetAimingButton(ply)
 
+    -- the settings are open for a player who is gone, dead or walked away: nothing ever sent "closed", and no button worked any more
+    -- (a pressed button is busy for half a second, with a timer; without one it is the settings, or a copy made while they were open)
+    if (self.Busy and not timer.Exists(self.Entity:EntIndex() .. "Busy")) then
+        local who = self.BusyBy
+        if (not IsValid(who) or who == ply or not who:Alive() or who:GetPos():DistToSqr(self:GetPos()) > 400 * 400) then
+            self.Busy = false
+            self.BusyBy = nil
+        end
+    end
+
     if (button and not self.Busy) then
         --settings
         if (button == 18) then
             self.Busy = true
-            umsg.Start("DestConsole", ply)
-            umsg.Entity(self.Entity)
+            self.BusyBy = ply
+            -- (a net message: the old kind holds 255 letters in all, with long texts the window never opened again)
+            net.Start("destiny_console")
+            net.WriteEntity(self.Entity)
 
             local vars = {"A", "B", "C", "D", "E", "F", "G", "H"}
 
             for _, v in pairs(vars) do
-                umsg.String(self["ScreenText" .. v])
+                net.WriteString(string.sub(self["ScreenText" .. v] or "", 1, 200))
             end
 
-            umsg.End()
+            net.Send(ply)
         elseif (button == 17) then
             self.Busy = true
 
@@ -377,7 +392,8 @@ end
 net.Receive("destiny_console", function(length, player)
     local self = net.ReadEntity()
 
-    if (IsValid(self)) then
+    -- (only the console itself, and only from the player who has its settings open)
+    if (IsValid(self) and self:GetClass() == "destiny_console" and self.BusyBy == player) then
         if (util.tobool(net.ReadBit())) then
             local vars = {"A", "B", "C", "D", "E", "F", "G", "H"}
 
@@ -385,6 +401,7 @@ net.Receive("destiny_console", function(length, player)
                 local val = net.ReadString()
 
                 if (val ~= "") then
+                    val = string.sub(val, 1, 190)   -- (what a networked text can hold)
                     self["ScreenText" .. v] = val
                     self.Entity:SetNWString("Name" .. v, val)
                 end
@@ -392,6 +409,7 @@ net.Receive("destiny_console", function(length, player)
         end
 
         self.Busy = false
+        self.BusyBy = nil
     end
 end)
 
@@ -443,6 +461,7 @@ function ENT:OpenMenu(p)
     net.WriteEntity(e)
     net.WriteInt(2, 8)
     net.WriteBit(true)
+    net.WriteEntity(self.Entity) -- (the window closes with this device too)
     net.Send(p)
 end
 

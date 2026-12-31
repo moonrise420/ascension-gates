@@ -66,7 +66,7 @@ function TOOL:LeftClick(t)
 	local stargate = false;
 	if(IsValid(t.Entity) and t.Entity.IsStargate) then
 		for _,v in pairs(ents.FindInSphere(t.Entity:GetPos(),10)) do
-			if(v.IsIris and v ~= e) then
+			if(v.IsIris and v ~= e and not v.AGPSheet) then
 				if (v.GateSpawnerSpawned) then
 					e:Remove();
 					p:SendLua("GAMEMODE:AddNotify(SGLanguage.GetMessage(\"iris_gatespawner\"), NOTIFY_ERROR, 5); surface.PlaySound( \"buttons/button2.wav\" )");

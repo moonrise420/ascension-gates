@@ -154,7 +154,7 @@ function ENT:AGPCollectInside(inherit)
 		end
 	end
 	for e in pairs(set) do -- weapons, attachments: what belongs to something inside
-		for _, c in ipairs(e:GetChildren()) do if (IsValid(c)) then set[c] = true end end
+		for _, c in pairs(e:GetChildren()) do if (IsValid(c)) then set[c] = true end end
 	end
 	self.AGPAllowed = set;
 	self:AGPSyncAllowed();
